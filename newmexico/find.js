@@ -173,7 +173,7 @@ function showList(sc){
     const tabs=mapTabs();
     const wire=()=>o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
     if(S.tab==='map'){
-      o.innerHTML=`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`+tabs+`<p class="dq">${esc(whoLine())}. This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.</p>`+(usesRate()?mapKey():'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+      o.innerHTML=`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`+tabs+`<p class="dq">${esc(whoLine())}. This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
       wire();
       drawMap(samples);
       if(sc)o.scrollIntoView({behavior:'smooth'});
@@ -193,7 +193,7 @@ function showList(sc){
   const lead=S.ord==='hard'?'Hardest to draw first.':S.ord==='easy'?'Easiest to draw first.':(S.focus==='land'?'Mostly public land first.':(usesRate()?'Strongest 2026 result first.':'Listed by game management unit. The first-choice rate was not published.'));
   const tabs=mapTabs();
   if(S.tab==='map'){
-    o.innerHTML=ban+lsHead(list)+tabs+`<p class="dq">${esc(whoLine())}. ${usesRate()?'Colored units have at least one hunt you can draw. The color is the best 2026 result among hunts that name that unit. Orange is a long shot when the share was above 0 and under one in twenty. A hunt in more than one unit uses the result for the whole hunt code.':'The 2026 report did not publish a first-choice rate, so units are not colored by a result.'}</p>`+(usesRate()?mapKey():'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+    o.innerHTML=ban+lsHead(list)+tabs+`<p class="dq">${esc(whoLine())}. ${usesRate()?'Colored units have at least one hunt you can draw. The color is the best 2026 result among hunts that name that unit. Orange is a long shot when the share was above 0 and under one in twenty. A hunt in more than one unit uses the result for the whole hunt code.':'The 2026 report did not publish a first-choice rate, so units are not colored by a result.'}</p>`+(usesRate()?mapKey(false):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
     o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
     drawMap(list);if(sc)o.scrollIntoView({behavior:'smooth'});return;
   }
@@ -283,8 +283,9 @@ function paint(){
 }
 function mapTabs(){return `<div class="tabs" role="tablist"><button type="button" class="tb${S.tab==='list'?' on':''}" data-tab="list">List</button><button type="button" class="tb${S.tab==='map'?' on':''}" data-tab="map">Map</button></div>`}
 function mapCred(){return `<p class="mapcred"><b>Game management unit boundaries: New Mexico Department of Wildlife.</b> The layer was updated August 31, 2026. Lines are simplified. <a href="https://wildlife.dgf.nm.gov/hunting/maps/big-game-unit-maps-pdfs/">Unit map page</a>. The written boundary is the one that counts. There is no polygon named 2, 5, 6, 16, 21, 51, or 55 in this layer. Lettered units such as 2A and 16B are separate.</p>`}
-function mapKey(){
-  const items=[['all','All drew',MC.all],['most','Most drew',MC.most],['some','Some drew',MC.some],['few','Few drew',MC.few],['long','Long shot',MC.long],['none','Nobody drew',MC.none]];
+function mapKey(free){
+  const items=[['all','All drew',MC.all],['most','Most drew',MC.most],['some','Some drew',MC.some],['few','Few drew',MC.few],['long','Long shot',MC.long]];
+  items.push(free?['locked','Full Pass only','#5c6156']:['none','Nobody drew',MC.none]);
   return `<div class="mkey" id="mkey" role="group" aria-label="Map key"><p class="mkh">Map key: the color is the best 2026 result among hunts that name that unit</p><ul>`+items.map(([b,w,c])=>`<li data-b="${b}"><i class="sw" style="background:${c}" aria-hidden="true"></i><span class="mkt"><b>${w}</b><span class="mkn"></span></span></li>`).join('')+'</ul></div>';
 }
 function fillKey(cnt){document.querySelectorAll('#mkey li[data-b]').forEach(li=>{const n=cnt[li.dataset.b]||0,s=li.querySelector('.mkn');li.classList.toggle('zero',!n);s.textContent=n?` · ${n} unit${n===1?'':'s'}`:' · none'})}
@@ -309,14 +310,16 @@ function byUnit(rows){
 }
 async function drawMap(rows){
   const el=$('map');if(!el)return;
+  const free=!paid();
   try{await ensureMap()}catch(e){el.innerHTML='<p class="dq">The map could not load. Use the List tab.</p>';return}
   if(!el.isConnected)return;if(LM){LM.remove();LM=null}
   LM=L.map(el,{zoomSnap:.25,minZoom:5,maxZoom:11,scrollWheelZoom:false,tap:true});
   LM.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>').addAttribution('Game management units: New Mexico Department of Wildlife');
   const bu=byUnit(rows),cnt={};
-  const ly=L.geoJSON(GJ,{style:f=>{const u=String(f.properties.u),h=bu[u];return RWMap.fillStyle({hunt:h,fill:h?(COL[h.v]||MC.few):null,none:MC.none,line:MC.sel,odds:h?h.v:null})},
+  const locked='#5c6156';
+  const ly=L.geoJSON(GJ,{style:f=>{const u=String(f.properties.u),h=bu[u];return RWMap.fillStyle({hunt:h,fill:h?(COL[h.v]||MC.few):null,none:free?locked:MC.none,line:MC.sel,odds:h?h.v:null})},
     onEachFeature:(f,l)=>{const u=String(f.properties.u),h=bu[u];if(!h){l.options.interactive=false;return}l.bindTooltip('GMU '+u,{sticky:true,direction:'top'});l.on('click',()=>{S.unit=u;if(unitCtl)unitCtl.set(u);S.tab='list';showList(1)})}}).addTo(LM);
-  const seen=new Set();GJ.features.forEach(f=>{const u=String(f.properties.u);if(seen.has(u))return;seen.add(u);const h=bu[u];const b=h?bucket(h.v):'none';cnt[b]=(cnt[b]||0)+1});
+  const seen=new Set();GJ.features.forEach(f=>{const u=String(f.properties.u);if(seen.has(u))return;seen.add(u);const h=bu[u];const b=h?bucket(h.v):(free?'locked':'none');cnt[b]=(cnt[b]||0)+1});
   fillKey(cnt);LM.fitBounds(ly.getBounds(),{padding:[4,4]});
 }
 async function drawDetailMap(v){
