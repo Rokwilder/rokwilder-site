@@ -60,10 +60,15 @@ MULTI = {
 
 
 def useful_note(note):
-    words = re.findall(r"[A-Za-z]{3,}", note or "")
+    # Keep the sentence. Dropping short words cut notes off mid-thought
+    # ("Holders may not hunt antlered" lost "elk in any other HD").
+    text = plain(note)
+    words = re.findall(r"[A-Za-z]{3,}", text)
     if len(words) < 3:
         return ""
-    return plain(" ".join(words))
+    if text and text[-1] not in ".!?":
+        text += "."
+    return text
 
 
 def plain(s):
@@ -359,7 +364,9 @@ def parse_dea(text):
             youth = "youth" in line.lower()
             first_only = "first and only" in line.lower() or "first choice only" in line.lower()
             is_otc = bool(re.search(r"\bOTC\b|\bJun(?:e)?\s+15\b", line, re.I))
-            rec = info.setdefault(lpt, {
+            kind_sp = {"Elk": "elk", "Deer": "deer", "Antelope": "antelope"}[km.group(1).split()[0]]
+            # The same license number is reused for a different species. Key by species.
+            rec = info.setdefault(f"{kind_sp}|{lpt}", {
                 "opp": plain(opp),
                 "apply": apply_by,
                 "dates": dates,
@@ -404,11 +411,12 @@ def parse_dea(text):
             })
     # multi-district wording from the license-type pages overrides a repeated map header
     for lpt, sentence in MULTI.items():
-        info.setdefault(lpt, {"opp": "", "dates": [], "note": "", "place": "", "hd": "", "archery": False, "privateOnly": False, "youth": False, "firstOnly": False, "otc": False, "apply": ""})
-        info[lpt]["place"] = sentence
+        key = f"antelope|{lpt}"
+        info.setdefault(key, {"opp": "", "dates": [], "note": "", "place": "", "hd": "", "archery": False, "privateOnly": False, "youth": False, "firstOnly": False, "otc": False, "apply": ""})
+        info[key]["place"] = sentence
         if lpt.startswith("900") or lpt.startswith("399"):
-            info[lpt]["archery"] = True
-            info[lpt]["firstOnly"] = True
+            info[key]["archery"] = True
+            info[key]["firstOnly"] = True
     return info, seasons, otc
 
 
@@ -462,7 +470,8 @@ def parse_msgb(text):
         elif len(dates) == 1:
             general = dates[0]
         unl = "UNL" in tail
-        info[lpt] = {
+        key = f"{species}|{lpt}"
+        info[key] = {
             "sp": species,
             "opp": opp,
             "hdName": hd_name,
@@ -474,17 +483,17 @@ def parse_msgb(text):
             "note": "",
         }
         if lpt == "300-60":
-            info[lpt]["note"] = "The 2026 regulations print this quota as UNL and say the harvest quota is 2. The season closes on 24-hour notice when that harvest quota is reached."
+            info[key]["note"] = "The 2026 regulations print this quota as UNL and say the harvest quota is 2. The season closes on 24-hour notice when that harvest quota is reached."
         if lpt in ("385-20", "385-21"):
-            info[lpt]["hdName"] = "Gardiner Basin and Absaroka Beartooth"
+            info[key]["hdName"] = "Gardiner Basin and Absaroka Beartooth"
         if lpt == "385-20":
-            info[lpt]["note"] = "Only valid in the Gardiner Basin portion of the hunting district."
+            info[key]["note"] = "Only valid in the Gardiner Basin portion of the hunting district."
         if lpt == "385-21":
-            info[lpt]["note"] = "Only valid in the Absaroka Beartooth portion. The 2026 regulations call this a wilderness backcountry hunt."
-            info[lpt]["general"] = "Sep 15 to Nov 14"
+            info[key]["note"] = "Only valid in the Absaroka Beartooth portion. The 2026 regulations call this a wilderness backcountry hunt."
+            info[key]["general"] = "Sep 15 to Nov 14"
         if lpt == "395-20":
-            info[lpt]["hdName"] = "Madison and Gallatin watershed"
-            info[lpt]["note"] = "The 2026 regulations say the Gallatin watershed portion of HD 395 is closed to hunting."
+            info[key]["hdName"] = "Madison and Gallatin watershed"
+            info[key]["note"] = "The 2026 regulations say the Gallatin watershed portion of HD 395 is closed to hunting."
     return info
 
 
@@ -894,9 +903,12 @@ def main():
     species_counts = defaultdict(int)
     for key, h in sorted(hunts.items(), key=lambda kv: (kv[1]["sp"], int(kv[1]["area"]) if kv[1]["area"].isdigit() else 0, kv[1]["lpt"])):
         lpt = h["lpt"]
-        regrow = reg.get(lpt, {})
-        mrow = msgb.get(lpt, {})
-        opp = regrow.get("opp") or mrow.get("opp") or ""
+        # Moose, sheep, goat and bison share license numbers with deer and elk.
+        # Use that species' own regulation row, not the other book's line.
+        msgb_sp = h["sp"] in ("moose", "sheep", "goat", "bison")
+        regrow = {} if msgb_sp else (reg.get(f"{h['sp']}|{lpt}") or {})
+        mrow = msgb.get(f"{h['sp']}|{lpt}", {}) if msgb_sp else {}
+        opp = (mrow.get("opp") if msgb_sp else regrow.get("opp")) or ""
         if lpt in MULTI:
             place = MULTI[lpt]
         else:
@@ -996,7 +1008,7 @@ def main():
     for lpt, row in bison_2026.items():
         if f"bison|{lpt}" in public:
             continue
-        mrow = msgb.get(lpt, {})
+        mrow = msgb.get(f"bison|{lpt}", {})
         key = f"bison|{lpt}"
         od = {}
         raw = {}

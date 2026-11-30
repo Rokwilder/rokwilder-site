@@ -28,10 +28,16 @@ const BAG = {
 };
 
 function bagLabel(sp, code, bookText) {
-  if (bookText && /\s/.test(bookText) && !/^[A-Z0-9/-]+$/.test(bookText)) return bookText;
+  // 2026-27 booklet, pronghorn bag limits: MB is a pronghorn with at least one horn longer than its ears. It does not say buck, and it does not say bull.
+  if (sp === 'pronghorn' && code === 'MB') return 'A pronghorn with at least one horn longer than its ears';
+  // Booklet prose that is a sentence fragment (the bighorn "choose up to three hunt codes" line) is not a bag limit.
+  const fragment = bookText && (/^[,.)]/.test(bookText) || /Applicants may choose|hunt codes/i.test(bookText) || /BHS-\d/.test(bookText));
+  if (bookText && !fragment && /\s/.test(bookText) && !/^[A-Z0-9/-]+$/.test(bookText)) return bookText;
   if (code === 'F-IM' && sp === 'ibex') return 'Female or immature ibex';
   if (code === 'F-IM' && sp === 'barbary') return 'Female or immature Barbary sheep';
   if (code === 'F-IM' && sp === 'pronghorn') return 'Female or immature pronghorn';
+  if (code === 'RAM') return 'Ram';
+  if (code === 'EWE') return 'Ewe';
   if (code === '1B') return 'One bear';
   return BAG[code] || code || '';
 }
