@@ -284,12 +284,28 @@ let fromList=false;
 function openHunt(k){history.replaceState(st('list'),'',url());history.pushState(st('detail',k),'',url(k));fromList=true;showDetail(k)}
 function goBack(){if(fromList)history.back();else{history.replaceState(st('list'),'',url());showList();top2($('out'))}}
 function apply(s){Object.assign(S,{sp:s.sp,pl:s.pl,res:s.res,pts:+s.pts,w:s.w||'',sx:s.sx||'',unit:s.unit||'',so:s.so=='h'?'h':'',mc:s.mc=='h'?'h':'',ord:RWDraw.ordOf(s.ord),yo:+s.yo||0,champ:+s.champ||0,n:+s.n||25,tab:s.tab=='map'?'map':'list',mu:s.mu??null});wide=!!s.wide;sync()}
+function litSex(){
+  if(wide)return '';
+  if(S.sx==='M'||S.sx==='F')return S.sx;
+  const hasM=poolHasExact(S.pl,'M'), hasF=poolHasExact(S.pl,'F');
+  if(hasM&&!hasF)return 'M';
+  if(hasF&&!hasM)return 'F';
+  return null;
+}
+function markSex(){
+  const lit=litSex(), seg=$('sxseg');
+  if(!seg)return;
+  seg.querySelectorAll('[data-sx]').forEach(b=>b.classList.toggle('on', lit!==null&&b.dataset.sx===lit));
+}
 const wsOf=pl=>[...new Set([...AHk.filter(k=>AH[k].pool==pl).map(k=>AH[k].w),...Object.keys(XP[pl]||{})])];
 function sync(){const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';const sp2=S.sp=='bear'?[]:poolsOf(S.sp);if(S.sp!='bear'&&(!PL[S.pl]||PL[S.pl][0]!=S.sp))S.pl=sp2[0];if(!wide&&S.sx&&S.sp!='bear'&&!poolHasExact(S.pl,S.sx)){const next=pickSexPool(S.sp,S.sx);if(next)S.pl=next}
  const bear=S.sp=='bear';$('form2').hidden=bear;
  if(!bear){const pick=window.RWLong&&RWLong.sexButtons?RWLong.sexButtons(S.sp,S.sx,av):null;
  if(pick){S.sx=pick.sx;if($('sxbox'))$('sxbox').hidden=!pick.shown;$('sxseg').innerHTML=pick.html;$('sxnote').textContent=pick.note;}
  else{$('sxseg').innerHTML=['',...av.filter(x=>x!=='E')].map(x=>`<button type="button" data-sx="${x}" class="${S.sx==x?'on':''}">${window.RWLong?RWLong.sexLabel(S.sp,x):SXN[x]}</button>`).join('');$('sxnote').textContent='';if($('sxbox'))$('sxbox').hidden=!(av.includes('M')&&av.includes('F'));}
+ // Empty sex is not "show every hunt type". Light the sex this hunt type actually returns.
+ // Show me all stays lit only when wide is on.
+ markSex();
  $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=!S.sx;sync()});
   $('pools').innerHTML=sp2.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}</button>`).join('');
   $('pools').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.pl=b.dataset.pl;S.w='';wide=false;sync()});
