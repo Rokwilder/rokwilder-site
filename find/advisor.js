@@ -184,7 +184,8 @@ async function send(box, payload){
     }
     const r=await api('/api/fullpass/advisor/ask', payload);
     if(r.status===402){
-      box.outerHTML=lockedHTML();
+      const host=box.closest('.adv-slot')||box;
+      host.outerHTML=lockedHTML();
       return;
     }
     if(r.status===429){
@@ -243,7 +244,9 @@ function cardHTML(key, filters){
   const title=cardTitle(key)||('this hunt ('+key+')');
   const who=[f.residency==='nonres'?'a nonresident':'a resident', (f.points||0)+' point'+(Number(f.points)===1?'':'s'), f.weapon!=='any'?f.weapon:''].filter(Boolean).join(', ');
   const sex=f.sex||sexFromHunt(key, title);
-  return '<div class="askbox adv-card" data-adv-card="'+esc(key)+'"'+(sex?' data-adv-sex="'+esc(sex)+'"':'')+'>'+
+  return '<div class="adv-slot">'+
+    '<div class="adv-togglebar"><button type="button" class="adv-toggle" aria-expanded="false">Ask about this hunt</button></div>'+
+    '<div class="askbox adv-card" hidden data-adv-card="'+esc(key)+'"'+(sex?' data-adv-sex="'+esc(sex)+'"':'')+'>'+
     '<h3>Ask about this hunt</h3>'+
     '<p class="ctx">This question is about '+esc(title)+'. We already have you as '+esc(who)+'.</p>'+
     '<div class="suggestions">'+
@@ -255,7 +258,7 @@ function cardHTML(key, filters){
     '<button type="button" class="btn" data-adv="send">Ask</button>'+
     '<p class="adv-msg" role="status"></p>'+
     '<div class="adv-out"></div>'+
-    '</div>';
+    '</div></div>';
 }
 function cardTitle(key){
   let el=null;
@@ -291,6 +294,42 @@ function payloadFrom(box, sug){
     return {job:'recommend', question, state:f.state, species:f.species, residency:f.residency, points:f.points, weapon:f.weapon, hunt, hunts, sex:f.sex||sexFromHunt(key, cardTitle(key))};
   }
   return {job:'auto', question, state:f.state, species:f.species, residency:f.residency, points:f.points, weapon:f.weapon, hunt, hunts, sex:f.sex||sexFromHunt(key, cardTitle(key))};
+}
+function hasShownAnswer(box){
+  const out=box&&box.querySelector('.adv-out');
+  return !!(out&&out.textContent.replace(/\s+/g,''));
+}
+function setCardOpen(slot, open){
+  if(!slot) return;
+  const box=slot.querySelector('.askbox');
+  const btn=slot.querySelector('.adv-toggle');
+  if(!box||!btn) return;
+  if(open){
+    document.querySelectorAll('.adv-slot.is-open').forEach(other=>{
+      if(other===slot) return;
+      if(hasShownAnswer(other.querySelector('.askbox'))) return;
+      setCardOpen(other, false);
+    });
+  }
+  box.hidden=!open;
+  btn.setAttribute('aria-expanded', open?'true':'false');
+  slot.classList.toggle('is-open', open);
+}
+function wireToggle(slot){
+  const btn=slot&&slot.querySelector('.adv-toggle');
+  if(!btn||btn.getAttribute('data-wired')) return;
+  btn.setAttribute('data-wired','1');
+  btn.addEventListener('click', ev=>{
+    ev.preventDefault();
+    ev.stopPropagation();
+    setCardOpen(slot, btn.getAttribute('aria-expanded')!=='true');
+  });
+}
+function mountCard(el){
+  if(!el) return;
+  const box=el.classList&&el.classList.contains('askbox')?el:el.querySelector('.askbox');
+  wire(box);
+  if(el.classList&&el.classList.contains('adv-slot')) wireToggle(el);
 }
 function wire(box){
   if(!box||box.getAttribute('data-wired')) return;
@@ -350,7 +389,7 @@ function paintCards(root){
     const el=wrap.firstElementChild;
     if(bar&&bar.parentNode===li) bar.insertAdjacentElement('afterend', el);
     else li.appendChild(el);
-    wire(el);
+    mountCard(el);
   });
   const det=$('detail');
   if(det&&!det.hidden){
@@ -359,10 +398,10 @@ function paintCards(root){
       const wrap=document.createElement('div');
       wrap.innerHTML=cardHTML(key);
       const el=wrap.firstElementChild;
-      const after=det.querySelector('.yo')||det.querySelector('.pkbar');
+      const after=det.querySelector('.pkbar')||det.querySelector('.yo');
       if(after) after.insertAdjacentElement('afterend', el);
       else det.appendChild(el);
-      wire(el);
+      mountCard(el);
     }
   }
 }
