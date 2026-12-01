@@ -139,7 +139,12 @@ function lsHead(rows,member){if(window.RWLong)return RWLong.head(rows,utOpts(mem
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.so==='h'||S.so==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(){const r=lsOrder(ranked()),oR=otcRows(),o=$('out');$('detail').hidden=true;o.hidden=false;if(M&&S.tab!='map'){M.remove();M=null}if(DM){DM.remove();DM=null}
  const pointBit=wide?`${S.pts} point${S.pts==1?'':'s'}`:(PL[S.pl][1]=='lottery'?'':ptsWord());
- const who=`${SP[S.sp]} · ${wide?'all hunt types':PSHORT[S.pl]} · ${S.res=='res'?'Utah resident':'Out of state'}${pointBit?' · '+pointBit:''} · ${!wide&&NOW.has(S.pl)?'any legal weapon':WN[S.w].toLowerCase()}${S.sx?' · '+SXN[S.sx].toLowerCase():''}${S.yo?' · youth':''}`;
+ const typeLabel=wide?'all hunt types':PSHORT[S.pl];
+ // Cows, Does, and Bulls set the sex and a hunt type whose name already says it.
+ // Skip the extra male or female word in that case. Show me all, and a type that
+ // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
+ const sexBit=S.sx&&!/\b(cow|doe|bull|buck|ram|ewe|antlerless)\b/i.test(typeLabel||'')?' · '+SXN[S.sx].toLowerCase():'';
+ const who=`${SP[S.sp]} · ${typeLabel} · ${S.res=='res'?'Utah resident':'Out of state'}${pointBit?' · '+pointBit:''} · ${!wide&&NOW.has(S.pl)?'any legal weapon':WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
  const note=`<p class="note">Odds are estimates for 2027 from Utah DWR's 2026 draw (1st choice only) and Utah's draw rules; how we figure them is under each hunt. Odds above 0 and under 5% are long shots. Hunts with zero odds for your residency aren't shown${S.priv?'':', and CWMU (private land) hunts are hidden (turn them on under More options)'}. Not a guarantee. Always check the Utah DWR guidebook before you apply.</p>`;
  const yoOnly=S.pl=='elk-yo'&&!S.yo?'<p class="dq"><b>Youth only.</b> This hunt is for hunters 17 or younger on July 31. Turn on "Yes, youth" under More options.</p>':'';
