@@ -143,7 +143,12 @@ function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(
 function showList(){const o=$('out');$('detail').hidden=true;o.hidden=false;
  if(S.sp=='bear'){o.innerHTML=`<h2 id="lt">Black bear</h2>${bearNote()}${fbA('find')}`;return}
  const r=lsOrder(ranked()),nh=noHist(),oR=otcRows();
- const who=`${SP[S.sp]} · ${wide?'all hunt types':PSHORT[S.pl]} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${S.sx?' · '+SXN[S.sx].toLowerCase():''}${S.yo?' · youth':''}`;
+ const typeLabel=wide?'all hunt types':PSHORT[S.pl];
+ // Cows, Does, and Bulls set the sex and a hunt type whose name already says it.
+ // Skip the extra male or female word in that case. Show me all, and a type that
+ // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
+ const sexBit=S.sx&&!/\b(cow|doe|bull|buck|ram|ewe|antlerless)\b/i.test(typeLabel||'')?' · '+SXN[S.sx].toLowerCase():'';
+ const who=`${SP[S.sp]} · ${typeLabel} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
  const note=`<p class="note">Odds are estimates from AZGFD's 2026 draw reports (1st choice only) and Arizona's draw rules; how we figure them is under each hunt. Odds above 0 and under 5% are long shots. Hunts with zero odds for your residency aren't shown${S.champ?'':', and CHAMP hunts are hidden (turn them on under More options)'}.${nh.length?` ${nh.length} hunt${nh.length==1?' has':'s have'} no usable 2026 draw record and ${nh.length==1?'isn\'t':'aren\'t'} ranked.`:''} Not a guarantee. Always check the AZGFD regulations before you apply.</p>`;
  if(!paid()){
