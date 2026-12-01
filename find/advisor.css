@@ -1,5 +1,9 @@
 /* Hunt advisor (preview mode). Large controls for phone use. */
 .askbox{background:var(--panel);border:2px solid var(--acc);border-radius:10px;padding:1rem;margin:.8rem 0 1.1rem}
+/* Closed per-hunt control. Same look as Add to Hunt Planner (.pkbar .pkadd). */
+.adv-togglebar{display:flex;flex-wrap:wrap;margin:0 0 .7rem}
+.adv-toggle{flex:1;min-height:48px;font:inherit;font-weight:800;font-size:1.05rem;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:8px;cursor:pointer}
+.adv-slot .askbox{margin:0 0 1.1rem}
 .askbox h2,.askbox h3{border:0;padding:0;margin:0 0 .45rem;font-size:1.25rem}
 .askbox .ctx{color:var(--mute);margin:0 0 .7rem;font-size:1.02rem}
 .askbox label{display:block;font-weight:700;margin:.35rem 0 .3rem;font-size:1.05rem}
