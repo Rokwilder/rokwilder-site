@@ -110,7 +110,9 @@ function card(x,i){return `<li><button class="fh" data-k="${esc(x.k)}"><span cla
 function cardFull(x,i){const bits=RWLand.splitNext(wyExtra(x.k,x.v));return `<li><button class="fh" data-k="${esc(x.k)}"><span class="rk">${i+1}</span><span class="ft">${title(x.k)}</span><span class="fv">${vdot(x.v)}${verdictLine(x.v)}</span><span class="fd">${esc(dateLine(WH[x.k]))}</span><span class="fd">WGFD 2026 draw · 1st choice · estimate where noted</span>${oddsHTML(x.v)}${RWHy(x.k,pool(),usesPts()?S.pts:'')}${window.RWTrophy?RWTrophy.chip(x.k):''}${bits.info}</button>${bits.next}</li>`}
 function wyName(k){const h=WH[k];return isGen(h)?(h.area=='GEN'?'Nonresident general license':`Nonresident general license, Region ${h.area}`):`Hunt area ${h.area}`}
 function wyOpts(member){const pts=usesPts()?S.pts:null;return {points:pts,rule:window.RWLong?RWLong.rules.wy:'',member:!!member,next:pts!=null&&window.RWLong?RWLong.nextFromHistory(WK.filter(ok),pool(),S.pts,wyName):null}}
-function lsHead(rows,member){if(window.RWLong)return RWLong.head(rows,wyOpts(member));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n==1?'':'s'} you can draw</h2>`:''}
+function wyCandidates(){return WK.filter(k=>ok(k))}
+function wySpec(){const pointsOn=usesPts();return {pointsOn,closest:pointsOn&&window.RWLong?RWLong.closestPoints(wyCandidates(),(k,p)=>bandAtPts(k,p)>0,MAXP()):null,points:S.pts,seasonOn:!!S.sea,altSex:window.RWLong?RWLong.altSex(S.sp,S.sx,sxAvail()):''}}
+function lsHead(rows,member,choiceN){if(window.RWLong)return RWLong.head(rows,RWLong.withZero(wyOpts(member),choiceN,wySpec()));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n==1?'':'s'} you can draw</h2>`:''}
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.focus==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if(LM&&S.tab!='map'){LM.remove();LM=null}if(DM){DM.remove();DM=null}const all=lsOrder(ranked()),nb=below();
  const redNote=pool()=='nrs'&&S.red?'<p class="note">Reduced-price cow/calf and doe/fawn licenses are a separate random draw. They are not in the special draw, so they are left off this list. Choose Regular to see them.</p>':'';
@@ -119,10 +121,10 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
   if(window.RWLong&&RWLong.allLong(all)){
     const best=RWLong.bestFirst(all);
     o.innerHTML=RWLong.banner(wyOpts(false))+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${who()}. Words only on the free page.</p>`+RWGate.unlock('../pricing.html')+`<ol class="fl">`+best.map(card).join('')+`</ol>`+note;
-    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)o.scrollIntoView({behavior:'smooth'});return}
+    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
   const samples=RWGate.takePerUnit(all.filter(x=>isSample(x.k)),x=>WH[x.k]&&WH[x.k].area);
-  o.innerHTML=RWGate.freeShell({count:all.length,species:SP[S.sp].toLowerCase(),who:who()+'.',pricing:'../pricing.html',sampleNote:'<b>Sample.</b> Hunt areas 100 and 102 only, up to 3 hunts from each. This is not your whole list.',samplesHtml:samples.length?`<ol class="fl">`+samples.map(card).join('')+'</ol>':''});
-  o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)o.scrollIntoView({behavior:'smooth'});return}
+  o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,wySpec())):'')+RWGate.freeShell({count:all.length,species:SP[S.sp].toLowerCase(),who:who()+'.',pricing:'../pricing.html',sampleNote:'<b>Sample.</b> Hunt areas 100 and 102 only, up to 3 hunts from each. This is not your whole list.',samplesHtml:samples.length?`<ol class="fl">`+samples.map(card).join('')+'</ol>':''});
+  o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
  const r=lsOrder(orderRows(all));
  const base=lsOrder(window.RWTrophy?RWTrophy.refine(r):r);
  const list=window.RWLong?RWLong.applyVd(base,S.vd):base;
@@ -131,11 +133,11 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
  const tNote=window.RWTrophy?RWTrophy.sortNote():'';
  const lead=tNote||(S.ord==='hard'?'Hardest to draw first.':S.ord==='easy'?'Easiest to draw first.':(S.focus=='land'?'Mostly public land first.':'Best odds first.'));
- if(S.tab=='map'){o.innerHTML=ban+lsHead(r,true)+`${tabs}<p class="dq">${who()}. Colored hunt areas have at least one hunt you can draw. The color is the best odds in that area. Tap an area to see its hunts.</p>`+fpBox()+mapKey()+`<div id="map" class="gmap" aria-label="Map of Wyoming hunt areas"></div><div id="mpanel" class="mp" hidden aria-live="polite"></div>`+mapCred()+`<p class="note">A general or region license has no single hunt area in this layer, so it is left off the map. A numbered area that is missing from the layer is left off too.</p>`+note+fpLine();
-  o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(S.tab==b.dataset.tab)return;S.tab=b.dataset.tab;S.ol=null;showList();o.scrollIntoView({behavior:'smooth'})});drawMap(r);if(sc)o.scrollIntoView({behavior:'smooth'});return}
- o.innerHTML=ban+lsHead(list,true)+seaBar()+vbar+`${tabs}${focusBar()}${RWDraw.bar(S.ord,usesPts())}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${who()}. ${lead} Tap a hunt for the method and the WGFD report.</p>`+fpBox()+redNote+
+ if(S.tab=='map'){const mapLead=r.length?`${who()}. Colored hunt areas have at least one hunt you can draw. The color is the best odds in that area. Tap an area to see its hunts.`: `${who()}. ${window.RWLong?RWLong.mapEmpty('areas'):'No areas are colored because no hunts match your choices.'}`;o.innerHTML=ban+lsHead(r,true,r.length)+`${tabs}<p class="dq">${mapLead}</p>`+fpBox()+mapKey()+`<div id="map" class="gmap" aria-label="Map of Wyoming hunt areas"></div><div id="mpanel" class="mp" hidden aria-live="polite"></div>`+mapCred()+`<p class="note">A general or region license has no single hunt area in this layer, so it is left off the map. A numbered area that is missing from the layer is left off too.</p>`+note+fpLine();
+  o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(S.tab==b.dataset.tab)return;S.tab=b.dataset.tab;S.ol=null;showList();o.scrollIntoView({behavior:'smooth'})});drawMap(r);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
+ o.innerHTML=ban+lsHead(list,true,all.length)+seaBar()+vbar+`${tabs}${focusBar()}${RWDraw.bar(S.ord,usesPts())}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${who()}. ${lead} Tap a hunt for the method and the WGFD report.</p>`+fpBox()+redNote+
   `<ol class="fl">`+list.slice(0,S.n).map(cardFull).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+
-  (list.length?'':(window.RWTrophy?RWTrophy.emptyNote(r.length,list.length):'')||(window.RWLong?RWLong.empty(wyOpts(true)):'<p class="dq">No hunts you can draw with these choices.</p>'))+note+fpLine();
+  (list.length||!all.length?'':(window.RWTrophy?RWTrophy.emptyNote(r.length,list.length):'')||(window.RWLong?RWLong.empty(wyOpts(true)):'<p class="dq">No hunts you can draw with these choices.</p>'))+note+fpLine();
  o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(S.tab==b.dataset.tab)return;S.tab=b.dataset.tab;S.ol=null;showList()});
  RWDraw.wire(o,v=>{S.ord=v;S.n=25;showList()});
  if(window.RWTrophy)RWTrophy.wire(o,()=>{S.n=25;showList()});
@@ -143,7 +145,7 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
  o.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{S.focus=b.dataset.focus;S.n=25;showList()});
  if(window.RWLong)RWLong.wireVd(o,v=>{S.vd=v;S.n=25;showList()});
  o.querySelectorAll('[data-sea]').forEach(b=>b.onclick=()=>{S.sea=b.dataset.sea;S.vd='';S.n=25;showList()});
- if(sc)o.scrollIntoView({behavior:'smooth'})}
+ if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'})}
 function ladder(b){const mx=Math.min(b.o.length-1,Math.max(S.pts+3,b.o.findIndex(z=>z>=.995)+1||b.o.length-1));
  return `<p class="lh">Estimated chance by points (2026, 1st choice)</p><table class="dt"><tr><th>Points</th><th>Estimate</th></tr>`+[...Array(mx+1).keys()].map(n=>`<tr class="${n==S.pts?'on':''}"><td>${n}</td><td>${pct(b.o[n])}</td></tr>`).join('')+'</table><p class="dq">Printed point-pool odds mixed with the random estimate. Not a WGFD-printed total.</p>'}
 function numbers(h){const raw=h.raw&&h.raw[pool()];if(!raw)return '';let t='';
@@ -159,7 +161,7 @@ async function showDetail(k,sc){if(!paid()&&!isSample(k)){showList(sc);return}co
  `<p class="how">${how(h,b)}</p><p class="dq">${esc(dateLine(h))}</p>`+(FP?(b.pts?ladder(b):'')+numbers(h):(paid()?(window.RWTags?RWTags.missing('The Wyoming file on this page has a band, not how many people applied or drew at each point level.'):''):(window.RWTags?RWTags.locked('../pricing.html'):fpBox())))+where+
  (S.res=='nr'?`<p class="note"><b>Nonresidents:</b> if any part of this hunt area is designated wilderness, WGFD says Wyoming law requires a licensed guide or a resident companion with the free non-commercial guide license to hunt big or trophy game there (W.S. 23-2-401). Check the hunt area map before you apply.</p>`:'')+
  `<p class="note">WGFD's printed description: "${esc(h.desc)}". Their reports cut long descriptions short; season dates, weapons and limitations are in the WGFD regulations for this hunt area. Sources: ${sourceHTML(h)}.</p>`;
- $('back').onclick=()=>showList(1);if($('vsm'))$('vsm').onclick=()=>{S.tab='map';S.ol=aid;showList(1)};if(where)drawDetailMap(k);if(sc)o.scrollIntoView({behavior:'smooth'})}
+ $('back').onclick=()=>showList(1);if($('vsm'))$('vsm').onclick=()=>{S.tab='map';S.ol=aid;showList(1)};if(where)drawDetailMap(k);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'})}
 const MAPS={
  elk:{file:'elk.json',year:'2025',pdf:'https://wgfd.wyo.gov/media/33717/download?inline',label:'WGFD elk hunt area map'},
  deer:{file:'deer.json',year:'2026',pdf:'https://wgfd.wyo.gov/media/33716/download?inline',label:'WGFD deer hunt area map'},

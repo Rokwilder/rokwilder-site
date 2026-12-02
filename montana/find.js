@@ -149,7 +149,9 @@ function card(x,i,full){
 function focusBar(){return `<div class="sbar"><span class="lbl">What matters most to you?</span><div class="seg"><button type="button" data-focus="" class="${S.focus?'':'on'}">Draw result</button><button type="button" data-focus="land" class="${S.focus==='land'?'on':''}">Public land</button></div></div>`}
 function mtKeys(){return pool().filter(([,h])=>RWUnit.hit([h.area],S.unit)).map(([k])=>k)}
 function mtOpts(member){const pts=usesPts()?S.pts:null;return {points:pts,rule:window.RWLong?RWLong.rules.mt:'',member:!!member,next:pts!=null&&window.RWLong?RWLong.nextFromHistory(mtKeys(),S.res,S.pts,k=>'District '+(MH[k].area||k)):null}}
-function lsHead(rows,member){if(window.RWLong)return RWLong.head(rows,mtOpts(member));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
+function mtSexes(){const s=new Set();for(const [,h] of H)if(h.sp===S.sp&&(h.sx==='M'||h.sx==='F'))s.add(h.sx);return [...s]}
+function mtSpec(){const pointsOn=usesPts();const rows=pool().filter(([,h])=>RWUnit.hit([h.area],S.unit));return {pointsOn,closest:pointsOn&&window.RWLong?RWLong.closestPoints(rows,(row,p)=>{const v=chanceAt(row[1],p);return v!=null&&v>0},maxPts()):null,points:S.pts,seasonOn:!!(S.sea||S.wpn),altSex:window.RWLong?RWLong.altSex(S.sp==='antelope'?'pronghorn':S.sp,S.sx,mtSexes()):''}}
+function lsHead(rows,member,choiceN){if(window.RWLong)return RWLong.head(rows,RWLong.withZero(mtOpts(member),choiceN,mtSpec()));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.focus==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(sc){
   const o=$('out');$('detail').hidden=true;o.hidden=false;
@@ -161,14 +163,14 @@ function showList(sc){
       const best=RWLong.bestFirst(all);
       o.innerHTML=RWLong.banner(mtOpts(false))+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${esc(whoLine())}. Words only on the free page.</p>`+RWGate.unlock('../pricing.html')+`<ol class="fl">`+best.map((x,i)=>card(x,i,false)).join('')+`</ol>`+note;
       o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
-      if(sc)o.scrollIntoView({behavior:'smooth'});
+      if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
       return;
     }
     const samples=RWGate.takePerUnit(all.filter(x=>SAMPLES.has(String(x.h.area))), x=>x.h.area);
     const who=SAMPLES.size?`Districts ${[...SAMPLES].join(' and ')}`:'the sample districts';
-    o.innerHTML=RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase(),who:esc(whoLine())+'.',pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
+    o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,mtSpec())):'')+RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase(),who:esc(whoLine())+'.',pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
     o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
-    if(sc)o.scrollIntoView({behavior:'smooth'});
+    if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
     return;
   }
   const ordered=rowsInOrder(all);
@@ -179,11 +181,11 @@ function showList(sc){
   const lead=(window.RWTrophy&&RWTrophy.sortNote())||(S.ord==='hard'?'Hardest to draw first.':S.ord==='easy'?'Easiest to draw first.':(S.focus==='land'?'Mostly public land first.':'Strongest 2026 result first.'));
   const tabs=mapTabs();
   if(S.tab==='map'){
-    o.innerHTML=ban+lsHead(list,true)+tabs+`<p class="dq">${esc(whoLine())}. Colored districts have at least one hunt you can draw. The color is the best 2026 result in that district. Orange is a long shot when the share was above 0 and under one in twenty.</p>`+mapKey()+`<div id="map" class="gmap" aria-label="Map of Montana hunting districts"></div><div id="mpanel" hidden></div>`+mapCred()+note;
+    const mapLead=all.length?`${esc(whoLine())}. Colored districts have at least one hunt you can draw. The color is the best 2026 result in that district. Orange is a long shot when the share was above 0 and under one in twenty.`: `${esc(whoLine())}. ${window.RWLong?RWLong.mapEmpty('districts'):'No districts are colored because no hunts match your choices.'}`;o.innerHTML=ban+lsHead(list,true,all.length)+tabs+`<p class="dq">${mapLead}</p>`+mapKey()+`<div id="map" class="gmap" aria-label="Map of Montana hunting districts"></div><div id="mpanel" hidden></div>`+mapCred()+note;
     o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
-    drawMap(list);if(sc)o.scrollIntoView({behavior:'smooth'});return;
+    drawMap(list);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return;
   }
-  o.innerHTML=ban+lsHead(list,true)+seaBar()+vbar+tabs+focusBar()+RWDraw.bar(S.ord,usesPts())+(window.RWTrophy?RWTrophy.bar(S.sp):'')+`<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other point levels.</p><ol class="fl">`+list.slice(0,S.n).map((x,i)=>card(x,i,true)).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+(list.length?'':(window.RWLong?RWLong.empty(mtOpts(true)):`<p class="dq">No hunts you can draw at this point level.</p>`))+note;
+  o.innerHTML=ban+lsHead(list,true,all.length)+seaBar()+vbar+tabs+focusBar()+RWDraw.bar(S.ord,usesPts())+(window.RWTrophy?RWTrophy.bar(S.sp):'')+`<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other point levels.</p><ol class="fl">`+list.slice(0,S.n).map((x,i)=>card(x,i,true)).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+(list.length||!all.length?'':(window.RWLong?RWLong.empty(mtOpts(true)):`<p class="dq">No hunts you can draw at this point level.</p>`))+note;
   o.querySelectorAll('[data-sea]').forEach(b=>b.onclick=()=>{S.sea=b.dataset.sea||'';S.vd='';S.n=25;stampSea();showList()});
   if(window.RWLong)RWLong.wireVd(o,v=>{S.vd=v;S.n=25;showList()});
   o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
@@ -192,7 +194,7 @@ function showList(sc){
   RWDraw.wire(o,v=>{S.ord=v;S.n=25;showList()});
   if(window.RWTrophy)RWTrophy.wire(o,()=>{S.n=25;showList()});
   if($('more'))$('more').onclick=()=>{S.n+=25;showList()};
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function ladder(h){
   if(!h.pts){
@@ -278,7 +280,7 @@ async function showDetail(k,sc){
   o.innerHTML=`<button class="btn big2" id="back">Back to the list</button><h2>${title(h)}</h2><p class="dq">${esc(whoLine())}</p><div class="fv"><i class="vdot" style="background:${COL[v]||'#E8E0D2'}"></i>${verdictLine(h,v)}</div>${oddsHTML(h)}${RWHy(k,S.res,usesPts()?S.pts:null)}${window.RWTrophy?RWTrophy.block(k):''}<p class="how">${esc(h.desc)}. ${esc(h.season)}${h.note?` ${esc(h.note)}` :''} ${h.firstOnly?'The 2026 report says this is first choice only.':''} This is a 2026 result, not a forecast.</p>${chances}${harvestHTML(h)}${landExtra(h,v)}${where}${mtTags(h)}${ladder(h)}${loHTML(h)}<p class="note">Source: <a href="${esc(MT_META.pages.stats)}">FWP 2026 drawing statistics</a>. Regulations: <a href="${esc(h.sp==='moose'||h.sp==='sheep'||h.sp==='goat'||h.sp==='bison'?MT_META.pages.msgb:MT_META.pages.regs)}">2026 FWP regulations</a>. Harvest: <a href="${esc(MT_META.pages.harvest)}">FWP harvest estimates</a>.</p>`;
   $('back').onclick=()=>showList(1);
   if($('dmap'))drawDetailMap(v);
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function seg(id,attr,cur,pairs){
   const box=$(id);box.innerHTML=pairs.map(x=>`<button data-${attr}="${x[0]}" class="${cur===x[0]?'on':''}">${x[1]}</button>`).join('');

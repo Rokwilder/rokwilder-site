@@ -25,7 +25,8 @@ function freeList(r,who){const o=$('out');
   o.innerHTML=RWLong.banner(coOpts(false))+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${who}. Words only on the free page.</p>`+RWGate.unlock('pricing.html')+`<ol class="fl">`+best.map(huntCard).join('')+'</ol>';
   o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>openHunt(b.dataset.k));return}
  const samples=RWGate.takePerUnit(r.filter(x=>isSample(x.k)),x=>units(x.k).map(String).filter(u=>u==='12'||u==='2'));
- o.innerHTML=RWGate.freeShell({count:r.length,species:SP[S.sp].toLowerCase(),who:who+'.',pricing:'pricing.html',
+ const miss=!r.length&&window.RWLong?RWLong.miss(coZero()):'';
+ o.innerHTML=miss+RWGate.freeShell({count:r.length,species:SP[S.sp].toLowerCase(),who:who+'.',pricing:'pricing.html',
   sampleNote:'<b>Sample.</b> Units 12 and 2 only, up to 3 hunts from each. This is not your whole list.',
   samplesHtml:samples.length?`<ol class="fl">`+samples.map(huntCard).join('')+'</ol>':'',
   extra:`<p class="note">The count is hunts you can draw with these choices${coHybrid()?', including long shots above 0 and under 5%':', at about 5% or better'}${S.priv?'':', not counting private-land-only hunts'}.</p>`});
@@ -36,13 +37,13 @@ let CO_DATES=null;
 const CO_RIFLE={'1st rifle':['2026-10-14','2026-10-18'],'2nd rifle':['2026-10-24','2026-11-01'],'3rd rifle':['2026-11-07','2026-11-15'],'4th rifle':['2026-11-18','2026-11-22']};
 function coFmt(iso){const p=String(iso||'').split('-');const mon=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]]||'';return mon?(mon+' '+Number(p[2])+(p[0]==='2027'?', 2027':'')):''}
 function coDateLine(k){const rows=CO_DATES&&CO_DATES[k], name=String((D[k]&&D[k][2])||'');
- if(rows&&rows.length){const bits=rows.slice(0,3).map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')+(rows.length>3?' and '+(rows.length-3)+' more':'')}
+ if(rows&&rows.length){const ordered=rows.slice().sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:(a.end<b.end?-1:1));const bits=ordered.map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')}
  if(CO_RIFLE[name])return '2026 dates: '+name+' '+coFmt(CO_RIFLE[name][0])+' to '+coFmt(CO_RIFLE[name][1]);
  if(name)return '2026 dates: '+name+'. Dates: see CPW regulations';
  return 'Dates: see CPW regulations'}
 function coSeaBar(){const items=[['','All'],['A','Archery'],['M','Muzzleloader'],['R','Rifle']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.w===k?' on':''}" data-csea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates from the CPW big game brochure, the same dates as Season dates. A season-choice license is listed under every weapon.</p>`}
-fetch('find/season-dates.json?v=20261119a').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const out=$('out');if(out&&!out.hidden)showList()}).catch(()=>{});
+fetch('find/season-dates.json?v=20261202c').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const det=$('detail'),out=$('out');if(det&&!det.hidden&&Q.get('h'))showDetail(Q.get('h'));else if(out&&!out.hidden)showList()}).catch(()=>{});
 let unitCtl=null;
 // Weapon = 5th character of the hunt code (CPW brochure): A archery, M muzzleloader, R rifle and associated methods.
 // X = season choice (one license good in archery, muzzleloader and rifle seasons), so it matches every weapon choice.
@@ -170,7 +171,9 @@ function uL(k,full){const u=units(k);if(u.length==1)return 'Unit '+u[0];return f
 function title(k,full){const d=D[k],sx=sexL(d);return `${sx?`<b class="sx">${sx}</b> · `:''}${uL(k,full)} · ${seas(k)}`}
 function coKeys(){return Object.keys(D).filter(k=>{const d=D[k];if(d[0]!=S.sp)return false;if(typeof EXCL!='undefined'&&EXCL.has(k))return false;if(priv(d)&&!S.priv)return false;return wOK(k)&&sxOK(k)&&seOK(k)&&unitOK(k)})}
 function coOpts(member){return {points:S.pts,rule:coHybrid()&&window.RWLong?RWLong.rules.co:'',member:!!member,next:window.RWLong?RWLong.nextFromHistory(coKeys(),histSide(),S.pts,k=>uL(k,true)):null}}
-function lsHead(rows,member){if(window.RWLong)return RWLong.head(rows,coOpts(member));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n==1?'':'s'} you can draw</h2>`:''}
+function coDraws(k,p){const v=oddsAtPts(k,p);const hybrid=S.sp==='dsheep'||((S.sp==='moose'||S.sp==='sheep'||S.sp==='goat')&&p>=5);return v!=null&&(hybrid?v>0:v>=.05)}
+function coZero(){const closest=window.RWLong?RWLong.closestPoints(coKeys(),coDraws,30):null;return RWLong.withZero({},0,{pointsOn:S.sp!=='dsheep',closest,points:S.pts,seasonOn:!!(S.se||S.w),altSex:RWLong.altSex(S.sp,S.sx,sxAvail(S.sp))})}
+function lsHead(rows,member,choiceN){if(window.RWLong)return RWLong.head(rows,RWLong.withZero(coOpts(member),choiceN,{pointsOn:S.sp!=='dsheep',closest:choiceN===0?RWLong.closestPoints(coKeys(),coDraws,30):null,points:S.pts,seasonOn:!!(S.se||S.w),altSex:RWLong.altSex(S.sp,S.sx,sxAvail(S.sp))}));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n==1?'':'s'} you can draw</h2>`:''}
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.so==='h'||S.so==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(){const r=lsOrder(ranked()),oR=otcRows(),o=$('out');
  $('detail').hidden=true;o.hidden=false;if(M&&S.tab!='map'){M.remove();M=null}if(DM){DM.remove();DM=null}
@@ -178,7 +181,7 @@ function showList(){const r=lsOrder(ranked()),oR=otcRows(),o=$('out');
  if(!paid()){freeList(r,who);return}
  const ban=window.RWGate?RWGate.banner():'';
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
- if(S.tab=='map'){o.innerHTML=ban+lsHead(r,true)+`${tabs}${mcBar()}<p class="dq">${who}. Colored units have at least one hunt you can draw; ${S.mc=='h'?'the color is the best harvest success':'the color is the best odds'} in that unit.${hasOTC()?' Purple units have no hunt to draw with your choices but sell an over-the-counter license (no draw).':''} Tap a unit to see its hunts.</p>`+
+ if(S.tab=='map'){const mapLead=r.length?`${who}. Colored units have at least one hunt you can draw; ${S.mc=='h'?'the color is the best harvest success':'the color is the best odds'} in that unit.${hasOTC()?' Purple units have no hunt to draw with your choices but sell an over-the-counter license (no draw).':''} Tap a unit to see its hunts.`: `${who}. ${window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.'}${oR.length?' Purple units have no hunt to draw with your choices but sell an over-the-counter license (no draw).':''}`;o.innerHTML=ban+lsHead(r,true,r.length)+`${tabs}${mcBar()}<p class="dq">${mapLead}</p>`+
   wtNote()+yxNote()+(S.sp=='turkey'?'<p class="note">Turkey hunts use the same unit numbers as big game, so they are shown on the same unit map.</p>':'')+
   (OIL(S.sp)?`<p class="note">${S.sp=='goat'?'Mountain goat':'Bighorn sheep'} units are not the big game units: CPW numbers them ${S.sp=='goat'?'G1, G2…':'S1, S2…'}, and this map shows those ${S.sp=='goat'?'goat':'sheep'} units.</p>`:'')+
   fpBox()+mapKey(coHybrid()?['Zero odds or no hunt you can draw','(long shots under 5% stay on the map, in orange)']:['No hunt you can draw','(or only hunts under 5% on a points-only hunt)'],.9)+
@@ -190,11 +193,11 @@ function showList(){const r=lsOrder(ranked()),oR=otcRows(),o=$('out');
  const list=window.RWLong?RWLong.applyVd(base,S.vd):base;
  const vbar=window.RWLong?RWLong.vBar(base,S.vd):'';
  const tNote=window.RWTrophy?RWTrophy.sortNote():'';
- o.innerHTML=ban+lsHead(list,true)+coSeaBar()+vbar+`${tabs}${sortBar()}${RWDraw.bar(S.ord,pointsMatter())}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${who}. ${tNote||orderLine(sortTxt())} Tap a hunt for details.</p>`+
+ o.innerHTML=ban+lsHead(list,true,r.length)+coSeaBar()+vbar+`${tabs}${sortBar()}${RWDraw.bar(S.ord,pointsMatter())}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${who}. ${tNote||orderLine(sortTxt())} Tap a hunt for details.</p>`+
   wtNote()+yxNote()+otcTop(oR)+
   fpBox()+`<ol class="fl">`+list.slice(0,S.n).map((x,i)=>{const bits=RWLand.splitNext(landExtra(x.k,x.v));return `<li><button class="fh" data-k="${x.k}"><span class="rk">${i+1}</span><span class="ft">${title(x.k)}</span><span class="fv">${vdot(x.v)}${verdictLine(x.v)}</span><span class="fd">${esc(coDateLine(x.k))}</span><span class="fd">${landS(D[x.k][4])}</span>${oddsHTML(x.v,'fo')}${succHTML(x.k,'fs')}${RWHy(x.k,S.yo?(S.res==='res'?'yres':'ynonres'):S.res,S.pts)}${window.RWTrophy?RWTrophy.chip(x.k):''}${bits.info}</button>${bits.next}</li>`}).join('')+`</ol>`+
   (list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+
-  (list.length?'':(window.RWTrophy?RWTrophy.emptyNote(rawList.length,list.length):'')||(window.RWLong?RWLong.empty(coOpts(true)):`<p class="dq">No hunts you can draw with these choices.</p>`))+otcSec(oR)+
+  (list.length||!r.length?'':(window.RWTrophy?RWTrophy.emptyNote(rawList.length,list.length):'')||(window.RWLong?RWLong.empty(coOpts(true)):`<p class="dq">No hunts you can draw with these choices.</p>`))+otcSec(oR)+
   `<p class="note">Odds are estimates for ${estimateYear()} from CPW's past draws (1st choice). ${coHybrid()?'Qualifying hybrid hunts with odds above 0 are listed. Odds above 0 and under 5% are long shots.':'Hunts under 5% aren\'t listed on points-only hunts'}${S.priv?'':', and private-land-only hunts are hidden (turn them on under More options)'}. Not a guarantee. Always check the ${bro()} before you apply.</p><p class="note">${RWLand.pageNote('co')}</p>`+fpLine()+fbA('find');
  wireTabs(o);RWDraw.wire(o,v=>{S.ord=v;S.n=25;history.replaceState(st('list'),'',url());showList()});if(window.RWTrophy)RWTrophy.wire(o,()=>{S.n=25;history.replaceState(st('list'),'',url());showList()});if(window.RWLong)RWLong.wireVd(o,v=>{S.vd=v;S.n=25;history.replaceState(st('list'),'',url());showList()});o.querySelectorAll('[data-csea]').forEach(b=>b.onclick=()=>{S.w=b.dataset.csea;if(S.w!=='R')S.se='';S.vd='';S.n=25;sync();history.replaceState(st('list'),'',url());showList()});o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>openHunt(b.dataset.k));
  if($('more'))$('more').onclick=()=>{S.n+=25;history.replaceState(st('list'),'',url());showList()};
@@ -316,7 +319,7 @@ function showDetail(k){if(!paid()&&!isSample(k)){showList();return}const d=D[k],
  const bk=S.tab=='map'?'← Back to my map':'← Back to my list';if(M){M.remove();M=null}if(DM){DM.remove();DM=null}
  o.innerHTML=`<button class="btn big2" id="back">${bk}</button>
  <div class="yo"><p class="yt">Your odds</p><p class="tg">${title(k,1)}</p><div class="vd">${vdot(v)}${verdictLine(v)}</div>${RWHy(k,S.yo?(S.res==='res'?'yres':'ynonres'):S.res,S.pts)}${oddsHTML(v,'fo')}${sure}${succHTML(k,'fs')}${window.RWTrophy?RWTrophy.block(k):''}${RWQuota.html('co',k,FP)}${landExtra(k,v)}
- <p class="dq">${landS(d[4])}</p>${d[10]?`<p class="dq">${d[10]}</p>`:''}</div>${lad}${feeHTML(d)}
+ <p class="dq">${esc(coDateLine(k))}</p><p class="dq">${landS(d[4])}</p>${d[10]?`<p class="dq">${d[10]}</p>`:''}</div>${lad}${feeHTML(d)}
  ${paid()?(window.RWTags?RWTags.missing('CPW lists tags and applicants by year on a Full Pass file. It does not list who drew at each point level.'):''):(window.RWTags?RWTags.locked('pricing.html'):`<p class="note fpx">Who applied and who drew is in the Full Pass.</p>`)}${FP&&d[6]&&d[6].length?`<h3>Past draws (1st choice, CPW)</h3>`+d[6].map(h=>`<div class="yr"><b>${h[0]}</b><span>${h[1]??'–'} tags · ${h[2]??'–'} applied</span><span>${WT(d[0])?(S.res=='res'?'Residents':'Nonresidents')+': ':'Drew out at: '}${(S.res=='res'?h[3]:h[4])||'–'}</span></div>`).join(''):''}
  <h3>Where this hunt is</h3><p class="dq">${uL(k,1)}, highlighted on the unit map.</p>${huntKey(v??0,.35,`This hunt's unit${units(k).length==1?'':'s'} (numbered)`,'Other units')}<div id="dmap" class="gmap dm" aria-label="Map of the units in this hunt"></div>
  <p class="mapcred"><b>Unit boundaries: Colorado Parks and Wildlife.</b> Lines are simplified and approximate. Check the ${bro()} for official unit boundaries before you apply or hunt.</p>${OIL(d[0])?`<p class="note">${d[0]=='goat'?'Goat':'Sheep'} units (${d[0]=='goat'?'G':'S'} numbers) are not the big game units.</p>`:''}
@@ -374,7 +377,7 @@ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.w=b.dataset.w;
 document.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{S.yo=+b.dataset.yo;sync()});
 $('priv').onchange=()=>{S.priv=$('priv').checked?1:0};
 const step=x=>{S.pts=Math.max(0,Math.min(30,S.pts+x));$('pv').textContent=S.pts};$('pm').onclick=()=>step(-1);$('pp').onclick=()=>step(1);
-$('go').onclick=()=>{S.n=25;S.on=25;S.mv=null;S.mu=null;S.ol=null;history.pushState(st('list'),'',url());showList();top2($('out'))};
+$('go').onclick=()=>{S.n=25;S.on=25;S.mv=null;S.mu=null;S.ol=null;history.pushState(st('list'),'',url());showList();top2(document.getElementById('nomatch')||$('out'))};
 unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const k in D){if(D[k][0]!=S.sp)continue;if(typeof EXCL!='undefined'&&EXCL.has(k))continue;for(const u of units(k)){const x=String(u);if(seen.has(x))continue;seen.add(x);s.push(x)}}return s}});
 // open straight from a shared/bookmarked link
 if(Q.get('sp')&&D){apply({sp:SP[Q.get('sp')]?Q.get('sp'):'elk',res:Q.get('r')=='nonres'?'nonres':'res',pts:Math.max(0,Math.min(30,+Q.get('p')||0)),w:'AMR'.includes(Q.get('w')||'-')?Q.get('w'):'',se:'1234LOSRP'.includes(Q.get('se')||'-')?Q.get('se'):'',sx:(window.RWLong&&RWLong.sexParam?RWLong.sexParam(Q.get('sx')||''):((Q.get('sx')==='E')?'':Q.get('sx')||'')),unit:Q.get('unit')||'',so:soOf(Q.get('so')),mc:Q.get('mc')=='h'?'h':'',ord:RWDraw.ordOf(Q.get('ord')),yo:Q.get('kid')?1:0,priv:Q.get('priv')?1:0,n:25,tab:Q.get('tab')=='map'||location.hash=='#map'?'map':'list'});

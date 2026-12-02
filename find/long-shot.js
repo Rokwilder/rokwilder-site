@@ -25,11 +25,63 @@ function banner(o){
   const at=o&&o.points!=null&&o.points!==''?` at ${pointsWord(o.points)}`:'';
   return `<div class="lsbox"><p class="lshead"><b>No guaranteed draws${esc(at)}, but you can still draw.</b></p><p>${esc(o.rule||'')}</p><p><b>Your best chances:</b> these long shots are sorted best first.</p>${nextHtml(o)}</div>`;
 }
+function altSex(sp, sx, avail){
+  if(!sx || sx==='E') return '';
+  const other=sx==='M'?'F':sx==='F'?'M':'';
+  if(!other) return '';
+  if(avail && !avail.includes(other)) return '';
+  const w=sexWords(sp);
+  return other==='M'?w.male:w.female;
+}
+function tryLine(o){
+  const bits=[];
+  if(o && o.pointsMatter) bits.push('more points');
+  if(o && o.seasonMatter) bits.push('another season');
+  if(o && o.altSex) bits.push(o.altSex);
+  if(!bits.length) return 'Try different choices.';
+  if(bits.length===1) return 'Try '+bits[0]+'.';
+  if(bits.length===2) return 'Try '+bits[0]+' or '+bits[1]+'.';
+  return 'Try '+bits.slice(0,-1).join(', ')+', or '+bits[bits.length-1]+'.';
+}
+function hintLine(o){
+  if(!o || o.hint==null || o.hint==='') return '';
+  const n=Number(o.hint);
+  if(!Number.isFinite(n)) return '';
+  return 'The closest hunts that match need '+n+' or more points.';
+}
+function miss(o){
+  const hint=hintLine(o);
+  return `<h2 id="nomatch">No hunts match your choices</h2><p class="dq">${esc(tryLine(o))}</p>`+(hint?`<p class="dq">${esc(hint)}</p>`:'');
+}
+function withZero(base, choiceN, spec){
+  const o=Object.assign({}, base||{});
+  if(choiceN!==0) return o;
+  const closest=spec && spec.closest;
+  const pointsMatter=!!(spec && spec.pointsOn && closest!=null && closest>spec.points);
+  o.zero=true;
+  o.pointsMatter=pointsMatter;
+  o.seasonMatter=!!(spec && spec.seasonOn);
+  o.altSex=spec && spec.altSex || '';
+  o.hint=pointsMatter?closest:null;
+  return o;
+}
 function head(list, o){
   if(allLong(list))return banner(o)+'<h2 id="lt">Long shots you could still draw</h2>';
-  if(!list||!list.length)return '';
+  if(!list||!list.length) return o&&o.zero?miss(o):'';
   const n=list.length;
   return `<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`;
+}
+function mapEmpty(place){
+  const noun=place==='districts'?'districts':place==='areas'?'areas':'units';
+  return 'No '+noun+' are colored because no hunts match your choices.';
+}
+function closestPoints(keys, draws, max){
+  const list=keys||[];
+  const top=max==null?30:max;
+  for(let p=0;p<=top;p++){
+    for(let i=0;i<list.length;i++) if(draws(list[i], p)) return p;
+  }
+  return null;
 }
 function empty(o){
   const at=o&&o.points!=null&&o.points!==''?` at ${pointsWord(o.points)}`:'';
@@ -148,5 +200,5 @@ function wireVd(root, set){
   if(!root)return;
   root.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>set(b.dataset.vd||''));
 }
-window.RWLong={word,inDraw,allLong,bestFirst,banner,head,empty,nextFromHistory,dotColor,pointsWord,rules,sexHit,sexWords,sexLabel,sexNote,sexParam,sexSplit,sexButtons,vKey,vBar,applyVd,wireVd};
+window.RWLong={word,inDraw,allLong,bestFirst,banner,head,empty,miss,withZero,mapEmpty,closestPoints,altSex,nextFromHistory,dotColor,pointsWord,rules,sexHit,sexWords,sexLabel,sexNote,sexParam,sexSplit,sexButtons,vKey,vBar,applyVd,wireVd};
 })();
