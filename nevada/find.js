@@ -100,7 +100,8 @@ function ladder(h){
 }
 function nvKeys(){return weaponRows().filter(([,h])=>RWUnit.hit([h.units],S.unit)).map(([k])=>k)}
 function nvOpts(member){return {points:S.pts,rule:window.RWLong?RWLong.rules.nv:'',member:!!member,next:window.RWLong?RWLong.nextFromHistory(nvKeys(),null,S.pts,k=>'Unit '+(NH[k].units||k)):null}}
-function lsHead(rows,member){if(window.RWLong)return RWLong.head(rows,nvOpts(member));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
+function nvSpec(){const rows=weaponRows().filter(([,h])=>RWUnit.hit([h.units],S.unit));return {pointsOn:true,closest:window.RWLong?RWLong.closestPoints(rows,(row,p)=>{const v=nvChance(row[1],p);return v!=null&&v>0},maxPts()):null,points:S.pts,seasonOn:!!S.wpn,altSex:window.RWLong?RWLong.altSex(S.sp==='antelope'?'pronghorn':S.sp,S.sx):''}}
+function lsHead(rows,member,choiceN){if(window.RWLong)return RWLong.head(rows,RWLong.withZero(nvOpts(member),choiceN,nvSpec()));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.focus==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(sc){
   const o=$('out');$('detail').hidden=true;o.hidden=false;$('empty').hidden=true;if(LM&&S.tab!=='map'){LM.remove();LM=null}if(DM){DM.remove();DM=null}
@@ -110,10 +111,10 @@ function showList(sc){
     if(window.RWLong&&RWLong.allLong(all)){
       const best=RWLong.bestFirst(all);
       o.innerHTML=RWLong.banner(nvOpts(false))+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${esc(whoLine())}. Words only on the free page.</p>`+RWGate.unlock('../pricing.html')+`<ol class="fl">`+best.map(card).join('')+`</ol>`+note;
-      o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)o.scrollIntoView({behavior:'smooth'});return}
+      o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
     const samples=RWGate.takePerUnit(sampleRows(),x=>x.h.units);
-    o.innerHTML=RWGate.freeShell({count:all.length,species:(SP[S.sp]||S.sp).toLowerCase(),who:esc(whoLine())+'.',pricing:'../pricing.html',sampleNote:'<b>Sample.</b> Units 231 and 075 only, up to 3 hunts from each. These are the default elk filters: antlered, resident, any legal weapon, main draw, 0 bonus points. This is not your whole list.',samplesHtml:samples.length?`<ol class="fl">`+samples.map(card).join('')+'</ol>':''});
-    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)o.scrollIntoView({behavior:'smooth'});return}
+    o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nvSpec())):'')+RWGate.freeShell({count:all.length,species:(SP[S.sp]||S.sp).toLowerCase(),who:esc(whoLine())+'.',pricing:'../pricing.html',sampleNote:'<b>Sample.</b> Units 231 and 075 only, up to 3 hunts from each. These are the default elk filters: antlered, resident, any legal weapon, main draw, 0 bonus points. This is not your whole list.',samplesHtml:samples.length?`<ol class="fl">`+samples.map(card).join('')+'</ol>':''});
+    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
   const r=rowsInOrder(all);
   const list=lsOrder(window.RWTrophy?RWTrophy.refine(r):r);
   const ban=window.RWGate?RWGate.banner():'';
@@ -121,12 +122,12 @@ function showList(sc){
   const lead=tNote||(S.ord==='hard'?'Hardest to draw first.':S.ord==='easy'?'Easiest to draw first.':(S.focus=='land'?'Mostly public land first.':'Strongest 2025 result first.'));
   const tabs=mapTabs();
   if(S.tab==='map'){
-    o.innerHTML=ban+lsHead(list,true)+tabs+`<p class="dq">${esc(whoLine())}. Colored units have at least one hunt you can draw. The color is the best 2025 result among hunts that include that unit. Orange is a long shot when the share was above 0 and under one in twenty. Tap a unit to see its hunts.</p>`+mapKey()+`<div id="map" class="gmap" aria-label="Map of Nevada hunt units"></div>`+mapCred()+note+fpLine();
+    const mapLead=all.length?`${esc(whoLine())}. Colored units have at least one hunt you can draw. The color is the best 2025 result among hunts that include that unit. Orange is a long shot when the share was above 0 and under one in twenty. Tap a unit to see its hunts.`: `${esc(whoLine())}. ${window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.'}`;o.innerHTML=ban+lsHead(list,true,all.length)+tabs+`<p class="dq">${mapLead}</p>`+mapKey()+`<div id="map" class="gmap" aria-label="Map of Nevada hunt units"></div>`+mapCred()+note+fpLine();
     o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;if(S.tab==='list')S.n=25;showList()});
-    drawMap(list);if(sc)o.scrollIntoView({behavior:'smooth'});return}
-  o.innerHTML=ban+lsHead(list,true)+seaBar()+tabs+`${focusBar()}${RWDraw.bar(S.ord,true)}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other point levels.</p>`+fpBox()+
+    drawMap(list);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
+  o.innerHTML=ban+lsHead(list,true,all.length)+seaBar()+tabs+`${focusBar()}${RWDraw.bar(S.ord,true)}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other point levels.</p>`+fpBox()+
     `<ol class="fl">`+list.slice(0,S.n).map(cardFull).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+
-    (list.length?'':(window.RWTrophy?RWTrophy.emptyNote(r.length,list.length):'')||(window.RWLong?RWLong.empty(nvOpts(true)):`<p class="dq">No hunts you can draw at this point level.</p>`))+note+fpLine();
+    (list.length||!all.length?'':(window.RWTrophy?RWTrophy.emptyNote(r.length,list.length):'')||(window.RWLong?RWLong.empty(nvOpts(true)):`<p class="dq">No hunts you can draw at this point level.</p>`))+note+fpLine();
   o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
   o.querySelectorAll('[data-nvsea]').forEach(b=>b.onclick=()=>{S.wpn=b.dataset.nvsea||'';S.vd='';S.n=25;stampWpn();paint();showList()});
   o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;if(S.tab==='list')S.n=25;showList()});
@@ -134,7 +135,7 @@ function showList(sc){
   if(window.RWTrophy)RWTrophy.wire(o,()=>{S.n=25;showList()});
   o.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{S.focus=b.dataset.focus;S.n=25;showList()});
   if($('more'))$('more').onclick=()=>{S.n+=25;showList()};
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function nvTags(h){
   if(!window.RWTags)return '';
@@ -157,7 +158,7 @@ async function showDetail(k,sc){
     `<p class="note">Season dates are the dates printed on the 2025 table: ${esc(h.season)}. They are not a 2026 or 2027 season. Source: <a href="${esc(src)}">NDOW 2025 bonus-point table</a>.</p>`;
   $('back').onclick=()=>showList(1);
   if($('dmap'))drawDetailMap(v);
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function seg(html,attr,cur,fn){
   const box=$(html);box.innerHTML=fn.map(x=>`<button data-${attr}="${x[0]}" class="${cur===x[0]?'on':''}">${x[1]}</button>`).join('');

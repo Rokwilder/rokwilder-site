@@ -44,15 +44,135 @@ function rangesFrom(text, year){
   const raw = String(text||'').replace(/\u2013/g,'-').replace(/\u2014/g,'-');
   const out = [];
   const seen = new Set();
-  for(const token of raw.match(DATE_RE)||[]){
-    const hit = rangeOf(token, year);
+  // A printed year sticks to a one-day date ("Jan. 31, 2027"). A range keeps the
+  // season year and rolls into the next year only when the end falls before the start.
+  const re = new RegExp(MONTH+'\\.?\\s*\\d{1,2}(?:\\s*-\\s*(?:'+MONTH+'\\.?\\s*)?\\d{1,2})?(?:\\s*,?\\s*(2026|2027))?', 'gi');
+  let m;
+  while((m = re.exec(raw))){
+    const token = m[0];
+    const yHit = token.match(/20(26|27)\s*$/);
+    const core = token.replace(/,?\s*20(26|27)\s*$/,'').trim();
+    const hit = rangeOf(core, year);
     if(!hit) continue;
+    if(yHit && hit.start===hit.end){
+      const md = hit.start.slice(5);
+      hit.start = hit.end = '20'+yHit[1]+'-'+md;
+    }
     const key = hit.start+'|'+hit.end;
     if(seen.has(key)) continue;
     seen.add(key);
     out.push(hit);
   }
   return out;
+}
+const MONTH_WORD = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?$/i;
+function unitOfCode(key){return key.slice(2,5)}
+function trimInside(rows){
+  return rows.filter(r=>!rows.some(o=>o!==r && o.start<=r.start && o.end>=r.end && (o.start<r.start || o.end>r.end)));
+}
+// A date line is the month word plus the day words on that same line, to the left of the hunt code.
+// "Sept. 1-" on one line and "Jan. 31, 2027" on the next are one range when the first line ends in a dash.
+function nearestCenterRight(x, centers){
+  let own = null;
+  for(const c of centers){
+    if(c>x+6 && (own==null || c<own)) own = c;
+  }
+  return own;
+}
+function dateLines(words, center, centers, headerYs){
+  // A date belongs to the hunt-code column just to its right. Ranch tables put that
+  // column more than 100px away, and an indented rifle table puts dates just right of
+  // the previous table's codes, so a fixed left edge misses one or the other.
+  const right = center-8;
+  const months = words.filter(w=>{
+    if(!(w.x<right && MONTH_WORD.test(w.t))) return false;
+    if(headerYs.some(hy=>Math.abs(hy-w.y)<=3)) return false;
+    const own = nearestCenterRight(w.x, centers);
+    return own!=null && Math.abs(own-center)<1;
+  });
+  const used = new Set();
+  const lines = [];
+  for(const mo of months.sort((a,b)=>a.y-b.y||a.x-b.x)){
+    if(used.has(mo)) continue;
+    const parts = words.filter(w=>Math.abs(w.y-mo.y)<=2.8 && w.x>=mo.x-1 && w.x<right && nearestCenterRight(w.x, centers)===nearestCenterRight(mo.x, centers)).sort((a,b)=>a.x-b.x);
+    parts.forEach(w=>used.add(w));
+    lines.push({y:mo.y, text:parts.map(w=>w.t).join(' ')});
+  }
+  return lines;
+}
+// "Aug. 15-" on one line and "Jan. 31" on the next are one range when no hunt code sits between them.
+function joinDangles(lines, codes){
+  const sorted = lines.slice().sort((a,b)=>a.y-b.y||a.x-b.x);
+  const out = [];
+  for(let i=0;i<sorted.length;i++){
+    const text = sorted[i].text.replace(/\u2013/g,'-').replace(/\u2014/g,'-');
+    const next = sorted[i+1];
+    if(next && /-\s*$/.test(text) && next.y-sorted[i].y<24 && !codes.some(c=>c.y>sorted[i].y+1 && c.y<next.y-1)){
+      out.push({y:next.y, text:text+' '+next.text});
+      i++;
+      continue;
+    }
+    out.push(sorted[i]);
+  }
+  return out;
+}
+// A date printed on the hunt's own line belongs to that hunt. A stack of dates with the
+// hunt code in the middle belongs to that hunt, not to the neighbors that already have
+// their own line. One date centered between a bull and a cow is shared.
+function assignDateLines(codes, lines){
+  const owned = codes.map(()=>[]);
+  const hasSame = codes.map(()=>false);
+  const between = [];
+  for(const line of lines){
+    let best = 0, bd = Infinity, second = 0, sd = Infinity;
+    codes.forEach((c,i)=>{
+      const d = Math.abs(line.y-c.y);
+      if(d<bd){ second = best; sd = bd; best = i; bd = d; }
+      else if(d<sd){ second = i; sd = d; }
+    });
+    if(bd>40) continue;
+    if(bd<=3.2){ owned[best].push(line); hasSame[best] = true; }
+    else between.push({line, best, bd});
+  }
+  for(const item of between){
+    const line = item.line;
+    let above = null, below = null;
+    codes.forEach((c,i)=>{
+      if(c.y<=line.y && (above==null || c.y>codes[above].y)) above = i;
+      if(c.y>line.y && (below==null || c.y<codes[below].y)) below = i;
+    });
+    if(above!=null && below!=null && hasSame[above]!==hasSame[below]){
+      owned[hasSame[above]?below:above].push(line);
+      continue;
+    }
+    if(above!=null && below!=null && !hasSame[above] && !hasSame[below]){
+      const da = line.y-codes[above].y, db = codes[below].y-line.y;
+      const ma = String(codes[above].t).match(CODE_RE), mb = String(codes[below].t).match(CODE_RE);
+      const sameSeason = !!(ma && mb && ma[3]===mb[3] && ma[4]===mb[4]);
+      // A bull and a cow of the same hunt share the one date printed between them.
+      if(Math.abs(da-db)<=1.6 || (sameSeason && da<18 && db<18)){ owned[above].push(line); owned[below].push(line); continue; }
+    }
+    owned[item.best].push(line);
+  }
+  return owned;
+}
+function rangesFromLines(lines){
+  const chunks = [];
+  let buf = '';
+  for(const line of lines.slice().sort((a,b)=>a.y-b.y)){
+    const t = String(line.text||'').replace(/\u2013/g,'-').replace(/\u2014/g,'-').trim();
+    if(!t) continue;
+    if(buf && /-\s*$/.test(buf)) buf += ' '+t;
+    else { if(buf) chunks.push(buf); buf = t; }
+  }
+  if(buf) chunks.push(buf);
+  const ranges = [];
+  for(const chunk of chunks){
+    for(const r of rangesFrom(chunk, 2026)){
+      if(!ranges.some(x=>x.start===r.start && x.end===r.end)) ranges.push(r);
+    }
+  }
+  return ranges;
 }
 
 function wordsOf(html){
@@ -66,17 +186,19 @@ function wordsOf(html){
 }
 function clusters(xs){
   const sorted = xs.slice().sort((a,b)=>a-b);
-  if(sorted.length<2) return [0, 10000];
+  if(sorted.length<2) return {bounds:[0, 10000], centers:sorted.length?[sorted[0]]:[]};
   const groups = [[sorted[0]]];
   for(const x of sorted.slice(1)){
-    if(x-groups[groups.length-1][groups[groups.length-1].length-1] > 80) groups.push([x]);
+    // Hunt codes in one column sit within a few pixels. A wider gap is the next column,
+    // even when a rifle table is indented under a muzzleloader table on the same page.
+    if(x-groups[groups.length-1][groups[groups.length-1].length-1] > 22) groups.push([x]);
     else groups[groups.length-1].push(x);
   }
   const centers = groups.map(g=>g.reduce((a,b)=>a+b,0)/g.length);
   const bounds = [0];
   for(let i=0;i<centers.length-1;i++) bounds.push((centers[i]+centers[i+1])/2);
   bounds.push(10000);
-  return bounds;
+  return {bounds, centers};
 }
 
 function colorado(pdf){
@@ -108,39 +230,57 @@ function colorado(pdf){
       }
       return best;
     }
+    const headerYs = words.filter(w=>/^season$/i.test(w.t) || /^dates?:$/i.test(w.t)).map(w=>w.y);
     const codeWords = words.filter(w=>CODE_RE.test(w.t));
-    const bounds = clusters(codeWords.map(w=>w.x));
+    const grouped = clusters(codeWords.map(w=>w.x));
+    const bounds = grouped.bounds, centers = grouped.centers;
     for(let i=0;i<bounds.length-1;i++){
-      const col = words.filter(w=>w.x>=bounds[i]-30 && w.x<bounds[i+1]);
-      const codes = col.filter(w=>CODE_RE.test(w.t));
-      for(const code of codes){
+      const codes = words.filter(w=>CODE_RE.test(w.t) && w.x>=bounds[i] && w.x<bounds[i+1]).sort((a,b)=>a.y-b.y||a.x-b.x);
+      if(!codes.length) continue;
+      const codeX = Math.min(...codes.map(c=>c.x));
+      const owned = assignDateLines(codes, joinDangles(dateLines(words, centers[i], centers, headerYs), codes));
+      let prev = null;
+      for(let n=0;n<codes.length;n++){
+        const code = codes[n];
         const m = code.t.match(CODE_RE);
         if(!m) continue;
         const key = m[1]+m[2]+m[3]+m[4]+m[5];
-        const near = col.filter(w=>Math.abs(w.y-code.y)<=16 && w.x<=code.x+4);
-        const blob = near.sort((a,b)=>a.y-b.y||a.x-b.x).map(w=>w.t).join(' ');
-        let ranges = rangesFrom(blob, 2026);
-        if(ranges.length>4){
-          const same = col.filter(w=>Math.abs(w.y-code.y)<=3 && w.x<=code.x+4).map(w=>w.t).join(' ');
-          ranges = rangesFrom(same, 2026);
+        const y = code.y;
+        let ranges = trimInside(rangesFromLines(owned[n]));
+        let how = ranges.length ? 'row' : '';
+        if(process.env.DEBUG_CODE && process.env.DEBUG_CODE.split(',').includes(key)){
+          console.log('DBG', key, 'y', y.toFixed(1), 'x', code.x.toFixed(1), 'codeX', codeX.toFixed(1), 'pre', how||'none', JSON.stringify(ranges), 'lines', owned[n].map(l=>l.y.toFixed(1)+':'+l.text).join(' || '));
+        }
+        if(!ranges.length && prev && prev.unit===unitOfCode(key) && y-prev.y<=36 && prev.ranges.length && (prev.how==='row' || prev.how==='carry')){
+          ranges = prev.ranges.map(r=>({start:r.start, end:r.end}));
+          how = 'carry';
         }
         if(!ranges.length){
-          const head = headerFor(code.y);
-          if(head) ranges = head.ranges;
+          const head = headerFor(y);
+          if(head){ ranges = head.ranges.map(r=>({start:r.start, end:r.end})); how = 'header'; }
         }
+        prev = {unit:unitOfCode(key), y, ranges, how};
         if(!ranges.length) continue;
-        if(!hunts[key]) hunts[key] = [];
-        for(const r of ranges){
-          if(!hunts[key].some(x=>x.start===r.start && x.end===r.end)) hunts[key].push(r);
+        const rank = how==='row' ? 3 : how==='carry' ? 2 : 1;
+        const cur = hunts[key];
+        const stray = rows=>rows.filter(r=>r.start===r.end).length;
+        const real = rows=>rows.filter(r=>r.start!==r.end).length;
+        if(!cur || rank>cur.rank) hunts[key] = {ranges, rank};
+        else if(rank===cur.rank){
+          const sig = rows=>rows.map(r=>r.start+'|'+r.end).sort().join(',');
+          if(sig(cur.ranges)!==sig(ranges)){
+            const subset = (small, big)=>small.every(r=>big.some(o=>o.start===r.start && o.end===r.end));
+            // A second printing that adds a neighbor's dates is the wider set. Keep the tighter one.
+            if(subset(ranges, cur.ranges) && ranges.length<cur.ranges.length) hunts[key] = {ranges, rank};
+            else if(!subset(cur.ranges, ranges) && (real(ranges)>real(cur.ranges) || (real(ranges)===real(cur.ranges) && stray(ranges)<stray(cur.ranges)))) hunts[key] = {ranges, rank};
+          }
         }
       }
     }
   }
-  for(const key of Object.keys(hunts)){
-    const rows = hunts[key];
-    hunts[key] = rows.filter(r=>!rows.some(o=>o!==r && o.start<=r.start && o.end>=r.end && (o.start<r.start || o.end>r.end)));
-  }
-  return hunts;
+  const out = {};
+  for(const key of Object.keys(hunts)) out[key] = trimInside(hunts[key].ranges);
+  return out;
 }
 
 function chapterYearOk(pdf){
@@ -303,8 +443,35 @@ function loadD(){
   return box.D;
 }
 
-const co = colorado(cpwPdf);
+function singleDayJoin(prev, next){
+  if(!next || next.length!==1 || !prev || !prev.length) return false;
+  if(!prev.every(r=>r.start===r.end)) return false;
+  const md = s=>s.slice(5);
+  const span = next[0];
+  return prev.some(r=>md(r.start)===md(span.start)) && prev.some(r=>md(r.end)===md(span.end));
+}
+// Keep a previously read date when this pass found nothing, or when it replaced a
+// ranch's own dates with the generic Sept. 1 to Jan. 31 private-land span.
+function stabilize(next, prev){
+  const out = {...next};
+  const kept = [];
+  for(const key of Object.keys(prev||{})){
+    const oldRows = prev[key];
+    const newRows = out[key];
+    if(!newRows){ out[key] = oldRows; kept.push(key); continue; }
+    const generic = newRows.length===1 && newRows[0].start==='2026-09-01' && newRows[0].end==='2027-01-31';
+    const oldGeneric = oldRows.length===1 && oldRows[0].start==='2026-09-01' && oldRows[0].end==='2027-01-31';
+    if(generic && !oldGeneric && !singleDayJoin(oldRows, newRows)){ out[key] = oldRows; kept.push(key); }
+  }
+  return {hunts: out, kept};
+}
+const coParsed = colorado(cpwPdf);
+const priorDates = JSON.parse(fs.readFileSync(path.join(root, 'find/season-dates.json'), 'utf8'));
+const stable = stabilize(coParsed, priorDates.co && priorDates.co.hunts);
+const co = stable.hunts;
 const D = loadD();
+// Sex is the second letter (M, F, or E). A broken PDF token such as E-P-999-99-P is not a hunt.
+for(const key of Object.keys(co)) if(!'MFE'.includes(key[1])) delete co[key];
 const coStats = {archery:0, archeryDated:0, muzzle:0, muzzleDated:0, other:0, otherDated:0};
 for(const [k,d] of Object.entries(D)){
   const w = k.at(-1);
@@ -312,7 +479,8 @@ for(const [k,d] of Object.entries(D)){
   coStats[bucket]++;
   if(co[k] && co[k].length) coStats[bucket+'Dated']++;
 }
-const wy = wyoming();
+const wyParsed = wyoming();
+const wy = wyParsed.why.matched ? wyParsed : {hunts: priorDates.wy.hunts, why: priorDates.wy.why, notes: priorDates.wy.notes, rows: priorDates.wy.rowCounts};
 const out = {
   built: '2026-11-19',
   co: {
@@ -341,6 +509,21 @@ const out = {
   }
 };
 const dest = path.join(root, 'find/season-dates.json');
+if(process.env.CO_ONLY==='1'){
+  const old = JSON.parse(fs.readFileSync(dest,'utf8'));
+  const prev = old.co.hunts;
+  const next = co;
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  const changed = [];
+  for(const k of [...keys].sort()){
+    const a = JSON.stringify(prev[k]||null);
+    const b = JSON.stringify(next[k]||null);
+    if(a!==b) changed.push([k, prev[k]||null, next[k]||null]);
+  }
+  fs.writeFileSync('/tmp/cpw/date-diff.json', JSON.stringify(changed));
+  console.log('changed', changed.length, 'of', keys.size);
+  process.exit(0);
+}
 fs.writeFileSync(dest, JSON.stringify(out));
 console.log('CO', coStats, 'codes', Object.keys(co).length);
 console.log('WY', wy.why, wy.notes, wy.rows, 'hunts', Object.keys(wy.hunts).length);

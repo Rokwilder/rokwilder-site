@@ -152,7 +152,8 @@ function card(x,i,full){
 }
 function focusBar(){return usesRate()?`<div class="sbar"><span class="lbl">What matters most to you?</span><div class="seg"><button type="button" data-focus="" class="${S.focus?'':'on'}">Draw result</button><button type="button" data-focus="land" class="${S.focus==='land'?'on':''}">Public land</button></div></div>`:''}
 function nmOpts(){return {points:null,rule:window.RWLong?RWLong.rules.nm:'',member:false,next:null}}
-function lsHead(rows){if(window.RWLong)return RWLong.head(rows,nmOpts());const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
+function nmSpec(){return {pointsOn:false,closest:null,points:0,seasonOn:!!S.wpn,altSex:''}}
+function lsHead(rows,choiceN){if(window.RWLong)return RWLong.head(rows,RWLong.withZero(nmOpts(),choiceN,nmSpec()));const n=rows.length;return n?`<h2 id="lt">${n} hunt${n===1?'':'s'} you can draw</h2>`:''}
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.focus==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(sc){
   const o=$('out');$('detail').hidden=true;o.hidden=false;
@@ -165,7 +166,7 @@ function showList(sc){
       const best=RWLong.bestFirst(all);
       o.innerHTML=RWLong.banner(nmOpts())+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${esc(whoLine())}. Words only on the free page.</p>`+RWGate.unlock('../pricing.html')+`<ol class="fl">`+best.map((x,i)=>card(x,i,false)).join('')+`</ol>`+note;
       o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
-      if(sc)o.scrollIntoView({behavior:'smooth'});
+      if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
       return;
     }
     const samples=RWGate.takePerUnit(all.filter(x=>(x.h.units||[]).some(u=>SAMPLES.has(u))), x=>(x.h.units||[]).filter(u=>SAMPLES.has(u)));
@@ -173,19 +174,19 @@ function showList(sc){
     const tabs=mapTabs();
     const wire=()=>o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
     if(S.tab==='map'){
-      o.innerHTML=`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`+tabs+`<p class="dq">${esc(whoLine())}. This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+      o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`+tabs+`<p class="dq">${esc(whoLine())}. ${all.length?`This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.`: (window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.')}</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
       wire();
       drawMap(samples);
-      if(sc)o.scrollIntoView({behavior:'smooth'});
+      if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
       return;
     }
     const lead=usesRate()?null:`The 2026 report did not publish a first-choice drawn count for ${SP[S.sp].toLowerCase()}, so these hunts are not given a result word.`;
-    o.innerHTML=RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase()+(usesRate()?'':' draw'),who:esc(whoLine())+'.'+(lead?' '+lead:''),pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
+    o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase()+(usesRate()?'':' draw'),who:esc(whoLine())+'.'+(lead?' '+lead:''),pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
     const head=o.querySelector('h2');
     if(head)head.insertAdjacentHTML('afterend', tabs);
     wire();
     o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
-    if(sc)o.scrollIntoView({behavior:'smooth'});
+    if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
     return;
   }
   const list=lsOrder(rowsInOrder(all));
@@ -193,18 +194,18 @@ function showList(sc){
   const lead=S.ord==='hard'?'Hardest to draw first.':S.ord==='easy'?'Easiest to draw first.':(S.focus==='land'?'Mostly public land first.':(usesRate()?'Strongest 2026 result first.':'Listed by game management unit. The first-choice rate was not published.'));
   const tabs=mapTabs();
   if(S.tab==='map'){
-    o.innerHTML=ban+lsHead(list)+tabs+`<p class="dq">${esc(whoLine())}. ${usesRate()?'Colored units have at least one hunt you can draw. The color is the best 2026 result among hunts that name that unit. Orange is a long shot when the share was above 0 and under one in twenty. A hunt in more than one unit uses the result for the whole hunt code.':'The 2026 report did not publish a first-choice rate, so units are not colored by a result.'}</p>`+(usesRate()?mapKey(false):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+    const mapLead=all.length?(usesRate()?'Colored units have at least one hunt you can draw. The color is the best 2026 result among hunts that name that unit. Orange is a long shot when the share was above 0 and under one in twenty. A hunt in more than one unit uses the result for the whole hunt code.':'The 2026 report did not publish a first-choice rate, so units are not colored by a result.'):(window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.');o.innerHTML=ban+lsHead(list,all.length)+tabs+`<p class="dq">${esc(whoLine())}. ${mapLead}</p>`+(usesRate()&&all.length?mapKey(false):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
     o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
-    drawMap(list);if(sc)o.scrollIntoView({behavior:'smooth'});return;
+    drawMap(list);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return;
   }
-  o.innerHTML=ban+lsHead(list)+seaBar()+tabs+focusBar()+(usesRate()?RWDraw.bar(S.ord,false):'<p class="dnote">Points are not used in New Mexico. First-choice drawn counts were not published for this species, so the list stays in unit order.</p>')+`<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other choices.</p><ol class="fl">`+list.slice(0,S.n).map((x,i)=>card(x,i,true)).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+(list.length?'':(window.RWLong?RWLong.empty(nmOpts()):`<p class="dq">No hunts you can draw in this pool.</p>`))+note;
+  o.innerHTML=ban+lsHead(list,all.length)+seaBar()+tabs+focusBar()+(usesRate()?RWDraw.bar(S.ord,false):'<p class="dnote">Points are not used in New Mexico. First-choice drawn counts were not published for this species, so the list stays in unit order.</p>')+`<p class="dq">${esc(whoLine())}. ${lead} Tap a hunt for the other choices.</p><ol class="fl">`+list.slice(0,S.n).map((x,i)=>card(x,i,true)).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+(list.length||!all.length?'':(window.RWLong?RWLong.empty(nmOpts()):`<p class="dq">No hunts you can draw in this pool.</p>`))+note;
   o.querySelectorAll('[data-nmsea]').forEach(b=>b.onclick=()=>{S.wpn=b.dataset.nmsea||'';S.n=25;stampWpn();paint();showList()});
   o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));
   o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.n=25;showList()});
   o.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{S.focus=b.dataset.focus;S.n=25;showList()});
   RWDraw.wire(o,v=>{S.ord=v;S.n=25;showList()});
   if($('more'))$('more').onclick=()=>{S.n+=25;showList()};
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function choiceTable(h){
   const raw=FP&&h.raw&&h.raw[S.pool];
@@ -256,7 +257,7 @@ async function showDetail(k,sc){
   o.innerHTML=`<button class="btn big2" id="back">Back to the list</button><h2>${title(h)}</h2><p class="dq">${esc(whoLine())}</p><div class="fv"><i class="vdot" style="background:${COL[v]||'#E8E0D2'}"></i>${verdictLine(h,v)}</div>${oddsHTML(h)}${RWHy(k,S.pool,null)}<p class="how">${esc(h.area)}. ${esc(h.blab)}. ${esc(h.wlab)}. ${h.season?'2026-27 season: '+esc(h.season)+'.':'2026-27 season dates were not matched from the booklet for this code.'} ${h.fee?'Fee type in the 2026-27 booklet: '+esc(h.fee)+'.':''} ${h.why?esc(h.why):''} This is a 2026 result, not a forecast.</p>${harvestHTML(h)}${landExtra(h,v)}${nmTags(h)}${where}${areaHTML(h)}${choiceTable(h)}<p class="note">Source: <a href="${esc(h.sp==='bear'||h.sp==='turkey'?NM_META.src.bear2026:NM_META.src.complete2026)}">${h.sp==='bear'||h.sp==='turkey'?'2026 Bear and Turkey Draw Odds Report':'2026 Big Game Drawing Odds Complete Report'}</a>. Booklet: <a href="${esc(NM_META.pages.booklet)}">2026-2027 Hunting Rules and Information</a>. Harvest: <a href="${esc(NM_META.pages.harvest)}">NMDGF harvest reports</a>.</p>`;
   $('back').onclick=()=>showList(1);
   if($('dmap'))drawDetailMap(v);
-  if(sc)o.scrollIntoView({behavior:'smooth'});
+  if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});
 }
 function seg(id,attr,cur,pairs){
   const box=$(id);box.innerHTML=pairs.map(x=>`<button data-${attr}="${esc(x[0])}" class="${cur===x[0]?'on':''}">${esc(x[1])}</button>`).join('');
