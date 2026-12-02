@@ -79,10 +79,11 @@ function winterize(hit, explicit){
   return hit;
 }
 function trimInside(rows){
-  // A one-day fragment inside a real range is a broken line. Two real ranges can
-  // overlap when a season-choice license prints archery and muzzleloader side by side.
+  // A one-day fragment inside a real range is a broken line. A shorter range that
+  // starts the same day as a longer one is a broken wrap. Archery and muzzleloader
+  // seasons can overlap without starting on the same day, so those both stay.
   return rows.filter(r=>{
-    if(r.start!==r.end) return true;
+    if(r.start!==r.end) return !rows.some(o=>o!==r && o.start===r.start && o.end>r.end);
     return !rows.some(o=>o!==r && o.start!==o.end && o.start<=r.start && o.end>=r.end);
   });
 }
