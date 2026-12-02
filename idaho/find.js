@@ -114,10 +114,10 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
   if(window.RWLong&&RWLong.allLong(show)){
     const best=RWLong.bestFirst(show);
     o.innerHTML=RWLong.banner(idOpts())+`<h2 id="lt">Long shots you could still draw</h2><p class="dq">${esc(who())}. Words only on the free page.</p>`+RWGate.unlock('../pricing.html')+`<ol class="fl">`+best.map(card).join('')+`</ol>`+note;
-    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
+    o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);return}
   const samples=RWGate.takePerUnit(show.filter(x=>isSample(x.k)),x=>IH[x.k]&&IH[x.k].area);
   o.innerHTML=(!show.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,idSpec())):'')+RWGate.freeShell({count:show.length,species:spName(S.sp).toLowerCase(),who:esc(who())+'.',pricing:'../pricing.html',sampleNote:'<b>Sample.</b> Areas 31 and 37 only, up to 3 hunts from each. This is not your whole list. The count includes long shots above 0. It is a 2026 result, not a forecast.',samplesHtml:samples.length?`<ol class="fl">`+samples.map(card).join('')+'</ol>':''});
-  o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
+  o.querySelectorAll('.fh').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,1));if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);return}
  const ban=window.RWGate?RWGate.banner():'';
  const ordered=orderRows(show);
  const base=lsOrder(window.RWTrophy?RWTrophy.refine(ordered):ordered);
@@ -129,7 +129,7 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
  if(S.tab==='map'){
   const mapLead=show.length?`${esc(who())}. Colored areas have at least one hunt you can draw. The color is the best 2026 result in that area. Orange is a long shot when the share was above 0 and under one in twenty. Tap an area to see its hunts.`: `${esc(who())}. ${window.RWLong?RWLong.mapEmpty('areas'):'No areas are colored because no hunts match your choices.'}`;o.innerHTML=ban+lsHead(list,show.length)+tabs+`<p class="dq">${mapLead}</p>`+mapKey()+`<div id="map" class="gmap" aria-label="Map of Idaho controlled hunt areas"></div>`+mapCred()+note+fpLine();
   o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;if(S.tab==='list')S.n=25;showList()});
-  drawMap(list);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'});return}
+  drawMap(list);if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);return}
  o.innerHTML=ban+lsHead(list,show.length)+idSeaBar()+vbar+tabs+`${focusBar()}${RWDraw.bar(S.ord,false)}${window.RWTrophy?RWTrophy.bar(S.sp):''}<p class="dq">${esc(who())}. ${lead} Tap a hunt for the rule and the IDFG table.</p>`+fpBox()+
   `<ol class="fl">`+list.slice(0,S.n).map(cardFull).join('')+`</ol>`+(list.length>S.n?`<button class="btn o big2" id="more">Show ${Math.min(25,list.length-S.n)} more (${list.length-S.n} left)</button>`:'')+
   (list.length||emptySpecies||!show.length?'':(window.RWTrophy?RWTrophy.emptyNote(ordered.length,list.length):'')||(window.RWLong?RWLong.empty(idOpts()):`<p class="dq">No hunts you can draw with these choices.</p>`))+note+fpLine();
@@ -141,7 +141,7 @@ function showList(sc){const o=$('out');$('detail').hidden=true;o.hidden=false;if
  if(window.RWTrophy)RWTrophy.wire(o,()=>{S.n=25;showList()});
  o.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{S.focus=b.dataset.focus;S.n=25;showList()});
  if($('more'))$('more').onclick=()=>{S.n+=25;showList()};
- if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'})}
+ if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o)}
 async function showDetail(k,sc){if(!paid()&&!isSample(k)){showList(sc);return}const h=IH[k];if(!h)return;S.sp=h.sp;S.draw=h.draw;paint();const v=S.res==='res'?h.res:h.nr;const o=$('detail');$('out').hidden=true;o.hidden=false;if(LM){LM.remove();LM=null}if(DM){DM.remove();DM=null}
  let ids=[];try{await ensureMap();ids=areaCodes(h.area)}catch(e){ids=[]}
  const where=ids.length?`<h3>Where this hunt is</h3><p class="dq">${esc(whereCopy(h,ids))}</p><div id="dmap" class="gmap dm" data-areas="${esc(ids.join(','))}" aria-label="Map of this controlled hunt area"></div>${mapCred()}`:`<h3>Where this hunt is</h3><p class="dq">${esc(whereCopy(h,ids))}</p>`;
@@ -149,7 +149,7 @@ async function showDetail(k,sc){if(!paid()&&!isSample(k)){showList(sc);return}co
  o.innerHTML=`<button class="btn big2" id="back">${bk}</button><h2>${title(k)}</h2><p class="dq">${esc(who())}</p>`+
   `<div class="fv">${v==null?'':vdot(v)}${verdictLine(v)}</div>${RWHy(k,S.res)}${oddsHTML(h)}${window.RWTrophy?RWTrophy.block(k):''}<p class="how">${wordNote(v)} ${how()}</p>`+countsHTML(h)+idTags(h)+RWQuota.html('id',k,FP)+idExtra(k,v)+where+segHTML(h)+
   `<p class="note">Source: <a href="${esc(oddsURL(h))}">IDFG 2026 drawing odds</a> for this species and drawing, first-choice residency columns. Area: <a href="https://idfg.idaho.gov/ifwis/huntplanner/area.aspx?id=${encodeURIComponent(h.areaId)}">Hunt Planner area ${esc(h.areaId)}</a>. Retrieved ${esc(M.retrieved)}. Rules: <a href="${esc(M.rules)}">IDAPA 13.01.04, current chapter retrieved the same day</a>.</p>`;
- $('back').onclick=()=>showList(1);if($('dmap'))drawDetailMap(v);if(sc)(document.getElementById('nomatch')||o).scrollIntoView({behavior:'smooth'})}
+ $('back').onclick=()=>showList(1);if($('dmap'))drawDetailMap(v);if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o)}
 function how(){return `Idaho does not use preference points for this draw. IDFG describes controlled-hunt tags as drawn at random, and IDAPA 13.01.04.330 calls it a hunt-choice drawing: if the first choice is not drawn, the application can go to another choice only when that hunt is not already full. A group is one application. Deer, elk and pronghorn groups are two to four people. Moose, bighorn sheep, mountain goat and black bear groups are two people. A group is not selected when fewer tags remain than the group has people. The band is the share of first-choice people who were drawn, not the chance a group will draw. Nonresident tags are capped. That cap is already inside the 2026 result. This page does not recompute it. The second drawing is a later application for leftover tags. It is not a second choice.`}
 const MAPS={elk:'elk.json',deer:'deer.json',pronghorn:'pronghorn.json',moose:'moose.json','sheep-rm':'sheep-rm.json','sheep-ca':'sheep-ca.json',goat:'goat.json',bear:'bear.json',turkey:'turkey.json'};
 const MC={all:'#263E2C',most:'#6F7F4F',some:'#C4B28C',few:'#D2501F',long:'#D2501F',none:'#E8E0D2',line:'#1E1E1C',sel:'#E8E0D2'};
