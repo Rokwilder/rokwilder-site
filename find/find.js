@@ -37,13 +37,13 @@ let CO_DATES=null;
 const CO_RIFLE={'1st rifle':['2026-10-14','2026-10-18'],'2nd rifle':['2026-10-24','2026-11-01'],'3rd rifle':['2026-11-07','2026-11-15'],'4th rifle':['2026-11-18','2026-11-22']};
 function coFmt(iso){const p=String(iso||'').split('-');const mon=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]]||'';return mon?(mon+' '+Number(p[2])+(p[0]==='2027'?', 2027':'')):''}
 function coDateLine(k){const rows=CO_DATES&&CO_DATES[k], name=String((D[k]&&D[k][2])||'');
- if(rows&&rows.length){const bits=rows.slice(0,3).map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')+(rows.length>3?' and '+(rows.length-3)+' more':'')}
+ if(rows&&rows.length){const bits=rows.map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')}
  if(CO_RIFLE[name])return '2026 dates: '+name+' '+coFmt(CO_RIFLE[name][0])+' to '+coFmt(CO_RIFLE[name][1]);
  if(name)return '2026 dates: '+name+'. Dates: see CPW regulations';
  return 'Dates: see CPW regulations'}
 function coSeaBar(){const items=[['','All'],['A','Archery'],['M','Muzzleloader'],['R','Rifle']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.w===k?' on':''}" data-csea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates from the CPW big game brochure, the same dates as Season dates. A season-choice license is listed under every weapon.</p>`}
-fetch('find/season-dates.json?v=20261202a').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const out=$('out');if(out&&!out.hidden)showList()}).catch(()=>{});
+fetch('find/season-dates.json?v=20261202b').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const det=$('detail'),out=$('out');if(det&&!det.hidden&&Q.get('h'))showDetail(Q.get('h'));else if(out&&!out.hidden)showList()}).catch(()=>{});
 let unitCtl=null;
 // Weapon = 5th character of the hunt code (CPW brochure): A archery, M muzzleloader, R rifle and associated methods.
 // X = season choice (one license good in archery, muzzleloader and rifle seasons), so it matches every weapon choice.
@@ -319,7 +319,7 @@ function showDetail(k){if(!paid()&&!isSample(k)){showList();return}const d=D[k],
  const bk=S.tab=='map'?'← Back to my map':'← Back to my list';if(M){M.remove();M=null}if(DM){DM.remove();DM=null}
  o.innerHTML=`<button class="btn big2" id="back">${bk}</button>
  <div class="yo"><p class="yt">Your odds</p><p class="tg">${title(k,1)}</p><div class="vd">${vdot(v)}${verdictLine(v)}</div>${RWHy(k,S.yo?(S.res==='res'?'yres':'ynonres'):S.res,S.pts)}${oddsHTML(v,'fo')}${sure}${succHTML(k,'fs')}${window.RWTrophy?RWTrophy.block(k):''}${RWQuota.html('co',k,FP)}${landExtra(k,v)}
- <p class="dq">${landS(d[4])}</p>${d[10]?`<p class="dq">${d[10]}</p>`:''}</div>${lad}${feeHTML(d)}
+ <p class="dq">${esc(coDateLine(k))}</p><p class="dq">${landS(d[4])}</p>${d[10]?`<p class="dq">${d[10]}</p>`:''}</div>${lad}${feeHTML(d)}
  ${paid()?(window.RWTags?RWTags.missing('CPW lists tags and applicants by year on a Full Pass file. It does not list who drew at each point level.'):''):(window.RWTags?RWTags.locked('pricing.html'):`<p class="note fpx">Who applied and who drew is in the Full Pass.</p>`)}${FP&&d[6]&&d[6].length?`<h3>Past draws (1st choice, CPW)</h3>`+d[6].map(h=>`<div class="yr"><b>${h[0]}</b><span>${h[1]??'–'} tags · ${h[2]??'–'} applied</span><span>${WT(d[0])?(S.res=='res'?'Residents':'Nonresidents')+': ':'Drew out at: '}${(S.res=='res'?h[3]:h[4])||'–'}</span></div>`).join(''):''}
  <h3>Where this hunt is</h3><p class="dq">${uL(k,1)}, highlighted on the unit map.</p>${huntKey(v??0,.35,`This hunt's unit${units(k).length==1?'':'s'} (numbered)`,'Other units')}<div id="dmap" class="gmap dm" aria-label="Map of the units in this hunt"></div>
  <p class="mapcred"><b>Unit boundaries: Colorado Parks and Wildlife.</b> Lines are simplified and approximate. Check the ${bro()} for official unit boundaries before you apply or hunt.</p>${OIL(d[0])?`<p class="note">${d[0]=='goat'?'Goat':'Sheep'} units (${d[0]=='goat'?'G':'S'} numbers) are not the big game units.</p>`:''}
