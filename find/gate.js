@@ -91,5 +91,42 @@ function freeShell(o){
     (o.extra||'')+
     (sale().open?'<p class="note">Season dates, how the draw works and the checklist on this page stay free. Not a guarantee.</p>':'<p class="note">Season dates, how the draw works and the checklist on this page stay free. Not a guarantee. Checkout is not open.</p>');
 }
-window.RWGate={FULLPASS_GATING,paid,stamp,banner,unlock,freeShell,takePerUnit,offerHTML,paintOffers,advisorMode};
+// Sticky header offset for the empty-result heading: header height plus 12px.
+// Colorado, Utah and Arizona call scrollBelow from top2. The other five finders
+// call scrollResult, which uses that same offset for #nomatch and #empty.
+// scroll-margin covers any other scrollIntoView of those headings.
+function stickyGap(){
+  const h=document.querySelector('header');
+  const off=(h&&getComputedStyle(h).position=='sticky')?h.offsetHeight:0;
+  return off+12;
+}
+function syncSticky(){
+  document.documentElement.style.setProperty('--rw-sticky', stickyGap()+'px');
+}
+function armSticky(){
+  if(document.getElementById('rw-sticky'))return;
+  const s=document.createElement('style');
+  s.id='rw-sticky';
+  s.textContent='#nomatch,#empty{scroll-margin-top:var(--rw-sticky,160px)}';
+  document.head.appendChild(s);
+  syncSticky();
+  addEventListener('resize', syncSticky);
+  const h=document.querySelector('header');
+  if(h&&window.ResizeObserver) new ResizeObserver(syncSticky).observe(h);
+}
+function scrollBelow(el){
+  if(!el)return;
+  syncSticky();
+  const top=el.getBoundingClientRect().top+scrollY-stickyGap();
+  scrollTo({top:Math.max(0, top), behavior:'instant'});
+}
+// Empty heading uses the header offset. A normal result list keeps scrollIntoView
+// so #out's existing scroll-margin still applies.
+function scrollResult(el){
+  if(!el)return;
+  if(el.id==='nomatch'||el.id==='empty'){scrollBelow(el);return}
+  el.scrollIntoView({behavior:'smooth'});
+}
+armSticky();
+window.RWGate={FULLPASS_GATING,paid,stamp,banner,unlock,freeShell,takePerUnit,offerHTML,paintOffers,advisorMode,scrollBelow,scrollResult};
 })();
