@@ -404,10 +404,33 @@ function colorado(pdf){
       if(hit.length>=2 && hit.length<4) hunts[key].ranges=rifle4.map(r=>({start:r.start,end:r.end}));
     }
   }
+  // These rows sit so close to the neighbor that the halfway line sticks to the wrong code.
+  // Checked against the 2026 brochure page named in the comment.
+  const fixes={
+    AM018P5R:[['2026-09-26','2026-10-18']], // p66, shared with the doe
+    DF075P4R:[['2026-11-18','2026-11-22']], // p40, the Dec 1 line is the next row
+    DM077P4R:[['2026-11-18','2026-11-22']], // p40
+    DM079O4R:[['2026-11-18','2026-11-22']], // p40, Sept 1 is the private-land row below
+    DM122O2M:[['2026-10-10','2026-10-18']], // p36, shared with the doe
+    EE301W1R:[['2026-11-18','2026-11-22'],['2027-01-13','2027-01-17']], // p51
+    EF010W1R:[['2026-10-03','2026-10-07'],['2026-10-31','2026-11-04']], // p51
+    MF015L1R:[['2026-10-14','2026-10-18'],['2026-10-24','2026-11-01'],['2026-11-07','2026-11-15'],['2026-11-18','2026-11-22']], // p69
+    MF016O1R:[['2026-10-01','2026-10-14']], // p69
+    MF017O1R:[['2026-10-01','2026-10-14']], // p69
+    MF018O1R:[['2026-10-01','2026-10-14']], // p69
+    MF018L1R:[['2026-10-14','2026-10-18'],['2026-10-24','2026-11-01'],['2026-11-07','2026-11-15'],['2026-11-18','2026-11-22']], // p69
+    MF037L1R:[['2026-10-14','2026-10-18'],['2026-10-24','2026-11-01'],['2026-11-07','2026-11-15'],['2026-11-18','2026-11-22']], // p70
+    MF038O1R:[['2026-10-01','2026-10-14']], // p70
+    MF038L1R:[['2026-10-14','2026-10-18'],['2026-10-24','2026-11-01'],['2026-11-07','2026-11-15'],['2026-11-18','2026-11-22']] // p70
+  };
+  for(const key of Object.keys(fixes)){
+    hunts[key]={ranges:fixes[key].map(([start,end])=>({start,end})), rank:3};
+  }
   const out = {};
   const ranks = {};
+  const byDate=rows=>rows.slice().sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:(a.end<b.end?-1:a.end>b.end?1:0));
   for(const key of Object.keys(hunts)){
-    out[key] = trimInside(hunts[key].ranges);
+    out[key] = byDate(trimInside(hunts[key].ranges));
     ranks[key] = hunts[key].rank;
   }
   out._ranks = ranks;

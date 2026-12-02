@@ -37,13 +37,13 @@ let CO_DATES=null;
 const CO_RIFLE={'1st rifle':['2026-10-14','2026-10-18'],'2nd rifle':['2026-10-24','2026-11-01'],'3rd rifle':['2026-11-07','2026-11-15'],'4th rifle':['2026-11-18','2026-11-22']};
 function coFmt(iso){const p=String(iso||'').split('-');const mon=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]]||'';return mon?(mon+' '+Number(p[2])+(p[0]==='2027'?', 2027':'')):''}
 function coDateLine(k){const rows=CO_DATES&&CO_DATES[k], name=String((D[k]&&D[k][2])||'');
- if(rows&&rows.length){const bits=rows.map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')}
+ if(rows&&rows.length){const ordered=rows.slice().sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:(a.end<b.end?-1:1));const bits=ordered.map(r=>coFmt(r.start)+' to '+coFmt(r.end)).filter(Boolean);return '2026 dates: '+(name?name+'. ':'')+bits.join('. ')}
  if(CO_RIFLE[name])return '2026 dates: '+name+' '+coFmt(CO_RIFLE[name][0])+' to '+coFmt(CO_RIFLE[name][1]);
  if(name)return '2026 dates: '+name+'. Dates: see CPW regulations';
  return 'Dates: see CPW regulations'}
 function coSeaBar(){const items=[['','All'],['A','Archery'],['M','Muzzleloader'],['R','Rifle']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.w===k?' on':''}" data-csea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates from the CPW big game brochure, the same dates as Season dates. A season-choice license is listed under every weapon.</p>`}
-fetch('find/season-dates.json?v=20261202b').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const det=$('detail'),out=$('out');if(det&&!det.hidden&&Q.get('h'))showDetail(Q.get('h'));else if(out&&!out.hidden)showList()}).catch(()=>{});
+fetch('find/season-dates.json?v=20261202c').then(r=>r.ok?r.json():null).then(j=>{CO_DATES=j&&j.co&&j.co.hunts||null;const det=$('detail'),out=$('out');if(det&&!det.hidden&&Q.get('h'))showDetail(Q.get('h'));else if(out&&!out.hidden)showList()}).catch(()=>{});
 let unitCtl=null;
 // Weapon = 5th character of the hunt code (CPW brochure): A archery, M muzzleloader, R rifle and associated methods.
 // X = season choice (one license good in archery, muzzleloader and rifle seasons), so it matches every weapon choice.
