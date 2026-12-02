@@ -461,7 +461,10 @@ function stabilize(next, prev){
     if(!newRows){ out[key] = oldRows; kept.push(key); continue; }
     const generic = newRows.length===1 && newRows[0].start==='2026-09-01' && newRows[0].end==='2027-01-31';
     const oldGeneric = oldRows.length===1 && oldRows[0].start==='2026-09-01' && oldRows[0].end==='2027-01-31';
-    if(generic && !oldGeneric && !singleDayJoin(oldRows, newRows)){ out[key] = oldRows; kept.push(key); }
+    if(generic && !oldGeneric && !singleDayJoin(oldRows, newRows)){ out[key] = oldRows; kept.push(key); continue; }
+    // A lone one-day result that drops other old ranges is not a clean read. Leave the old line.
+    const lone = newRows.length===1 && newRows[0].start===newRows[0].end;
+    if(lone && oldRows.length>1){ out[key] = oldRows; kept.push(key); }
   }
   return {hunts: out, kept};
 }
