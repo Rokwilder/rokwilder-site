@@ -54,3 +54,9 @@ body.rw-app main{padding-top:.2rem}
 #hunt{margin-top:.3rem}
 #appsteps{border:1px dashed var(--acc);border-radius:8px;padding:.8rem 1rem;margin:.8rem 0;max-width:34rem}
 #appsteps p{margin:.35rem 0}
+.acctbox{border:2px solid var(--line);border-radius:10px;padding:1rem;margin:.4rem 0 1rem;background:var(--panel);max-width:34rem}
+.acctbox h2{border:0;padding:0;margin:.1rem 0 .35rem;font-size:1.45rem}
+.acctbox p{font-size:1.08rem;margin:.4rem 0;line-height:1.45}
+.bigbtn.danger{background:#8f1d1d;color:#fff}
+#delacct,#delyes,#delno{min-height:56px;font-size:1.2rem;line-height:1.3}
+#delacct[hidden],#delconfirm[hidden]{display:none !important}
