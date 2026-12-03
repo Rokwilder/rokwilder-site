@@ -170,71 +170,74 @@ mount();
 who();
 wireDelete();
 
-// The member API (rokwilder-api) is not in this repo, and it has no delete-account route here.
-// This sends a deletion request through the feedback endpoint the site already uses.
-// It does not delete the account or sign the member out.
+// Delete my account: a warning step, then "Are you sure?", then POST /api/account/delete on rokwilder-api.
+// The API cancels any Full Pass right away, deletes the account and signs the member out.
+// If the API can't be reached or says no, the member gets an email button instead.
 function wireDelete(){
-  const open=$('delacct'), box=$('delconfirm'), no=$('delno'), yes=$('delyes'), msg=$('delmsg');
-  if(!open||!box||!yes||!no||!msg)return;
-  const FEEDBACK='https://rokwilder-waitlist.rokwilder.workers.dev/feedback';
-  function showRequestDone(){
-    box.hidden=true;
-    open.hidden=true;
-    msg.className='say ok';
-    msg.textContent="Got it. We'll delete your account within a few days and email you when it's done.";
+  const open=$('delacct'), intro=$('delintro'), warn=$('delwarnbox'), back=$('delback'), next=$('delnext');
+  const box=$('delconfirm'), no=$('delno'), yes=$('delyes'), msg=$('delmsg'), mailp=$('delmailp'), mail=$('delmail');
+  if(!open||!warn||!back||!next||!box||!yes||!no||!msg)return;
+  const LOCAL_KEYS=['rw_hunt_picks','rw_draw_span','rw_fp_pass'];
+  function say(text, cls){msg.className='say'+(cls?' '+cls:'');msg.textContent=text||''}
+  function show(step){
+    if(intro)intro.hidden=step!=='start';
+    open.hidden=step!=='start';
+    open.setAttribute('aria-expanded', step==='start'?'false':'true');
+    warn.hidden=step!=='warn';
+    box.hidden=step!=='sure';
+    const focusEl=step==='warn'?$('delwarn-h'):step==='sure'?$('delsure-h'):step==='start'?open:null;
+    if(focusEl){try{focusEl.focus({preventScroll:true})}catch(e){} (step==='start'?open:focusEl.parentNode).scrollIntoView({block:'start',behavior:'smooth'})}
   }
-  function openMail(email){
+  function mailFallback(email){
+    if(!mailp||!mail)return;
     const subject=encodeURIComponent('Account deletion request');
-    const body=encodeURIComponent('Account deletion request\n\nPlease delete my UnitIQ account'+(email?' for '+email:'')+'.\n\nOrder and payment records can be kept as long as tax and payment law requires.');
-    const a=document.createElement('a');
-    a.href='mailto:support@rokwilder.com?subject='+subject+'&body='+body;
-    a.rel='noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const body=encodeURIComponent('Please delete my UnitIQ account'+(email?' for '+email:'')+'.\n\nOrder and payment records can be kept as long as the law requires.');
+    mail.href='mailto:support@rokwilder.com?subject='+subject+'&body='+body;
+    mailp.hidden=false;
   }
-  open.onclick=()=>{
-    msg.textContent='';
-    msg.className='say';
-    box.hidden=false;
-    open.hidden=true;
-    open.setAttribute('aria-expanded','true');
-    yes.focus();
+  open.onclick=async()=>{
+    say('');
+    if(mailp)mailp.hidden=true;
+    let a=null;
+    try{a=await RW.account()}catch(e){a=null}
+    if(a&&!a.offline&&!a.loggedIn){
+      msg.className='say err';
+      msg.innerHTML='You are not logged in. <a href="../login.html">Log in</a> first, then come back here to delete your account.';
+      return;
+    }
+    show('warn');
   };
-  no.onclick=()=>{
-    box.hidden=true;
-    open.hidden=false;
-    open.setAttribute('aria-expanded','false');
-    open.focus();
-  };
+  back.onclick=()=>{say('');show('start')};
+  next.onclick=()=>{say('');show('sure')};
+  no.onclick=()=>{say('');show('start')};
   yes.onclick=async()=>{
     if(yes.disabled)return;
-    yes.disabled=true;
-    no.disabled=true;
-    msg.className='say';
-    msg.textContent='Sending your request.';
+    yes.disabled=true; no.disabled=true;
+    say('Deleting your account. Please wait.');
     let email='';
-    try{
-      const a=await RW.account();
-      if(a&&a.loggedIn&&a.email)email=String(a.email).trim();
-    }catch(e){}
-    let sent=false;
-    if(email){
-      try{
-        const r=await fetch(FEEDBACK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-          topic:'other',
-          message:'Account deletion request',
-          email:email,
-          page_url:location.href,
-          context:'UnitIQ app account deletion',
-          website:''
-        })});
-        const d=await r.json().catch(()=>({}));
-        sent=!!(r.ok&&d.ok);
-      }catch(e){sent=false}
+    try{const a=await RW.account(); if(a&&a.loggedIn&&a.email)email=String(a.email).trim()}catch(e){}
+    let r=null;
+    try{r=await RW.api('/api/account/delete',{confirm:'DELETE'})}catch(e){r=null}
+    yes.disabled=false; no.disabled=false;
+    if(r&&r.ok&&r.j&&r.j.ok){
+      for(const k of LOCAL_KEYS){try{localStorage.removeItem(k)}catch(e){}}
+      try{sessionStorage.removeItem('rw-buy')}catch(e){}
+      document.documentElement.classList.remove('rw-pass');
+      warn.hidden=true; box.hidden=true; open.hidden=true; if(intro)intro.hidden=true;
+      say('Your account is deleted. You are signed out.','ok');
+      try{msg.focus()}catch(e){}
+      try{RW.account(true).then(()=>{who();if(RW.nav)RW.nav()})}catch(e){}
+      return;
     }
-    if(!sent)openMail(email);
-    showRequestDone();
+    if(r&&r.status===401){
+      show('start');
+      msg.className='say err';
+      msg.innerHTML='You are not logged in anymore. <a href="../login.html">Log in</a> again, then try once more. Nothing was deleted.';
+      return;
+    }
+    show('start');
+    say((r&&r.status!==404&&r.j&&r.j.error)||'We could not delete your account right now. Nothing was deleted. Tap the button below to email us and we will do it for you.','err');
+    mailFallback(email);
   };
 }
 })();
