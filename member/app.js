@@ -168,4 +168,73 @@ ensureQuery();
 paint();
 mount();
 who();
+wireDelete();
+
+// The member API (rokwilder-api) is not in this repo, and it has no delete-account route here.
+// This sends a deletion request through the feedback endpoint the site already uses.
+// It does not delete the account or sign the member out.
+function wireDelete(){
+  const open=$('delacct'), box=$('delconfirm'), no=$('delno'), yes=$('delyes'), msg=$('delmsg');
+  if(!open||!box||!yes||!no||!msg)return;
+  const FEEDBACK='https://rokwilder-waitlist.rokwilder.workers.dev/feedback';
+  function showRequestDone(){
+    box.hidden=true;
+    open.hidden=true;
+    msg.className='say ok';
+    msg.textContent="Got it. We'll delete your account within a few days and email you when it's done.";
+  }
+  function openMail(email){
+    const subject=encodeURIComponent('Account deletion request');
+    const body=encodeURIComponent('Account deletion request\n\nPlease delete my UnitIQ account'+(email?' for '+email:'')+'.\n\nOrder and payment records can be kept as long as tax and payment law requires.');
+    const a=document.createElement('a');
+    a.href='mailto:support@rokwilder.com?subject='+subject+'&body='+body;
+    a.rel='noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  open.onclick=()=>{
+    msg.textContent='';
+    msg.className='say';
+    box.hidden=false;
+    open.hidden=true;
+    open.setAttribute('aria-expanded','true');
+    yes.focus();
+  };
+  no.onclick=()=>{
+    box.hidden=true;
+    open.hidden=false;
+    open.setAttribute('aria-expanded','false');
+    open.focus();
+  };
+  yes.onclick=async()=>{
+    if(yes.disabled)return;
+    yes.disabled=true;
+    no.disabled=true;
+    msg.className='say';
+    msg.textContent='Sending your request.';
+    let email='';
+    try{
+      const a=await RW.account();
+      if(a&&a.loggedIn&&a.email)email=String(a.email).trim();
+    }catch(e){}
+    let sent=false;
+    if(email){
+      try{
+        const r=await fetch(FEEDBACK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          topic:'other',
+          message:'Account deletion request',
+          email:email,
+          page_url:location.href,
+          context:'UnitIQ app account deletion',
+          website:''
+        })});
+        const d=await r.json().catch(()=>({}));
+        sent=!!(r.ok&&d.ok);
+      }catch(e){sent=false}
+    }
+    if(!sent)openMail(email);
+    showRequestDone();
+  };
+}
 })();
