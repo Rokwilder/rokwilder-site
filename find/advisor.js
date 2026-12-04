@@ -206,7 +206,7 @@ async function send(box, payload){
   }
 }
 function lockedHTML(){
-  return '<div class="askbox lockbox" id="advisor"><h2>Ask the hunt advisor</h2><p>The hunt advisor is part of the Full Pass. It can suggest where to put in with your points, and compare hunts you save.</p><p><a class="btn" href="'+esc(prefix()+'pricing.html#fullpass')+'">Get the Full Pass</a></p><p class="renew">Renews every year at the same price until you cancel. You can cancel anytime from your account.</p><p class="renew">Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.</p></div>';
+  return '<div class="askbox lockbox" id="advisor"><h2>Ask the hunt advisor</h2><p>The hunt advisor is part of the Full Pass. It can suggest where to put in with your points, and compare hunts you save.</p><p><a class="btn" href="'+esc(prefix()+'pricing.html#fullpass')+'">Get the Full Pass</a></p><p class="renew">Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.</p></div>';
 }
 function plannerHTML(filters){
   const f=filters||pageFilters();

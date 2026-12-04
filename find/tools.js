@@ -448,7 +448,7 @@ function saleLink(){
 }
 function teaser(){
   if(window.RW_FP===true) return '';
-  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Full Pass"><p class="fpt">Hunt Planner</p><p>Save up to 4 hunts from any state and see when their seasons overlap, plus application deadlines and draw results. Free visitors get this short look. The full Hunt Planner is the Full Pass.</p><p>'+saleLink()+'</p><p class="renew">Renews every year at the same price until you cancel. You can cancel anytime from your account.</p><p class="renew">Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.</p></aside>';
+  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Full Pass"><p class="fpt">Hunt Planner</p><p>Save up to 4 hunts from any state and see when their seasons overlap, plus application deadlines and draw results. Free visitors get this short look. The full Hunt Planner is the Full Pass.</p><p>'+saleLink()+'</p><p class="renew">Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.</p></aside>';
 }
 function tabs(){
   return '<div class="seg rwtabs" role="tablist"><button type="button" data-rwt="compare" class="'+(tab==='compare'?'on':'')+'">Compare</button><button type="button" data-rwt="dates" class="'+(tab==='dates'?'on':'')+'">Season dates</button></div>';
