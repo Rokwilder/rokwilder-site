@@ -274,7 +274,9 @@ function moreInfoHtml(row){
   const three=windowOf(row, 3);
   const bits=[];
   const a=infoLine(last);
-  const b=infoLine(three);
+  // With only one year on file the 3-year window is that same year. Show it once, not twice.
+  const oneYear=three&&three.kind==='year'&&last&&last.kind==='year'&&three.year===last.year;
+  const b=oneYear?'':infoLine(three);
   if(a)bits.push(`<span class="hymine">${esc(a)}</span>`);
   if(b&&b!==a)bits.push(`<span class="hymine">${esc(b)}</span>`);
   const note=historyNote(last, three);

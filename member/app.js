@@ -177,6 +177,9 @@ function wireDelete(){
   const open=$('delacct'), intro=$('delintro'), warn=$('delwarnbox'), back=$('delback'), next=$('delnext');
   const box=$('delconfirm'), no=$('delno'), yes=$('delyes'), msg=$('delmsg'), mailp=$('delmailp'), mail=$('delmail');
   if(!open||!warn||!back||!next||!box||!yes||!no||!msg)return;
+  // The account box (with Delete my account) only shows to a logged-in member, low on the page.
+  const sect=$('acct');
+  if(sect&&window.RW&&RW.account)RW.account().then(a=>{sect.hidden=!(a&&a.loggedIn)}).catch(()=>{sect.hidden=true});
   const LOCAL_KEYS=['rw_hunt_picks','rw_draw_span','rw_fp_pass'];
   function say(text, cls){msg.className='say'+(cls?' '+cls:'');msg.textContent=text||''}
   function show(step){

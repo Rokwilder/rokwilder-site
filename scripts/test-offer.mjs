@@ -74,7 +74,7 @@ const co = readFileSync(join(root, 'find/find.js'), 'utf8');
 ok(/FULLPASS_GATING/.test(gate) && /FULLPASS_GATING/.test(co), 'FULLPASS_GATING flag remains');
 ok(/preview['"]\)==='fullpass'|preview === 'fullpass'/.test(gate) || /preview'\)==='fullpass'/.test(gate), 'preview=fullpass opens the paid list');
 ok(/Unlock with Full Pass/.test(gate), 'unlock panel names the Full Pass');
-ok(/See Full Pass/.test(gate) && /#waitlist/.test(gate), 'unlock button reads See Full Pass and links to the waitlist');
+ok(/Get the Full Pass/.test(gate) && /\?buy=fullpass#fullpass/.test(gate) && /See pricing/.test(gate) && !/#waitlist|Not on sale|Checkout is not open/.test(gate), 'unlock button: Get the Full Pass to the real checkout when open, See pricing when closed, no not-on-sale text');
 ok(/You could draw/.test(gate), 'free result leads with a count');
 ok(/up to 3 hunts from each sample unit/.test(gate), 'free copy caps the sample at 3 hunts per unit');
 const css = readFileSync(join(root, 'style.css'), 'utf8');

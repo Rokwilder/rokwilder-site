@@ -67,3 +67,9 @@ body.rw-app main{padding-top:.2rem}
 .warnlist li{font-size:1.1rem;line-height:1.45;margin:.45rem 0}
 .bigbtn.warn{background:#d9a441;color:#111}
 #delconfirm{border:2px solid #b33a3a;border-radius:8px;padding:.9rem;background:#3a2222}
+
+/* Delete my account: logged-in only, low on the page, smaller and quieter than the main buttons. */
+.acctlow{margin:2.5rem 0 1rem;border-width:1px}
+.acctlow h2{font-size:1.15rem}
+.delbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem 1rem;margin-top:.5rem;font-size:1rem;font-weight:700;border-radius:6px;border:1px solid #b45050;background:none;color:#f0b4b4;cursor:pointer}
+.delbtn[hidden]{display:none}

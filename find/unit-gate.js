@@ -1,8 +1,7 @@
 // Hides paid draw verdicts on the older unit pages, and exact CPW numbers on the sample teasers.
 // ?preview=fullpass (or a member file) leaves the page as written.
 // Sample teasers do not load member/rw.js, so the catalog is read here before the Full Pass box
-// is written. That keeps an open checkout from painting "Checkout is not open." Hunt pages still
-// paint immediately, the same as before.
+// is written, on sample teasers and unit pages alike, so the box matches Find Your Hunt.
 (function(){
 const me=document.currentScript;
 const pricing=(me&&me.dataset.pricing)||'../../pricing.html';
@@ -34,10 +33,13 @@ function paintHunt(){
   });
   const lead=document.querySelector('p.lead');
   if(lead&&/verdict/i.test(lead.textContent))lead.textContent='Hunt codes, seasons and dates for this unit. The draw verdict for each hunt code is in the Full Pass.';
+}
+function paintHuntBox(){
   const anchor=document.querySelector('.hl')||document.querySelector('h2');
   if(anchor&&!document.getElementById('unlock'))anchor.insertAdjacentHTML('beforebegin', RWGate.unlock(pricing));
 }
-if(!teaser){paintHunt();return}
+// Unit pages used to write the Full Pass box before the catalog was read, so it always said checkout was closed.
+if(!teaser){paintHunt();saleReady().then(paintHuntBox).catch(paintHuntBox);return}
 
 const head=teaserHead();
 hideTeaserNumbers(head);
@@ -45,9 +47,10 @@ saleReady().then(function(){paintTeaser(head)}).catch(function(){paintTeaser(hea
 
 function saleReady(){
   if(window.RW&&typeof RW.loadSale==='function')return RW.loadSale().catch(function(){});
-  return readCatalog().then(function(open){
+  return readCatalog().then(function(c){
     window.RW=window.RW||{};
-    if(!window.RW.saleState)window.RW.saleState={open:open,pass:false};
+    const f=c&&c.founding;
+    if(!window.RW.saleState)window.RW.saleState={open:!!(c&&c.checkoutOpen===true),pass:false,founding:f?(f.open===true&&f.left!==0):true,catalog:c};
   });
 }
 function readCatalog(){
@@ -63,7 +66,7 @@ function readCatalog(){
   }
   return go(true).catch(function(){return go(false)}).then(function(c){
     if(timer)clearTimeout(timer);
-    return !!(c&&c.checkoutOpen===true);
-  }).catch(function(){if(timer)clearTimeout(timer);return false});
+    return c||null;
+  }).catch(function(){if(timer)clearTimeout(timer);return null});
 }
 })();
