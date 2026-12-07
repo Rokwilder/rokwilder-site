@@ -1,7 +1,7 @@
 // Soft front-end gate. Member login is on this page via member/rw.js. This still hides the hunt list unless window.RW_FP is set or ?preview=fullpass is used.
 // FULLPASS_GATING stays on. ?preview=fullpass, or window.RW_FP from a member data file, shows the paid list.
 // The public files are still verdict bands; exact percentages need the member file.
-// Buy links follow checkoutOpen: Get the Full Pass when checkout is open, and the old not-on-sale line when it is closed.
+// Buy links follow checkoutOpen: Get the Full Pass when checkout is open, and a plain See pricing link when it is closed.
 (function(){
 const FULLPASS_GATING=true;
 const Q=new URLSearchParams(location.search);
@@ -25,8 +25,7 @@ function stamp(params){
 function sale(){return (window.RW&&window.RW.saleState)||{open:false,pass:false}}
 function banner(){
   if(!(Q.get('preview')==='fullpass' && window.RW_FP!==true)) return '';
-  const closed=sale().open===true?'':' Checkout is not open.';
-  return '<p class="note">Full Pass preview.'+closed+' This is the hunt list. Exact percentages are not in the public file.</p>';
+  return '<p class="note">Full Pass preview. This is the hunt list. Exact percentages are not in the public file.</p>';
 }
 function offerHTML(pricing, kind){
   if(window.RW_FP===true) return '';
@@ -34,8 +33,8 @@ function offerHTML(pricing, kind){
   const href=open?pricing+'#fullpass':pricing;
   const label=open?'Get the Full Pass':'See pricing';
   const link='<a href="'+href+'">'+label+'</a>';
-  if(kind==='paren') return open?'. '+link:' (not on sale yet). '+link;
-  return open?' '+link:' Not on sale yet. '+link;
+  if(kind==='paren') return '. '+link;
+  return ' '+link;
 }
 function paintOffers(){
   const open=sale().open===true?'1':'0';
@@ -58,15 +57,30 @@ function armOffers(){
   run();
 }
 armOffers();
+function founders(){
+  const st=sale();
+  if(typeof st.founding==='boolean') return st.founding;
+  const f=st.catalog&&st.catalog.founding;
+  if(f) return f.open===true&&f.left!==0;
+  return true;
+}
+// Renewal line under a Full Pass button: the locked $19.99 line while Founding Hunter spots are open,
+// the regular line once they are gone. One line only.
+function renewLine(){
+  return founders()
+    ? 'Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.'
+    : 'Renews every year at the same price until you cancel. You can cancel anytime from your account.';
+}
 function unlock(pricing){
-  const open=sale().open===true;
-  const line=open
-    ? 'We do the research and narrow it to the hunts you can draw. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.'
-    : 'We do the research and narrow it to the hunts you can draw. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing. Not on sale yet. Checkout is not open.';
-  const href=open?pricing+'#fullpass':pricing+'#waitlist';
-  const label=open?'Get the Full Pass':'See Full Pass';
   if(window.RW_FP===true) return '';
-  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Full Pass"><p class="fpt">Unlock with Full Pass</p><ul><li>The full hunt list, with a verdict on every hunt you can draw</li><li>Exact odds, where we have published them</li><li>Harvest success</li><li>The what-can-I-draw finder</li></ul><p class="fpp">${line}</p><p><a class="btn" href="${href}">${label}</a></p><p class="renew">Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.</p></aside>`;
+  const open=sale().open===true;
+  const line='We do the research and narrow it to the hunts you can draw. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.';
+  // Same path as the Full Pass buttons on pricing and packages: pricing.html?buy=fullpass logs you in, then opens Stripe.
+  const btn=open
+    ? `<a class="btn" href="${pricing}?buy=fullpass#fullpass" data-rw-sale="fullpass">Get the Full Pass</a>`
+    : `<a class="btn" href="${pricing}#fullpass">See pricing</a>`;
+  const renew=open?`<p class="renew">${renewLine()}</p>`:'';
+  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Full Pass"><p class="fpt">Unlock with Full Pass</p><ul><li>The full hunt list, with a verdict on every hunt you can draw</li><li>Exact odds, where we have published them</li><li>Harvest success</li><li>The what-can-I-draw finder</li></ul><p class="fpp">${line}</p><p>${btn}</p>${renew}</aside>`;
 }
 // At most n hunts from each sample unit. A hunt is shown once and counts toward the first of its sample units that still has room.
 function takePerUnit(rows, unitOf, n){
@@ -89,7 +103,7 @@ function freeShell(o){
     `<h3>Sample units <span class="samp">SAMPLE</span></h3><p class="note">${o.sampleNote}</p>`+
     (o.samplesHtml||'<p class="dq">These sample units have no matching hunts with these choices. The count above still includes every matching hunt.</p>')+
     (o.extra||'')+
-    (sale().open?'<p class="note">Season dates, how the draw works and the checklist on this page stay free. Not a guarantee.</p>':'<p class="note">Season dates, how the draw works and the checklist on this page stay free. Not a guarantee. Checkout is not open.</p>');
+    '<p class="note">Season dates, how the draw works and the checklist on this page stay free. Not a guarantee.</p>';
 }
 // Sticky header offset for the empty-result heading: header height plus 12px.
 // Colorado, Utah and Arizona call scrollBelow from top2. The other five finders

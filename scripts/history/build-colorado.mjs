@@ -94,7 +94,7 @@ function parseRecap(tsv) {
     stopped = false;
     if (!hunts[code]) hunts[code] = {res:{}, nonres:{}, yres:{}, ynonres:{}};
   }
-  for (const words of lines) {
+  for (let words of lines) {
     const texts = words.map(w => w.text);
     const joined = texts.join(' ');
     const found = texts.find(t => /^[A-Z]{2,3}\d{2,3}[A-Z]\d[A-Z]$/.test(t));
@@ -106,6 +106,15 @@ function parseRecap(tsv) {
       continue;
     }
     if (!code || stopped) continue;
+    // CPW prints the choice number ("1", "2", ...) on one row of each choice block, on both the
+    // Pre-Draw and Post-Draw sides. That row has 16 tokens instead of 14. Drop the two labels so the
+    // row reads like every other row. Before this, the row was skipped, or read with the label as
+    // the point level (EE002E1R 2026 showed a 1-point draw that CPW does not show).
+    if (words.length === 16 && words.every(w => /^(\d+|-)$/.test(w.text)) && /^[1-4]$/.test(words[0].text) &&
+        words[0].text === words[8].text && words[1].text === words[9].text &&
+        words[0].left < words[1].left && words[8].left < words[9].left) {
+      words = words.filter((w, i) => i !== 0 && i !== 8);
+    }
     const marks = [];
     words.forEach((w, i) => {
       if (/^\d{1,2}$/.test(w.text) && Number(w.text) <= 40) marks.push(i);
@@ -113,7 +122,10 @@ function parseRecap(tsv) {
     let pair = null;
     for (let a = 0; a < marks.length && !pair; a++) {
       for (let b = a + 1; b < marks.length; b++) {
-        if (words[marks[a]].text === words[marks[b]].text && words[marks[b]].left - words[marks[a]].left > 180) {
+        // The point level is printed on both sides with exactly 6 counts between them. A count that
+        // happens to equal the point level (for example 3 applicants at 3 points) is not the right side.
+        if (words[marks[a]].text === words[marks[b]].text && words[marks[b]].left - words[marks[a]].left > 180 &&
+            marks[b] - marks[a] === 7) {
           pair = [marks[a], marks[b]];
           break;
         }
