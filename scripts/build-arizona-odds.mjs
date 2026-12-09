@@ -137,7 +137,7 @@ console.log('res and nonres identical', stats.sameRN);
 
 META.built = new Date().toISOString().slice(0, 10);
 META.method = "Card odds are figured from AZGFD's 2026 Bonus Point Reports, residents and nonresidents separately: permits issued to that residency at that point level (Bonus + 1-2 Pass) divided by that residency's 1st- plus 2nd-choice applicants at that point level, capped at 100%, then smoothed so odds never go down as points go up. A point level where nobody drew shows LONG SHOT, not zero, when that residency drew at least one permit in the hunt. Script: scripts/build-arizona-odds.mjs.";
-delete META.grow;
+
 if (!CHECK) {
   const lines = src.split('\n');
   const head = lines[0];
