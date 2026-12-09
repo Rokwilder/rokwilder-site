@@ -48,7 +48,10 @@ function agrees(apps, permits, printed) {
 function parsePdf(text, youth) {
   const chunks = text.split(/Hunt:\s+/).slice(1);
   const hunts = {};
-  for (const chunk of chunks) {
+  for (const whole of chunks) {
+    // Each species section ends with a species-wide summary page ("Species: X - All Applicants").
+    // That page has no "Hunt:" label, so cut it off here or it lands on the last hunt of the section.
+    const chunk = whole.split(/\n[ \t\f]*Species:/)[0];
     const code = (chunk.match(/^([A-Z]{1,3}\d{3,5})\b/) || [])[1];
     if (!code) continue;
     const res = {};
@@ -67,9 +70,10 @@ function parsePdf(text, youth) {
       const nrApps = Number(m[8]);
       const nrPermits = Number(m[11]);
       if (point > 80 || nrPoint !== point) { bad = true; break; }
-      if (!agrees(resApps, resPermits, m[6]) || !agrees(nrApps, nrPermits, m[12])) { bad = true; break; }
-      if (resApps > 0) res[point] = resPermits / resApps;
-      if (nrApps > 0) nonres[point] = nrPermits / nrApps;
+      // If DWR's printed "1 in X" disagrees with its own counts on one row, leave just that
+      // point level blank (shown as not available) instead of dropping the whole hunt.
+      if (resApps > 0 && agrees(resApps, resPermits, m[6])) res[point] = resPermits / resApps;
+      if (nrApps > 0 && agrees(nrApps, nrPermits, m[12])) nonres[point] = nrPermits / nrApps;
       rows++;
     }
     if (bad || !rows) continue;

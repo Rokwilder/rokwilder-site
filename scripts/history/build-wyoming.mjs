@@ -62,6 +62,9 @@ function parsePoints(text, sp) {
   const hunts = {};
   let open = null;
   const party = PARTY.has(sp);
+  // Moose reports add a "Second Choice Applicants" column before the odds.
+  // Drop that number so the point level and first-choice count stay in their own columns.
+  const secondCol = /Second Choice/i.test(text.slice(0, 3000));
   function ensure(area, type, desc) {
     const key = huntKey(sp, area, type);
     if (!hunts[key]) hunts[key] = {desc, exact:{}, range:[]};
@@ -69,8 +72,9 @@ function parsePoints(text, sp) {
     if (desc && desc.length > open.desc.length) open.desc = desc;
   }
   for (const raw of text.split('\n')) {
-    const line = raw.replace(/\f/g, ' ').replace(/\s+/g, ' ').trim();
+    let line = raw.replace(/\f/g, ' ').replace(/\s+/g, ' ').trim();
     if (!line || /Hunt Area|Demand Report|Page:|Fiscal Division|Success Odds/.test(line)) continue;
+    if (secondCol) line = line.replace(/\s+\d+\s+(\d+\.\d+%)$/, ' $1');
     const tail = line.match(/^(.*?)(?:<=|<)\s*(\d+)\s+(\d+)\s+(\d+\.\d+)%$/);
     const exact = line.match(/^(.*?)\s(\d+)\s+(\d+)\s+(\d+\.\d+)%$/);
     let body, mode, point, odds;
