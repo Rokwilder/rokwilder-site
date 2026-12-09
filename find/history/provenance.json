@@ -11,15 +11,15 @@
       "unavailable": [
         {
           "year": 2024,
-          "why": "History not available. AZGFD's bonus-point report counts permits at each point level for the bonus pass and the 1st-2nd choice pass together, so a first-choice rate cannot be separated. The draw-odds sheet is one figure for the whole hunt and is not split by residency. Neither table was used."
+          "why": "No past draw history for Arizona yet. Arizona's reports lump the bonus point draw and the regular draw together, so there's no clean number for each point level to show you."
         },
         {
           "year": 2025,
-          "why": "History not available. AZGFD's bonus-point report counts permits at each point level for the bonus pass and the 1st-2nd choice pass together, so a first-choice rate cannot be separated. The draw-odds sheet is one figure for the whole hunt and is not split by residency. Neither table was used."
+          "why": "No past draw history for Arizona yet. Arizona's reports lump the bonus point draw and the regular draw together, so there's no clean number for each point level to show you."
         },
         {
           "year": 2026,
-          "why": "History not available. AZGFD's bonus-point report counts permits at each point level for the bonus pass and the 1st-2nd choice pass together, so a first-choice rate cannot be separated. The draw-odds sheet is one figure for the whole hunt and is not split by residency. Neither table was used."
+          "why": "No past draw history for Arizona yet. Arizona's reports lump the bonus point draw and the regular draw together, so there's no clean number for each point level to show you."
         }
       ],
       "examined": [
@@ -845,8 +845,8 @@
           "year": 2023,
           "name": "limited",
           "url": "https://wildlife.utah.gov/pdf/bg/2023/23_bg-odds.pdf",
-          "parsed": 573,
-          "matched": 536
+          "parsed": 580,
+          "matched": 541
         },
         {
           "year": 2023,
@@ -929,8 +929,8 @@
           "year": 2025,
           "name": "limited",
           "url": "https://wildlife.utah.gov/pdf/bg/2025/25_bg-odds.pdf",
-          "parsed": 592,
-          "matched": 570
+          "parsed": 594,
+          "matched": 572
         },
         {
           "year": 2025,

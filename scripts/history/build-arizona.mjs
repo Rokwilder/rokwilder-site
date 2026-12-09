@@ -5,7 +5,7 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
-const note = 'History not available. AZGFD\'s bonus-point report counts permits at each point level for the bonus pass and the 1st-2nd choice pass together, so a first-choice rate cannot be separated. The draw-odds sheet is one figure for the whole hunt and is not split by residency. Neither table was used.';
+const note = 'No past draw history for Arizona yet. Arizona\'s reports lump the bonus point draw and the regular draw together, so there\'s no clean number for each point level to show you.';
 writeFileSync(join(root, 'find/history/arizona.json'), JSON.stringify({
   state: 'arizona',
   words: 'yes',
