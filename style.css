@@ -77,7 +77,7 @@ footer{background:url(img/brand/topo.svg) repeat}
 .fpbox li{margin:.2rem 0}
 .fpbox .fpp{margin:0;color:var(--mute);font-size:.95rem}
 .fpbox a,.fpl a{color:var(--acc)}
-.vg[hidden],[hidden].tw{display:none !important}
+.vg[hidden],[hidden].tw,.btn[hidden]{display:none !important}
 .fpbox a.btn{color:#111;background:var(--acc)}
 .fpbox a.btn:hover,.fpbox a.btn:focus{color:#111}
 .renew{display:block;margin:.4rem 0 0;color:var(--mute);font-size:.92rem;font-weight:500;line-height:1.4;max-width:36rem}
@@ -89,6 +89,7 @@ html.rw-pass .rw-fp-cta,html.rw-pass .rw-free-intro{display:none !important}
 .next a{font-weight:600}
 .hsl{display:block;font-size:.9rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:.1rem}
 .hy{display:block;margin:.45rem 0 .15rem}
+.hy:empty{display:none}
 .hy .hynum{display:block;font-size:1.65rem;font-weight:900;letter-spacing:.01em;line-height:1.15}
 .hy .hysub{display:block;margin-top:.2rem;font-size:1rem;color:var(--mute);font-weight:700}
 .hy .hyyears{display:block;margin-top:.25rem;font-size:1.02rem;line-height:1.35}

@@ -99,7 +99,7 @@ for (const name of files) {
   }
   ok(avgBad === 0 && yearBad === 0, name + ' averages are 2-yr or 3-yr bands and years are listed');
   ok(trendBad === 0, name + ' trend words are the published set and need two years');
-  if (data.state === 'arizona') ok(Object.keys(data.hunts).length === 0 && /No past draw history/.test(data.note), 'Arizona states why history is not shown');
+  if (data.state === 'arizona') ok(Object.keys(data.hunts).length === 0 && /Past years aren't shown for Arizona yet/.test(data.note), 'Arizona states why history is not shown');
   if (data.state === 'idaho-nr') ok(data.years.length === 1 && avgOk === 0, 'Idaho nonresident history is one year and has no average');
 }
 ok(prov.states.colorado && prov.states.nevada && prov.states.utah && prov.states.wyoming && prov.states.idaho, 'provenance covers the parsed states');

@@ -105,7 +105,7 @@ function whoLine(){
 }
 function place(h){
   const ids=(h.units||[]).slice();
-  if(h.unmapped&&h.unmapped.length)ids.push.apply(ids,h.unmapped.map(u=>u+' (not a 2026 map polygon)'));
+  if(h.unmapped&&h.unmapped.length)ids.push.apply(ids,h.unmapped.map(u=>u+' (not on our map)'));
   if(!ids.length)return h.area||h.code;
   return ids.length===1?'GMU '+ids[0]:'GMUs '+ids.join(', ');
 }
@@ -174,14 +174,14 @@ function showList(sc){
     const tabs=mapTabs();
     const wire=()=>o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
     if(S.tab==='map'){
-      o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`+tabs+`<p class="dq">${esc(whoLine())}. ${all.length?`This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.`: (window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.')}</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+      o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+(all.length?`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`:'<span id="lt"></span>')+tabs+`<p class="dq">${esc(whoLine())}. ${all.length?`This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.`: (window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.')}</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
       wire();
       drawMap(samples);
       if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);
       return;
     }
     const lead=usesRate()?null:`The 2026 report did not publish a first-choice drawn count for ${SP[S.sp].toLowerCase()}, so these hunts are not given a result word.`;
-    o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase()+(usesRate()?'':' draw'),who:esc(whoLine())+'.'+(lead?' '+lead:''),pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
+    o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+RWGate.freeShell({count:all.length,species:(SP[S.sp]||'hunt').toLowerCase(),who:esc(whoLine())+'.'+(lead?' '+lead:''),pricing:'../pricing.html',sampleNote:`<b>Sample.</b> ${who} only, up to 3 hunts from each. This is not your whole list.`,samplesHtml:samples.length?`<ol class="fl">`+samples.map((x,i)=>card(x,i,false)).join('')+'</ol>':''});
     const head=o.querySelector('h2');
     if(head)head.insertAdjacentHTML('afterend', tabs);
     wire();

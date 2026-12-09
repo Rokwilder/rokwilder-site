@@ -1,5 +1,8 @@
-// Rebuild the Arizona hunt-card odds in arizona/data.js from AZGFD's official 2026 Bonus Point Reports.
-// The report URLs are the ones already listed in AZ_META.src (M26, F26, S26 "bp").
+// Rebuild the Arizona hunt-card odds in arizona/data.js from AZGFD's official Bonus Point Reports:
+// the 2026 elk and pronghorn draw (M26), the 2026 fall draw (F26) and the 2027 spring draw (S27).
+// The report URLs are the ones listed in AZ_META.src (M26, F26, S27 "bp").
+// Spring hunts are the 2027 spring booklet hunts, and the 2027 spring report uses the same hunt numbers,
+// so each spring hunt is matched to its own hunt number (src = n).
 //
 // Method, in plain words (also stored in AZ_META.method):
 //   For each hunt, each residency and each bonus point level, we take
@@ -13,7 +16,7 @@
 //   the odds never go down as points go up.
 //   A point level nobody applied at gets the odds of the closest lower level that had applicants
 //   (or the lowest level that had applicants, if none is lower). Above the highest level, the top odds carry up.
-//   Arizona gives every application a random number, so a point level where nobody drew in 2026 still
+//   Arizona gives every application a random number, so a point level where nobody drew still
 //   shows LONG SHOT (not zero) as long as that residency drew at least one permit in the hunt. If that
 //   residency drew no permits at all in the hunt (closed, capped out, or nobody drew), zero stays zero.
 //   Residents and nonresidents are figured separately from their own columns.
@@ -38,7 +41,15 @@ vm.runInContext(src + '\nglobalThis.AH=AH; globalThis.AZ_META=AZ_META;', sb);
 const AH = sb.AH;
 const META = sb.AZ_META;
 const MAXP = META.maxp;
-const DRAWS = {M: 'M26', F: 'F26', S: 'S26'};
+const DRAWS = {M: 'M26', F: 'F26', S: 'S27'};
+const DRAW_NAME = {M: "AZGFD's 2026 elk and pronghorn draw", F: "AZGFD's 2026 fall draw", S: "AZGFD's 2027 spring draw"};
+// Official AZGFD 2027 spring draw reports (posted Nov. 30, 2026 on AZGFD's Bonus Point and Draw Reports page).
+const S27_BASE = 'https://azgfd-live-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/11/';
+META.src.S27 = {bp: S27_BASE + '30162710/2027-S-Bonus-Point-Report.pdf', bonus: S27_BASE + '30162725/2027-S-Bonus-Pass.pdf', p12: S27_BASE + '30162735/2027-S-1-2-Pass.pdf'};
+// Spring applicant change, 2026 to 2027 spring draw: median per-hunt change in total 1st-choice applicants
+// (Bonus Point Report, all point levels) over the 129 spring hunts matched to a 2026 hunt, -4.63%.
+// Shown in the spring "Next draw" note. Turkey +4.7%, javelina -7.4%, all matched hunts together -1.5%.
+META.grow = {...(META.grow || {}), S: -0.0463};
 
 // Bonus Point Report row: hunt, points, then 15 numbers:
 // 1st choice T R N, 2nd choice T R N, 1st+2nd T R N, permits bonus pass T R N, permits bonus + 1-2 pass T R N.
@@ -113,7 +124,9 @@ for (const [dr, key] of Object.entries(DRAWS)) {
 
 const stats = {hunts: 0, noReport: [], noSide: [], sameRN: 0};
 for (const [k, h] of Object.entries(AH)) {
+  if (h.dr === 'S' && reports.S.hunts[h.n]) { h.src = h.n; delete h.idm; if (!h.od) h.od = {}; }
   if (!h.od || !h.src) continue;
+  delete h.why;
   const rows = reports[h.dr]?.hunts[h.src];
   if (!rows) { stats.noReport.push(k); continue; }
   stats.hunts++;
@@ -123,7 +136,7 @@ for (const [k, h] of Object.entries(AH)) {
     if (!r) {
       stats.noSide.push(k + ':' + side);
       // Shown only when that residency has no odds (the card's v==null message).
-      h.why = `No ${side === 'res' ? 'residents' : 'nonresidents'} applied for this hunt in AZGFD's 2026 draw, so there's no draw record to base odds on.`;
+      h.why = `No ${side === 'res' ? 'residents' : 'nonresidents'} applied for this hunt in ${DRAW_NAME[h.dr]}, so there's no draw record to base odds on.`;
       continue;
     }
     od[side] = {o: r.rates.map(bandYes)};
@@ -136,7 +149,7 @@ console.log('residency with nobody applying', stats.noSide.length, stats.noSide.
 console.log('res and nonres identical', stats.sameRN);
 
 META.built = new Date().toISOString().slice(0, 10);
-META.method = "Card odds are figured from AZGFD's 2026 Bonus Point Reports, residents and nonresidents separately: permits issued to that residency at that point level (Bonus + 1-2 Pass) divided by that residency's 1st- plus 2nd-choice applicants at that point level, capped at 100%, then smoothed so odds never go down as points go up. A point level where nobody drew shows LONG SHOT, not zero, when that residency drew at least one permit in the hunt. Script: scripts/build-arizona-odds.mjs.";
+META.method = "Card odds are figured from AZGFD's Bonus Point Reports (2026 elk and pronghorn draw, 2026 fall draw, 2027 spring draw), residents and nonresidents separately: permits issued to that residency at that point level (Bonus + 1-2 Pass) divided by that residency's 1st- plus 2nd-choice applicants at that point level, capped at 100%, then smoothed so odds never go down as points go up. A point level where nobody drew shows LONG SHOT, not zero, when that residency drew at least one permit in the hunt. Script: scripts/build-arizona-odds.mjs.";
 
 if (!CHECK) {
   const lines = src.split('\n');
