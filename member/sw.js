@@ -1,12 +1,12 @@
 // UnitIQ service worker. Scope: /member/.
 // 1. Keeps a copy of the offline map pages so "Maps for no signal" opens with no cell service.
 // 2. Serves saved topo map tiles from this phone (saved by offline.js into the rw-tiles cache).
-// 3. Shows phone alerts (push) once alerts are switched on. Nothing here sends location anywhere.
+// Nothing here sends location anywhere.
 'use strict';
 const SHELL='unitiq-shell-v1';
 const TILES='rw-tiles-v1';
 const TILE_HOST='basemap.nationalmap.gov';
-const SHELL_FILES=['offline.html','offline.js','alerts.html','alerts.js','phone.css','member.css','rw.js','sample-pins.gpx','manifest.webmanifest',
+const SHELL_FILES=['offline.html','offline.js','phone.css','member.css','rw.js','sample-pins.gpx','manifest.webmanifest',
   '../style.css','../find/vendor/leaflet.js','../find/vendor/leaflet.css','../find/vendor/topojson-client.min.js',
   '../img/brand/logo-gw5.svg','../img/brand/logo-gw5-compact.svg','../img/brand/icon-g1-180.png','../img/brand/icon-g1.svg','../img/brand/favicon.ico'];
 
@@ -36,19 +36,4 @@ self.addEventListener('fetch', ev=>{
     if(res&&res.ok){const copy=res.clone();caches.open(SHELL).then(c=>c.put(url.pathname, copy)).catch(()=>{})}
     return res;
   }).catch(()=>caches.open(SHELL).then(c=>c.match(url.pathname)||c.match(req,{ignoreSearch:true})).then(hit=>hit||new Response('No signal, and this page is not saved yet.',{status:503,headers:{'content-type':'text/plain'}}))));
-});
-
-// Phone alerts. The server sends {title, body, url}. Only used after the member turns alerts on.
-self.addEventListener('push', ev=>{
-  let d={};
-  try{d=ev.data?ev.data.json():{}}catch(e){d={body:ev.data?ev.data.text():''}}
-  ev.waitUntil(self.registration.showNotification(d.title||'UnitIQ', {body:d.body||'', icon:'../img/brand/icon-g1-180.png', badge:'../img/brand/icon-g1-180.png', data:{url:d.url||'app.html'}, tag:d.tag||undefined}));
-});
-self.addEventListener('notificationclick', ev=>{
-  ev.notification.close();
-  const target=new URL((ev.notification.data&&ev.notification.data.url)||'app.html', self.registration.scope).href;
-  ev.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
-    for(const c of list){if(c.url===target&&'focus' in c)return c.focus()}
-    return self.clients.openWindow(target);
-  }));
 });
