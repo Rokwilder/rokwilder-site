@@ -1,0 +1,22 @@
+{
+  "name": "UnitIQ by Rokwilder Scouting",
+  "short_name": "UnitIQ",
+  "id": "/member/app.html",
+  "start_url": "/member/app.html?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1d1f1b",
+  "theme_color": "#141612",
+  "icons": [
+    {
+      "src": "/img/brand/icon-g1-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/brand/icon-g1.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

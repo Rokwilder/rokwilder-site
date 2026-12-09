@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Maps for no signal | UnitIQ</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141612"><link rel="stylesheet" href="../style.css?v=20261209c"><link rel="stylesheet" href="member.css?v=20261207a"><link rel="stylesheet" href="../find/vendor/leaflet.css"><link rel="stylesheet" href="phone.css?v=20261209p"><link rel="icon" href="../img/brand/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="../img/brand/icon-g1.svg"><link rel="apple-touch-icon" href="../img/brand/icon-g1-180.png"></head><body>
+<header><nav class="nav"><a class="brand" href="../index.html"><picture><source media="(max-width:600px)" srcset="../img/brand/logo-gw5-compact.svg"><img src="../img/brand/logo-gw5.svg" alt="Rokwilder: Research, Scout, Hunt" width="252" height="84"></picture></a><a class="l" href="../find.html">Find Your Hunt</a><a class="l" href="../hunt-planner.html">Hunt Planner</a><a class="l" href="../packages.html#unitiq-scouting">Scouting Package</a><a class="l" href="../packages.html#field-scouting">Field Scouting</a><a class="l on" href="app.html" aria-current="page">UnitIQ App</a></nav></header>
+<main class="ph">
+<p class="backline"><a href="app.html">&lsaquo; Back to UnitIQ</a></p>
+<div id="demo" class="demobar" hidden>Sample preview. The package and pins here are made up to show how it works.</div>
+<div id="nosig" class="nosig" hidden>No signal right now. You're using maps saved on this phone.</div>
+
+<section id="home">
+<h1>Maps for no signal</h1>
+<p class="lead">Save a unit map on your phone before you head out. It still works when you have no cell service. A blue dot shows where you are.</p>
+<p class="fine3">Your location stays on your phone. We never see it or save it.</p>
+<h2>Saved on this phone</h2>
+<div id="saved"><p class="rw-calm">Checking this phone.</p></div>
+<button type="button" class="bigbtn" id="startsave">Save a new map</button>
+</section>
+
+<section id="pick" hidden>
+<p class="step">Step 1 of 2</p>
+<h1>Which map do you want?</h1>
+<div id="pkgpick"></div>
+<div id="unitpick">
+<h2>Or pick a unit</h2>
+<div id="unitlock" hidden></div>
+<div id="unitform">
+<label for="st">State</label><select id="st"></select>
+<label for="sp">Animal</label><select id="sp"><option value="elk">Elk</option><option value="deer">Deer</option><option value="pronghorn">Pronghorn</option></select>
+<label for="un">Unit</label><select id="un"></select>
+<button type="button" class="bigbtn o" id="useunit">Use this unit</button>
+</div>
+</div>
+<p class="say" id="pickmsg" role="status"></p>
+<button type="button" class="bigbtn o" id="pickback">Go back</button>
+</section>
+
+<section id="ready" hidden>
+<p class="step">Step 2 of 2</p>
+<h1 id="readyh">Ready to save</h1>
+<ul class="bigli" id="readylist"></ul>
+<p class="fine3" id="readysize"></p>
+<div id="prog" class="prog" hidden><div class="progbar"><i id="progfill"></i></div><p id="progtxt" role="status">Saving.</p></div>
+<button type="button" class="bigbtn" id="dosave">Save this map</button>
+<button type="button" class="bigbtn o" id="readyback">Go back</button>
+</section>
+
+<section id="done" hidden>
+<h1>Saved!</h1>
+<p class="lead" id="donetxt">This map now works with no signal.</p>
+<button type="button" class="bigbtn" id="openit">Open the map</button>
+<button type="button" class="bigbtn o" id="donehome">Back to my saved maps</button>
+</section>
+
+<section id="view" hidden>
+<h1 id="viewh" class="viewh">Map</h1>
+<div id="omap" class="omap" role="application" aria-label="Saved map"></div>
+<p class="where" id="where" role="status">Tap "Show where I am" to see the blue dot.</p>
+<div class="mapbtns"><button type="button" class="bigbtn" id="locate">Show where I am</button><button type="button" class="bigbtn o" id="fitunit">Show the whole unit</button></div>
+<h2 id="pinsh">Pins on this map</h2>
+<ol class="pinlist" id="pins"></ol>
+<p class="fine3">Your location stays on your phone. We never see it or save it.</p>
+<button type="button" class="bigbtn o" id="viewback">Back to my saved maps</button>
+</section>
+</main>
+<footer>Rokwilder Scouting · UnitIQ · Family owned · Colorado<br>Topo map: USGS The National Map. Unit outlines come from each state's wildlife agency. Not affiliated with or endorsed by any state wildlife agency.<br><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../feedback.html">Feedback</a><br>Contact: <a href="mailto:support@rokwilder.com">support@rokwilder.com</a></footer>
+<script src="rw.js?v=20261120b" data-no-nav></script>
+<script src="../find/vendor/leaflet.js"></script>
+<script src="../find/vendor/topojson-client.min.js"></script>
+<script src="offline.js?v=20261209p"></script>
+</body></html>

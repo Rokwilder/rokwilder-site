@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rokwilder Scouting sample" xmlns="http://www.topografix.com/GPX/1/1">
+<!-- SAMPLE ONLY. Made-up pins inside Colorado unit 12 to show how saved package pins look. Not real scouting spots. -->
+<wpt lat="40.14779" lon="-107.62112"><name>Sample: glassing point</name><desc>Made-up pin for the preview.</desc></wpt>
+<wpt lat="40.23473" lon="-107.44345"><name>Sample: north-facing timber</name><desc>Made-up pin for the preview.</desc></wpt>
+<wpt lat="40.28690" lon="-107.55005"><name>Sample: water</name><desc>Made-up pin for the preview.</desc></wpt>
+<wpt lat="40.18257" lon="-107.39370"><name>Sample: parking and trailhead</name><desc>Made-up pin for the preview.</desc></wpt>
+<wpt lat="40.19996" lon="-107.47898"><name>Sample: saddle crossing</name><desc>Made-up pin for the preview.</desc></wpt>
+</gpx>

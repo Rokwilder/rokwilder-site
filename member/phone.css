@@ -1,0 +1,36 @@
+/* UnitIQ phone tools: Maps for no signal and Alerts. Big type, one step at a time. */
+.ph{max-width:34rem}
+.ph h1{font-size:1.9rem}
+.ph .step{color:var(--mute);font-size:.95rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0}
+.ph label{display:block;font-size:1.1rem;font-weight:700;margin-top:.6rem}
+.ph select{font-size:1.2rem;min-height:3.1rem}
+.backline{margin:.2rem 0 .4rem;font-size:1.05rem}.backline a{text-decoration:none;font-weight:700}
+.fine3{color:var(--mute);font-size:.98rem;line-height:1.4}
+.demobar{background:#33402a;border:1px solid var(--green);border-radius:6px;padding:.55rem .8rem;margin:.3rem 0 .6rem;font-size:.98rem}
+.nosig{background:#3a3120;border:2px solid #d9a441;border-radius:6px;padding:.6rem .8rem;margin:.3rem 0 .6rem;font-size:1.05rem;font-weight:700}
+.savedmap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.6rem 0}
+.savedmap h3{font-size:1.2rem;margin:0 0 .2rem}.savedmap p{margin:.15rem 0}
+.savedmap .row{display:flex;gap:.5rem;margin-top:.5rem}.savedmap .row .bigbtn{margin:0;font-size:1.1rem;padding:.75rem}
+.savedmap .row .del{flex:0 0 auto;width:auto;background:none;border:1px solid #b45050;color:#f0b4b4}
+.pkgbtn{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--acc);border-radius:8px;color:var(--ink);padding:.9rem 1rem;margin:.5rem 0;font-size:1.1rem;cursor:pointer}
+.pkgbtn b{display:block;font-size:1.2rem;color:var(--acc)}
+.bigli{padding-left:1.2rem}.bigli li{font-size:1.15rem;margin:.35rem 0}
+.prog{margin:.8rem 0}.progbar{height:18px;background:#141612;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.progbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.omap{position:relative;z-index:0;height:52vh;min-height:300px;border:1px solid var(--line);border-radius:8px;background:#d9d3c3}
+.viewh{font-size:1.35rem !important;margin:.2rem 0 .5rem}
+.where{font-size:1.1rem;font-weight:700;margin:.6rem 0}
+.mapbtns{display:flex;gap:.5rem}.mapbtns .bigbtn{margin-top:0;font-size:1.05rem;padding:.8rem .5rem}
+.pinlist{padding-left:1.4rem}.pinlist li{font-size:1.08rem;margin:.4rem 0}.pinlist .fine3{display:block}
+.rwpin{background:var(--acc);border:2px solid #fff;border-radius:50%;color:#111;font-weight:800;font-size:13px;line-height:22px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.rwme{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.5)}
+.apptools{display:flex;gap:.5rem;max-width:34rem;margin:.6rem 0 1rem}.apptools .bigbtn{display:flex;align-items:center;justify-content:center;margin:0;font-size:1.1rem;padding:.8rem .5rem}
+.abox{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:.6rem 1rem .9rem;margin:.8rem 0}
+.abox legend{font-weight:800;font-size:1.2rem;padding:0 .3rem}
+.tgl{display:flex !important;gap:.7rem;align-items:flex-start;font-weight:400 !important;font-size:1.1rem !important;margin:.7rem 0 !important;cursor:pointer}
+.tgl input[type=checkbox]{width:28px;height:28px;margin:.15rem 0 0;flex:0 0 28px;accent-color:#c8792f}
+.stchk{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .6rem}
+.stchk .tgl{margin:.35rem 0 !important}.stchk .tgl input{width:24px;height:24px;flex-basis:24px}
+.stnote{display:block;color:var(--mute);font-size:.85rem;line-height:1.25}
+.iosnote{background:#3a3120;border:1px solid #d9a441;border-radius:6px;padding:.6rem .8rem;font-size:1rem}
+#needlogin[hidden],#af[hidden],section[hidden],.demobar[hidden],.nosig[hidden],.prog[hidden],.iosnote[hidden]{display:none !important}

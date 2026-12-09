@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Alerts | UnitIQ</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141612"><link rel="stylesheet" href="../style.css?v=20261209c"><link rel="stylesheet" href="member.css?v=20261207a"><link rel="stylesheet" href="phone.css?v=20261209p"><link rel="icon" href="../img/brand/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="../img/brand/icon-g1.svg"><link rel="apple-touch-icon" href="../img/brand/icon-g1-180.png"></head><body>
+<header><nav class="nav"><a class="brand" href="../index.html"><picture><source media="(max-width:600px)" srcset="../img/brand/logo-gw5-compact.svg"><img src="../img/brand/logo-gw5.svg" alt="Rokwilder: Research, Scout, Hunt" width="252" height="84"></picture></a><a class="l" href="../find.html">Find Your Hunt</a><a class="l" href="../hunt-planner.html">Hunt Planner</a><a class="l" href="../packages.html#unitiq-scouting">Scouting Package</a><a class="l" href="../packages.html#field-scouting">Field Scouting</a><a class="l on" href="app.html" aria-current="page">UnitIQ App</a></nav></header>
+<main class="ph">
+<p class="backline"><a href="app.html">&lsaquo; Back to UnitIQ</a></p>
+<div id="demo" class="demobar" hidden>Sample preview. Nothing is saved to an account.</div>
+<h1>Alerts</h1>
+<p class="lead">Pick what you want to hear about. You only get the alerts you turn on, and you can turn them off here anytime.</p>
+<div id="needlogin" class="lockbox" hidden><p>Log in to set up alerts. They're tied to your account so we know where to send them.</p><a class="bigbtn" href="../login.html?next=member/alerts.html">Log in</a></div>
+<form id="af" hidden>
+<fieldset class="abox"><legend>What to tell you about</legend>
+<label class="tgl"><input type="checkbox" id="a_dead" checked><span><b>Application deadlines</b><br><span class="fine3">A reminder 7 days before, and again the day before, each deadline in the states you pick.</span></span></label>
+<label class="tgl"><input type="checkbox" id="a_res" checked><span><b>Draw results posted</b><br><span class="fine3">We tell you when a state posts its draw results.</span></span></label>
+<label class="tgl"><input type="checkbox" id="a_fs" checked><span><b>Field Scouting report ready</b><br><span class="fine3">We tell you when your Field Scouting report is ready under My Packages.</span></span></label>
+</fieldset>
+<fieldset class="abox" id="stbox"><legend>Which states?</legend>
+<p class="fine3">For deadlines and draw results.</p>
+<div id="stlist"></div>
+</fieldset>
+<fieldset class="abox"><legend>How should we tell you?</legend>
+<label class="tgl"><input type="checkbox" id="h_push" checked><span><b>On my phone</b><br><span class="fine3">A pop-up alert, like a text. Your phone will ask you to allow it.</span></span></label>
+<label class="tgl"><input type="checkbox" id="h_mail"><span><b>By email</b><br><span class="fine3" id="mailto">To the email you log in with.</span></span></label>
+<p class="iosnote" id="iosnote" hidden>On iPhone, phone alerts only work after you add UnitIQ to your Home Screen. In Safari, tap the Share button, then Add to Home Screen. Then open UnitIQ from your Home Screen and come back here.</p>
+</fieldset>
+<button type="submit" class="bigbtn" id="asave">Save my alerts</button>
+<p class="say" id="amsg" role="status" tabindex="-1"></p>
+<button type="button" class="bigbtn o" id="aoff">Turn off all alerts</button>
+</form>
+<p class="fine3">We never sell your info or use alerts for ads. See our <a href="../privacy.html">privacy rules</a>.</p>
+</main>
+<footer>Rokwilder Scouting · UnitIQ · Family owned · Colorado<br>Topo map: USGS The National Map. Unit outlines come from each state's wildlife agency. Not affiliated with or endorsed by any state wildlife agency.<br><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../feedback.html">Feedback</a><br>Contact: <a href="mailto:support@rokwilder.com">support@rokwilder.com</a></footer>
+<script src="rw.js?v=20261120b" data-no-nav></script>
+<script src="alerts.js?v=20261209p"></script>
+</body></html>
