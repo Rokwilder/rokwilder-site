@@ -5,7 +5,7 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
-const note = 'No past draw history for Arizona yet. Arizona\'s reports lump the bonus point draw and the regular draw together, so there\'s no clean number for each point level to show you.';
+const note = 'Past years aren\'t shown for Arizona yet. The odds on each hunt come from AZGFD\'s newest point-by-point draw report.';
 writeFileSync(join(root, 'find/history/arizona.json'), JSON.stringify({
   state: 'arizona',
   words: 'yes',

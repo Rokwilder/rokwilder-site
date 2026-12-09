@@ -68,7 +68,7 @@ function founders(){
 // the regular line once they are gone. One line only.
 function renewLine(){
   return founders()
-    ? 'Renews every year at $19.99. That price stays locked as long as you keep renewing. You can cancel anytime from your account.'
+    ? 'Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.'
     : 'Renews every year at the same price until you cancel. You can cancel anytime from your account.';
 }
 function unlock(pricing){
@@ -98,7 +98,7 @@ function takePerUnit(rows, unitOf, n){
 }
 function freeShell(o){
   const n=o.count, sp=o.species;
-  return `<h2 id="lt">You could draw ${n} ${sp} hunt${n===1?'':'s'}</h2><p class="dq">${o.who} Free shows how this works: the count, plus up to 3 hunts from each sample unit. The rest of the list is the Full Pass.</p>`+
+  return (n===0?`<p class="dq" id="lt">${o.who}`:`<h2 id="lt">You could draw ${n} ${sp} hunt${n===1?'':'s'}</h2><p class="dq">${o.who}`)+` Free shows how this works: the count, plus up to 3 hunts from each sample unit. The rest of the list is the Full Pass.</p>`+
     unlock(o.pricing)+
     `<h3>Sample units <span class="samp">SAMPLE</span></h3><p class="note">${o.sampleNote}</p>`+
     (o.samplesHtml||'<p class="dq">These sample units have no matching hunts with these choices. The count above still includes every matching hunt.</p>')+

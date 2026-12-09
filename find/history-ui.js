@@ -80,7 +80,7 @@ function sameBand(slice){
 function windowOf(row, want){
   const all=series(row||{years:{}});
   const ask=want===2?2:want===3?3:1;
-  if(!all.length)return {ok:false, kind:'none', band:null, n:0, label:'History not available'};
+  if(!all.length)return {ok:false, kind:'none', band:null, n:0, label:'No past draws on file'};
   if(ask===1){
     const last=all[all.length-1];
     return {ok:true, kind:'year', year:last.year, band:last.band, n:1, short:false, label:last.year+' draw'};
@@ -304,14 +304,15 @@ function bandFor(hk, side, pts){
   return win&&win.ok&&typeof win.band==='number'?win.band:null;
 }
 function htmlFor(el){
-  if(el.dataset.hist==='none')return `<span class="hym">${esc(el.dataset.why||'History not available')}</span>`;
-  if(failed)return `<span class="hym">History not available</span>`;
+  // No past-draw history for this card: show nothing, so the estimate isn't crowded by a "not available" line.
+  if(el.dataset.hist==='none')return '';
+  if(failed)return '';
   if(!data)return `<span class="hym">History loading</span>`;
   const pts=el.hasAttribute('data-pts')?el.dataset.pts:null;
   const row=rowFor(el.dataset.hk, el.dataset.side, pts);
-  if(!row)return `<span class="hym">History not available</span>`;
+  if(!row)return '';
   const years=Object.keys(row.years||{});
-  if(!years.length)return `<span class="hym">${row.pointed&&row.missing?'History not available':'History not available at this point level'}</span>`;
+  if(!years.length)return '';
   const want=span();
   const head=windowOf(row, want);
   const three=windowOf(row, 3);

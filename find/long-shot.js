@@ -116,7 +116,9 @@ const rules={
   wy:'Wyoming draws part of these licenses at random, including the resident elk, deer and pronghorn draw and the nonresident random pool, so every hunt below is a long shot you could still pull.',
   id:'Idaho draws controlled-hunt tags at random, so every hunt below is a long shot you could still pull.',
   nm:'New Mexico draws these tags at random, with no preference points, so every hunt below is a long shot you could still pull.',
-  co:'Colorado puts applicants with 5 or more points into a hybrid draw on qualifying hunts, so every hunt below is a long shot you could still pull.'
+  co:'Colorado puts applicants with 5 or more points into a hybrid draw on qualifying hunts, so every hunt below is a long shot you could still pull.',
+  coRandom:'Colorado draws desert bighorn tags at random. There are no preference points for desert bighorn, so every hunt below is a long shot you could still pull.',
+  coWeighted:'Colorado draws these tags at random among hunters with 3 or more preference points. Extra weighted points improve your chances, so every hunt below is a long shot you could still pull.'
 };
 function sexHit(huntSex, pick){
   const sx=huntSex==null?'':String(huntSex);
