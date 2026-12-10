@@ -26,3 +26,19 @@
 .rwme{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.5)}
 .apptools{display:flex;gap:.5rem;max-width:34rem;margin:.6rem 0 1rem}.apptools .bigbtn{display:flex;align-items:center;justify-content:center;margin:0;font-size:1.1rem;padding:.8rem .5rem}
 section[hidden],.demobar[hidden],.nosig[hidden],.prog[hidden]{display:none !important}
+/* Email alerts */
+.abox{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:.6rem 1rem .9rem;margin:.8rem 0}
+.abox legend{font-weight:800;font-size:1.2rem;padding:0 .3rem}
+.tgl{display:flex !important;gap:.7rem;align-items:flex-start;font-weight:400 !important;font-size:1.1rem !important;margin:.7rem 0 !important;cursor:pointer}
+.tgl input[type=checkbox]{width:28px;height:28px;margin:.15rem 0 0;flex:0 0 28px;accent-color:#c8792f}
+.stchk{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .6rem}
+.stchk .tgl{margin:.35rem 0 !important}.stchk .tgl input{width:24px;height:24px;flex-basis:24px}
+.stnote{display:block;color:var(--mute);font-size:.85rem;line-height:1.25}
+.sendto{font-size:1.05rem}
+.okbox{border:2px solid var(--green);border-radius:10px;background:#263e2c;padding:.8rem 1rem;margin:.6rem 0 1rem}
+.okbox h2{border:0;padding:0;margin:.1rem 0 .4rem;font-size:1.45rem}.okbox p{font-size:1.08rem}
+.pstate{border-top:1px solid var(--line);padding:.5rem 0}.pstate h3{font-size:1.15rem;margin:.2rem 0}
+.pstate ul{padding-left:1.2rem;margin:.3rem 0}.pstate li{font-size:1.02rem;margin:.3rem 0}
+.pend{color:#ffd27a}
+#needlogin[hidden],#af[hidden],#saved[hidden],#posted[hidden],#fsrow[hidden],#fsnote[hidden],#uask[hidden],#udone[hidden],#ubad[hidden],#aload[hidden]{display:none !important}
+.bigbtn.danger{background:#8f1d1d;color:#fff}
