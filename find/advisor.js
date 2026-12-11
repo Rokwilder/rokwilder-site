@@ -411,6 +411,10 @@ function boot(){
   if(document.body&&document.body.getAttribute('data-page')==='hunt-planner') paintPlanner();
   paintCards(document);
 }
+document.addEventListener('rw-member-pass', ()=>{
+  document.querySelectorAll('.askbox.lockbox').forEach(el=>el.remove());
+  if(document.body&&document.body.getAttribute('data-page')==='hunt-planner') paintPlanner();
+});
 window.RWAdvisor={API,apiBase,mode,paintPlanner,paintCards,boot,ensureSession};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();

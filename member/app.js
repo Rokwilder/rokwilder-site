@@ -151,6 +151,24 @@ async function mount(){
   }catch(e){
     if(!box.querySelector('#out'))box.insertAdjacentHTML('beforeend','<p class="rw-calm">The hunt list did not load. Nothing was charged.</p>');
   }
+  try{softenIntro(await RW.account())}catch(e){softenIntro(null)}
+}
+// The state finder pages (shared with the website) say "The full list is the Full Pass." in their free intro.
+// Inside the UnitIQ app shell only, say it neutrally. The website pages keep their own wording.
+function softenIntro(a){
+  const loggedIn=!!(a&&a.loggedIn);
+  document.querySelectorAll('#hunt .rw-free-intro').forEach(p=>{
+    if(p.getAttribute('data-soft'))return;
+    const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=w.nextNode())){
+      if(n.nodeValue.indexOf('The full list is the Full Pass.')===-1)continue;
+      n.nodeValue=n.nodeValue
+        .replace('Free shows how it works:','This free look shows how it works:')
+        .replace('The full list is the Full Pass.',loggedIn?'Your account does not include the full list for this state.':'Log in to see if your account has the full list.');
+    }
+    p.setAttribute('data-soft','1');
+  });
 }
 async function who(){
   const el=$('who');
@@ -161,8 +179,8 @@ async function who(){
   const covered=eight.filter(s=>RW.hasFullPass(a,s));
   if(covered.length===8){el.textContent='Your Full Pass is active. You get the full hunt list and exact odds for all 8 states.';return}
   if(covered.length){el.textContent='Your Full Pass is active. You get the full hunt list for the states on your account.';return}
-  if(a.loggedIn){el.textContent='You are logged in. This state is the free look: a count and sample units. The full list is the Full Pass.';return}
-  el.textContent='You are not logged in. This is the free look: a count and sample units.';
+  if(a.loggedIn){el.textContent='You are logged in. This state is the free look: a count and sample units. Your account does not include the full list for this state.';return}
+  el.textContent='You are not logged in. This is the free look: a count and sample units. Log in to see what your account includes.';
 }
 ensureQuery();
 paint();

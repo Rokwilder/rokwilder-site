@@ -5,16 +5,30 @@
 (function(){
 const FULLPASS_GATING=true;
 const Q=new URLSearchParams(location.search);
+// Hunt Planner page only: the planner is not tied to one state, so no state data file loads there and
+// window.RW_FP never gets set. A logged-in member with an active Full Pass is read from the account instead.
+// Everyone else (logged out, free, account service down) stays gated exactly as before.
+let memberPass=false;
+function member(){return memberPass}
+function watchMember(){
+  if(!(document.body&&document.body.getAttribute('data-page')==='hunt-planner')) return;
+  if(!window.RW||!RW.account||!RW.passOn) return;
+  RW.account().then(a=>{
+    if(memberPass||!RW.passOn(a)) return;
+    memberPass=true;
+    document.dispatchEvent(new CustomEvent('rw-member-pass'));
+  }).catch(function(){});
+}
 function advisorMode(){
   const q=new URLSearchParams(location.search).get('preview');
   if(q==='advisor') return 'member';
   if(q==='advisor-free') return 'free';
-  if(window.RW_FP===true) return 'member';
+  if(window.RW_FP===true||memberPass) return 'member';
   return 'free';
 }
 function paid(){
   if(!FULLPASS_GATING)return true;
-  return window.RW_FP===true || Q.get('preview')==='fullpass' || Q.get('preview')==='advisor';
+  return window.RW_FP===true || memberPass || Q.get('preview')==='fullpass' || Q.get('preview')==='advisor';
 }
 function stamp(params){
   const q=Q.get('preview');
@@ -142,5 +156,7 @@ function scrollResult(el){
   el.scrollIntoView({behavior:'smooth'});
 }
 armSticky();
-window.RWGate={FULLPASS_GATING,paid,stamp,banner,unlock,freeShell,takePerUnit,offerHTML,paintOffers,advisorMode,scrollBelow,scrollResult};
+window.RWGate={FULLPASS_GATING,paid,member,watchMember,stamp,banner,unlock,freeShell,takePerUnit,offerHTML,paintOffers,advisorMode,scrollBelow,scrollResult};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', watchMember);
+else watchMember();
 })();
