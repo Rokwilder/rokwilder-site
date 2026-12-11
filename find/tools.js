@@ -603,7 +603,7 @@ function pointsHTML(){
     return '<button type="button" class="vb'+(marked?' on':'')+'" data-ponly="'+code+'">'+(marked?'Points only: '+NAMES[code]:NAMES[code]+': Points only this year')+'</button>';
   }).join('');
   const notes=Object.keys(NAMES).filter(code=>on[code]).map(code=>'<li>'+esc(pointSentence(code))+'</li>').join('');
-  return '<h3>Points only this year</h3><p class="dq">Tap a state if you will only buy a point, not a hunt. The deadline is the one the agency posted.</p><div class="vbar noprint">'+buttons+'</div>'+(notes?'<ul class="pklist">'+notes+'</ul>':'');
+  return '<h3>Points only this year</h3><p class="dq">Tap a state if you will only apply for a point, not a hunt. The deadline is the one the agency posted.</p><div class="vbar noprint">'+buttons+'</div>'+(notes?'<ul class="pklist">'+notes+'</ul>':'');
 }
 function huntListHTML(picks){
   return '<ul class="pklist">'+picks.map(p=>'<li><b>'+esc(p.snap.stateName)+'</b> · '+esc(p.snap.title)+(p.snap.seasons&&p.snap.seasons.length?'':' · Season dates: Not published')+' <button type="button" class="pkx noprint" data-rm="'+esc(p.id)+'">Remove</button><label class="pknotes">Notes<textarea data-note="'+esc(p.id)+'" rows="3" placeholder="Who is going, camp spot, gear">'+esc(p.note||'')+'</textarea></label></li>').join('')+'</ul>';
@@ -887,6 +887,7 @@ function boot(){
     mount();
     render();
     window.addEventListener('storage', ev=>{if(ev.key===KEY) render()});
+    document.addEventListener('rw-member-pass', render);
     return;
   }
   ensureButtons(document);
