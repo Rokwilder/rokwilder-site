@@ -14,6 +14,20 @@ const WORD={1:'ALL DREW',0.75:'MOST DREW',0.25:'SOME DREW',0.05:'FEW DREW',0.01:
 const COL={1:'#263E2C',0.75:'#6F7F4F',0.25:'#C4B28C',0.05:'#D2501F'};
 const MC={all:'#263E2C',most:'#6F7F4F',some:'#C4B28C',few:'#D2501F',long:'#D2501F',none:'#E8E0D2',line:'#1E1E1C',sel:'#E8E0D2'};
 const POOL={res:'New Mexico resident',nr:'Nonresident',out:'Outfitter pool'};
+// Bighorn sheep is split into Rocky Mountain bighorn and Desert bighorn, using the hunt-code headings in the
+// NMDOW 2026-27 rules (pp. 106-113): BHS-1-201, BHS-1-202 and BHS-2-203 are Rocky Mountain; BHS-1-204 is Desert.
+let SK='';
+const NM_BHS={'BHS-1-201':'rm','BHS-1-202':'rm','BHS-2-203':'rm','BHS-1-204':'d'};
+const sheepOK=h=>!SK||h.sp!=='bighorn'||NM_BHS[h.code]===SK;
+const inSp=h=>h.sp===S.sp&&sheepOK(h);
+const SPUI=sp=>sp==='bighorn-rm'||sp==='bighorn-d'?'bighorn':sp;
+// Plain-English main labels for the bag-limit buttons. The official NMDOW name stays under each one in small grey text.
+const PLAIN={elk:{MB:'Bull only',A:'Cow only','MB/A':'Bull or cow',ES:'Any elk, including spikes','APRE/6':'Bull, 6+ points on one side','APRE/6/A':'Bull 6+ points, or cow'},
+ deer:{FAD:'Buck, forked antlers',FAWTD:'Whitetail buck, forked antlers',FAMD:'Mule deer buck, forked antlers',A:'Doe only',ESWTD:'Whitetail buck or doe',ES:'Buck or doe'},
+ pronghorn:{ES:'Buck or doe',MB:'Buck, horn longer than its ears','F-IM':'Doe or young pronghorn'},
+ oryx:{ES:'Male or female oryx',BHO:'Broken-horn oryx'},
+ barbary:{ES:'Male or female Barbary','F-IM':'Female or young Barbary'}};
+const plainOf=(sp,code)=>((PLAIN[sp]||{})[code])||'';
 let S={sp:'elk',wpn:'',bag:'',pool:'res',unit:'',youth:true,n:25,focus:'',ord:'',tab:'list'};
 let unitCtl=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -43,7 +57,7 @@ function oddsHTML(h){
   return `<div class="fo"><b>${pct(raw.rate1)}</b> <span>2026 first choice${n}</span></div>`;
 }
 function passes(h){
-  if(h.sp!==S.sp)return false;
+  if(!inSp(h))return false;
   if(S.wpn&&h.wpn!==S.wpn)return false;
   if(S.bag&&h.bag!==S.bag)return false;
   if(!S.youth&&h.youth)return false;
@@ -52,14 +66,14 @@ function passes(h){
 function armChoices(){
   const order=['any','bow','muzzle'];
   const have=new Set();
-  for(const [,h] of H){if(h.sp===S.sp&&h.wpn)have.add(h.wpn)}
+  for(const [,h] of H){if(inSp(h)&&h.wpn)have.add(h.wpn)}
   return order.filter(w=>have.has(w));
 }
 function armLabel(w){return w==='bow'?'Bow':w==='muzzle'?'Muzzleloader':'Any legal sporting arm'}
 function seaNote(){
   let missing=0, orBow=0;
   for(const [,h] of H){
-    if(h.sp!==S.sp)continue;
+    if(!inSp(h))continue;
     if(!h.season)missing++;
     if(h.wpn==='muzzle'&&/bow/i.test(h.wlab||''))orBow++;
   }
@@ -100,7 +114,8 @@ function rowsInOrder(all){
   return RWDraw.byDraw(all,row=>RWDraw.spanBand(row.k,S.pool,null),row=>row.v||0,tie);
 }
 function whoLine(){
-  const bits=[SP[S.sp],S.wpn?(S.wpn==='bow'?'Bow':S.wpn==='muzzle'?'Muzzleloader':'Any legal sporting arm'):null,S.bag||null,POOL[S.pool]];
+  const bagH=S.bag?H.find(([,x])=>x.sp===S.sp&&x.bag===S.bag):null;const bagOff=bagH?bagH[1].blab:S.bag;const bagPlain=S.bag?plainOf(S.sp,S.bag):'';
+  const bits=[S.sp==='bighorn'&&SK?(SK==='d'?'Desert bighorn':'Rocky Mountain bighorn'):SP[S.sp],S.wpn?(S.wpn==='bow'?'Bow':S.wpn==='muzzle'?'Muzzleloader':'Any legal sporting arm'):null,S.bag?(bagPlain&&bagPlain!==bagOff?bagPlain+' ('+bagOff+')':bagOff):null,POOL[S.pool]];
   return bits.filter(Boolean).join(' · ');
 }
 function place(h){
@@ -259,24 +274,24 @@ async function showDetail(k,sc){
   if($('dmap'))drawDetailMap(v);
   if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);
 }
-function seg(id,attr,cur,pairs){
-  const box=$(id);box.innerHTML=pairs.map(x=>`<button data-${attr}="${esc(x[0])}" class="${cur===x[0]?'on':''}">${esc(x[1])}</button>`).join('');
+function seg(id,attr,cur,pairs,plain){
+  const box=$(id);box.innerHTML=pairs.map(x=>{const pl=plain&&x[0]?plainOf(S.sp,x[0]):'';return `<button data-${attr}="${esc(x[0])}" class="${cur===x[0]?'on':''}">${pl?`<span class="bl-main">${esc(pl)}</span><span class="bl-off">${esc(x[1])}</span>`:esc(x[1])}</button>`}).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[attr]=b.dataset[attr];paint()});
 }
 function paint(){
-  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===S.sp));
+  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===(S.sp==='bighorn'&&SK?'bighorn-'+SK:S.sp)));
   document.querySelectorAll('[data-pool]').forEach(b=>b.classList.toggle('on',b.dataset.pool===S.pool));
   const wpns=[];
-  for(const [,h] of H){if(h.sp!==S.sp)continue;if(h.wpn&&!wpns.includes(h.wpn))wpns.push(h.wpn)}
+  for(const [,h] of H){if(!inSp(h))continue;if(h.wpn&&!wpns.includes(h.wpn))wpns.push(h.wpn)}
   $('wpnbox').hidden=wpns.length<2;
   if(S.wpn&&!wpns.includes(S.wpn))S.wpn='';
   seg('wpnseg','wpn',S.wpn,[['', 'Any']].concat(wpns.map(w=>[w,w==='bow'?'Bow':w==='muzzle'?'Muzzleloader':'Any legal sporting arm'])));
   const bags=[];
-  for(const [,h] of H){if(h.sp!==S.sp)continue;if(S.wpn&&h.wpn!==S.wpn)continue;if(h.bag&&!bags.includes(h.bag))bags.push(h.bag)}
+  for(const [,h] of H){if(!inSp(h))continue;if(S.wpn&&h.wpn!==S.wpn)continue;if(h.bag&&!bags.includes(h.bag))bags.push(h.bag)}
   $('bagbox').hidden=bags.length<2;
   if(S.bag&&!bags.includes(S.bag))S.bag='';
   const label=code=>{const h=H.find(([,x])=>x.sp===S.sp&&x.bag===code);return h?h[1].blab:code};
-  seg('bagseg','bag',S.bag,[['', 'Any']].concat(bags.map(b=>[b,label(b)])));
+  seg('bagseg','bag',S.bag,[['', 'Any']].concat(bags.map(b=>[b,label(b)])),true);
   const n=pool().length;
   $('empty').hidden=n>0;
   $('empty').textContent=n?'':`The 2026 reports used here have no ${SP[S.sp].toLowerCase()} row for these choices.`;
@@ -337,12 +352,12 @@ async function drawDetailMap(v){
   on.forEach(l=>l.bindTooltip(l.feature.properties.u,{permanent:true,direction:'center',className:'ulab'}));
   if(on.length)DM.fitBounds(L.featureGroup(on).getBounds(),{padding:[18,18],maxZoom:9});
 }
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;S.wpn='';S.bag='';paint()});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const v=b.dataset.sp;SK=v==='bighorn-rm'?'rm':v==='bighorn-d'?'d':'';S.sp=SPUI(v);S.wpn='';S.bag='';paint()});
 document.querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>{S.pool=b.dataset.pool;paint()});
 $('youth').onchange=e=>{S.youth=e.target.checked};
 $('go').onclick=()=>{S.n=25;showList(1)};
-unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const [,h] of H){if(h.sp!==S.sp)continue;(h.units||[]).forEach(u=>{if(!seen.has(u)){seen.add(u);s.push(u)}})}return s}});
-if(Q.get('sp')&&SP[Q.get('sp')])S.sp=Q.get('sp');
+unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const [,h] of H){if(!inSp(h))continue;(h.units||[]).forEach(u=>{if(!seen.has(u)){seen.add(u);s.push(u)}})}return s}});
+if(Q.get('sp')){const qs=Q.get('sp');if(qs==='bighorn-rm'||qs==='bighorn-d'||qs==='bighorn'){S.sp='bighorn';SK=qs==='bighorn-d'?'d':'rm'}else if(SP[qs])S.sp=qs}
 if(Q.get('pool')==='nr'||Q.get('pool')==='out'||Q.get('pool')==='res')S.pool=Q.get('pool');
 if(Q.get('wpn'))S.wpn=Q.get('wpn');
 if(Q.get('bag'))S.bag=Q.get('bag');
@@ -351,7 +366,7 @@ if(Q.get('ord')==='hard'||Q.get('ord')==='easy')S.ord=Q.get('ord');
 if(Q.get('tab')==='map')S.tab='map';
 paint();
 if(Q.get('go'))showList();
-if(Q.get('k')&&NH[Q.get('k')]){const h=NH[Q.get('k')];S.sp=h.sp;S.wpn='';S.bag='';if(Q.get('pool')==='nr'||Q.get('pool')==='out'||Q.get('pool')==='res')S.pool=Q.get('pool');paint();showDetail(Q.get('k'))}
+if(Q.get('k')&&NH[Q.get('k')]){const h=NH[Q.get('k')];S.sp=h.sp;if(h.sp==='bighorn')SK=NM_BHS[h.code]||'rm';S.wpn='';S.bag='';if(Q.get('pool')==='nr'||Q.get('pool')==='out'||Q.get('pool')==='res')S.pool=Q.get('pool');paint();showDetail(Q.get('k'))}
 window.RWFindRefresh=function(){const det=$('detail'),out=$('out');if(det&&!det.hidden)return;if(out&&!out.hidden)showList()};
 window.__NM={S, FP};
 window.__DRAW={

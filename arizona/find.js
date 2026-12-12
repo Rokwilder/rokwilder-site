@@ -18,10 +18,19 @@ const $=id=>document.getElementById(id);const Q=new URLSearchParams(location.sea
 const MAXP=AZ_META.maxp;const SRC=AZ_META.src;
 let S={sp:'elk',pl:'elk-bull',res:'res',pts:0,w:'',sx:'',unit:'',so:'',mc:'',ord:'',yo:0,champ:0,n:25,tab:'list',mu:null};
 let wide=false;
+// Bighorn sheep is split into Desert bighorn and Rocky Mountain bighorn, using AZGFD's own hunt types (pools sheep-d and sheep-rm).
+let SK='';
+const SPUI=sp=>sp=='sheep-d'||sp=='sheep-rm'?'sheep':sp;
+const sheepOK=h=>!SK||h.pool=='sheep-'+SK;
+const spName=()=>SK?(SK=='d'?'Desert bighorn sheep':'Rocky Mountain bighorn sheep'):SP[S.sp];
+// Arizona elk: step 2 (Bulls / Cows / Show me all) is the only bull or cow question. The old hunt-type row is hidden for elk,
+// and elk is searched across all hunt types, so any-elk tags show under both Bulls and Cows.
+const elkAll=()=>S.sp=='elk';
+let elkAnyOnly=false;
 let unitCtl=null;
 function azUnits(k){const h=AH[k];return [].concat(h.u||[], h.area||[])}
 const SP={elk:'Elk',pronghorn:'Pronghorn',deer:'Deer',turkey:'Turkey',javelina:'Javelina',sheep:'Bighorn sheep',bison:'Bison',crane:'Sandhill crane',bear:'Black bear'};
-const PL=AZ_META.pools;const poolsOf=sp=>Object.keys(PL).filter(k=>PL[k][0]==sp);
+const PL=AZ_META.pools;const poolsOf=sp=>Object.keys(PL).filter(k=>PL[k][0]==sp&&(sp!='sheep'||!SK||k=='sheep-'+SK));
 const PSHORT={'elk-bull':'Bull','elk-cow':'Antlerless','elk-any':'Any elk','ph':'Buck pronghorn','deer-ad':'Any antlered deer','deer-mule':'Antlered mule deer','deer-wt':'Antlered whitetail','deer-al':'Antlerless or any deer','turkey-s':'Spring','turkey-f':'Fall','jav-s':'Spring','jav-f':'Fall','sheep-d':'Desert bighorn','sheep-rm':'Rocky Mountain bighorn','bison':'Bison','crane':'Sandhill crane'};
 const WN={'':'Any weapon',R:'General (any legal weapon)',A:'Archery only',M:'Muzzleloader',H:'HAM (handgun, archery, muzzleloader)',S:'Shotgun shooting shot'};
 const AZ_EST="Estimate: based on how many hunters at your point level drew this tag in Arizona's most recent draw for it.";
@@ -41,7 +50,7 @@ const SX={};for(const k of AHk)SX[k]=sxOf(AH[k]);
 function sexOk(sx){if(!S.sx)return true;if(sx==S.sx)return true;return (sx=='E'||sx==''||sx==null)&&S.sx!='E'}
 const sxOK=k=>sexOk(SX[k]);
 const SXW={elk:{M:'bull',F:'antlerless (cow)',E:'any elk'},deer:{M:'antlered (buck)',F:'antlerless (doe)',E:'any deer'},pronghorn:{M:'buck'},turkey:{M:'bearded turkey (spring)',E:'any turkey (fall)'},javelina:{E:'any javelina'},sheep:{M:'ram'},bison:{M:'bull',F:'cow',E:'yearling (under 3 years old, bull or cow)'},crane:{E:'any sandhill crane'}};
-const sxAvail=sp=>{const o=new Set();for(const k of AHk)if(AH[k].sp==sp&&SX[k])o.add(SX[k]);return['M','F','E'].filter(x=>o.has(x))};
+const sxAvail=sp=>{const o=new Set();for(const k of AHk)if(AH[k].sp==sp&&sheepOK(AH[k])&&SX[k])o.add(SX[k]);return['M','F','E'].filter(x=>o.has(x))};
 function sxNote(sp,av){const w=SXW[sp]||{};const lead=window.RWLong?RWLong.sexNote(sp,av):'';return (lead?lead+' ':'')+av.map(x=>`${SXN[x]} means ${w[x]||(x=='E'?'either sex':SXN[x].toLowerCase())}`).join('. ')+". From the legal animal in AZGFD's hunt tables. Only the choices this species has are shown."}
 const sxPools=sp=>poolsOf(sp).filter(pl=>!S.sx||AHk.some(k=>AH[k].pool==pl&&sexOk(SX[k])));
 // Show me all lists every hunt type. Bulls and Cows stay on a hunt type that actually has that sex.
@@ -77,7 +86,7 @@ function hWhat(k){const h=AH[k];if(h.legal=='Antlered whitetail deer')return 'a 
 // Arizona has no mule-deer-only muzzleloader hunts: every muzzleloader deer hunt is "Any antlered deer" (mule deer or whitetail)
 // or "Antlered whitetail deer". So "Antlered mule deer" + Muzzleloader lists the "Any antlered deer" muzzleloader hunts, with a note.
 const XP={'deer-mule':{M:'deer-ad'}};
-const plOK=h=>{if(wide){if(h.sp)return h.sp===S.sp;const meta=PL[h.pool];return !!(meta&&meta[0]===S.sp)}return h.pool==S.pl||(!!S.w&&(XP[S.pl]||{})[S.w]==h.pool)};
+const plOK=h=>{if(!sheepOK(h))return false;if(elkAll()){if(elkAnyOnly&&!wide&&!S.sx)return h.pool=='elk-any';if(h.sp)return h.sp=='elk';const m=PL[h.pool];return !!(m&&m[0]=='elk')}if(wide){if(h.sp)return h.sp===S.sp;const meta=PL[h.pool];return !!(meta&&meta[0]===S.sp)}return h.pool==S.pl||(!!S.w&&(XP[S.pl]||{})[S.w]==h.pool)};
 const xpNote=()=>S.pl=='deer-mule'&&S.w=='M'?'<p class="dq"><b>Muzzleloader mule deer:</b> AZGFD has no muzzleloader hunts for mule deer only. These muzzleloader hunts are for any antlered deer, so a mule deer buck (or a whitetail buck) is legal.</p>':''
 const ptsWord=()=>`${S.pts} point${S.pts==1?'':'s'}`;
 const nextDraw=h=>h.dr=='M'?'2027 elk and pronghorn draw':h.dr=='F'?'2027 fall draw':'next spring draw';
@@ -98,9 +107,9 @@ const RGU=r=>`https://www.azgfd.com/location-type/region-${r.toLowerCase()}-gmus
 // Youth box: what a youth can get for this species
 function youthBox(){const sp=S.sp;if(sp=='bear')return '';
  const yo=AHk.filter(k=>AH[k].sp==sp&&AH[k].t=='youth');
- if(!S.yo)return yo.length?`<p class="note ybox"><b>Hunting with a youth (under 18)?</b> Arizona has ${yo.length} youth-only ${SP[sp].toLowerCase()} hunts. Turn on "Yes, youth" in step 7 to see them.</p>`:'';
+ if(!S.yo)return yo.length?`<p class="note ybox"><b>Hunting with a youth (under 18)?</b> Arizona has ${yo.length} youth-only ${SP[sp].toLowerCase()} hunts. Turn on "Yes, youth" in step ${plboxHidden()?6:7} to see them.</p>`:'';
  const li=[];const fy={elk:'$63 resident, $65 nonresident',deer:'$38 resident, $40 nonresident',javelina:'$28 resident, $30 nonresident',turkey:'$23 resident, $25 nonresident'}[sp];
- if(yo.length)li.push(`<b>Youth-only hunts:</b> ${yo.length} ${SP[sp].toLowerCase()} hunt${yo.length==1?'':'s'} in the current booklets${yo.some(k=>plOK(AH[k]))?', listed below with the rest':'. None are in the hunt type you picked; try another type in step 3'}. Youth hunters can take part up to their 18th birthday. A youth who turns 18 after opening day can finish that youth-only hunt.`);
+ if(yo.length)li.push(`<b>Youth-only hunts:</b> ${yo.length} ${SP[sp].toLowerCase()} hunt${yo.length==1?'':'s'} in the current booklets${yo.some(k=>plOK(AH[k]))?', listed below with the rest':'. None are in the hunt type you picked; try another type in step '+(plboxHidden()?2:3)+''}. Youth hunters can take part up to their 18th birthday. A youth who turns 18 after opening day can finish that youth-only hunt.`);
  else li.push(`${SP[sp]} has no youth-only draw hunts in the current booklets. Youth draw with everyone else, using the same points.`);
  if(fy)li.push(`<b>Youth-only fee:</b> ${fy} (includes the application fee). A youth pays the regular fee if the application also lists a regular hunt.`);
  if(sp=='turkey')li.push('<b>No draw needed:</b> a youth-only fall turkey nonpermit-tag is sold over the counter ($10) for the youth-only nonpermit fall hunt in Units 4A, 4B, 6A and 27.');
@@ -145,12 +154,12 @@ function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(
 function showList(){const o=$('out');$('detail').hidden=true;o.hidden=false;
  if(S.sp=='bear'){o.innerHTML=`<h2 id="lt">Black bear</h2>${bearNote()}${fbA('find')}`;return}
  const r=lsOrder(ranked()),nh=noHist(),oR=otcRows();
- const typeLabel=wide?'all hunt types':PSHORT[S.pl];
+ const typeLabel=elkAll()?(wide?'all hunt types':elkAnyOnly&&!S.sx?'Any elk':S.sx=='F'?'Cow tags, plus any-elk tags':'Bull tags, plus any-elk tags'):wide?'all hunt types':PSHORT[S.pl];
  // Cows, Does, and Bulls set the sex and a hunt type whose name already says it.
  // Skip the extra male or female word in that case. Show me all, and a type that
  // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
  const sexBit=S.sx&&!/\b(cow|doe|bull|buck|ram|ewe|antlerless)\b/i.test(typeLabel||'')?' · '+SXN[S.sx].toLowerCase():'';
- const who=`${SP[S.sp]} · ${typeLabel} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
+ const who=`${spName()} · ${typeLabel} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
  const note=`<p class="note">Odds are estimates based on how many hunters at your point level drew each tag in Arizona's ${S.pl=='turkey-s'||S.pl=='jav-s'?'2027 spring':S.pl=='bison'?'2026 fall and 2027 spring':'2026'} draw. How we figure them is under each hunt. Odds above 0 and under 5% are long shots. Hunts with zero odds for your residency aren't shown${S.champ?'':', and CHAMP hunts are hidden (turn them on under More options)'}.${nh.length?` ${nh.length} hunt${nh.length==1?' has':'s have'} no usable draw record and ${nh.length==1?'isn\'t':'aren\'t'} ranked.`:''} Not a guarantee. Always check the AZGFD regulations before you apply.</p>`;
  if(!paid()){
@@ -286,13 +295,13 @@ function showDetail(k){if(!paid()&&!isSample(k)){showList();return}const h=AH[k]
  $('back').onclick=$('back2').onclick=goBack;$('vsm').onclick=()=>{S.tab='map';S.mu=h.u[0]||'SP';history.pushState(st('list'),'',url());showList();top2($('out'))};top2(o)}
 const fbA=about=>`<p class="fbk"><a class="fbl" href="../feedback.html?about=${about}" data-about="${about}">Something off? Tell us</a></p>`;
 const top2=e=>RWGate.scrollBelow(e);
-const st=(v,k)=>({v,k,sp:S.sp,pl:S.pl,res:S.res,pts:S.pts,w:S.w,sx:S.sx,unit:S.unit,so:S.so,mc:S.mc,ord:S.ord,yo:S.yo,champ:S.champ,n:S.n,tab:S.tab,mu:S.mu,wide:wide?1:0,y:v=='list'?scrollY:0});
+const st=(v,k)=>({v,k,sk:SK,eao:elkAnyOnly?1:0,sp:S.sp,pl:S.pl,res:S.res,pts:S.pts,w:S.w,sx:S.sx,unit:S.unit,so:S.so,mc:S.mc,ord:S.ord,yo:S.yo,champ:S.champ,n:S.n,tab:S.tab,mu:S.mu,wide:wide?1:0,y:v=='list'?scrollY:0});
 const oddsAt=(k,r,p,y)=>{const o={res:S.res,pts:S.pts,yo:S.yo};S.res=r;S.pts=p;S.yo=y;try{return odds(k)}finally{Object.assign(S,o)}};
-const url=k=>{const u=new URLSearchParams({sp:S.sp,pl:S.pl,r:S.res,p:S.pts});if(S.w)u.set('w',S.w);if(S.sx)u.set('sx',S.sx);if(wide)u.set('wide',1);if(S.unit)u.set('unit',S.unit);if(S.so)u.set('so',S.so);if(S.mc)u.set('mc',S.mc);if(S.ord)u.set('ord',S.ord);if(S.yo)u.set('kid',1);if(S.champ)u.set('champ',1);if(k)u.set('h',k);if(S.tab=='map')u.set('tab','map');if(S.mu&&S.tab=='map')u.set('u',S.mu);if(window.RWGate)RWGate.stamp(u);if(window.RWTrophy)RWTrophy.stamp(u);return '?'+u+'#'+(k?'hunt':S.tab=='map'?'map':'list')};
+const url=k=>{const u=new URLSearchParams({sp:S.sp=='sheep'&&SK?'sheep-'+SK:S.sp,pl:S.pl,r:S.res,p:S.pts});if(S.w)u.set('w',S.w);if(S.sx)u.set('sx',S.sx);if(wide)u.set('wide',1);if(S.unit)u.set('unit',S.unit);if(S.so)u.set('so',S.so);if(S.mc)u.set('mc',S.mc);if(S.ord)u.set('ord',S.ord);if(S.yo)u.set('kid',1);if(S.champ)u.set('champ',1);if(k)u.set('h',k);if(S.tab=='map')u.set('tab','map');if(S.mu&&S.tab=='map')u.set('u',S.mu);if(window.RWGate)RWGate.stamp(u);if(window.RWTrophy)RWTrophy.stamp(u);return '?'+u+'#'+(k?'hunt':S.tab=='map'?'map':'list')};
 let fromList=false;
 function openHunt(k){history.replaceState(st('list'),'',url());history.pushState(st('detail',k),'',url(k));fromList=true;showDetail(k)}
 function goBack(){if(fromList)history.back();else{history.replaceState(st('list'),'',url());showList();top2($('out'))}}
-function apply(s){Object.assign(S,{sp:s.sp,pl:s.pl,res:s.res,pts:+s.pts,w:s.w||'',sx:s.sx||'',unit:s.unit||'',so:s.so=='h'?'h':'',mc:s.mc=='h'?'h':'',ord:RWDraw.ordOf(s.ord),yo:+s.yo||0,champ:+s.champ||0,n:+s.n||25,tab:s.tab=='map'?'map':'list',mu:s.mu??null});wide=!!s.wide;sync()}
+function apply(s){if(s.sk!==undefined)SK=s.sk||'';elkAnyOnly=!!s.eao;Object.assign(S,{sp:s.sp,pl:s.pl,res:s.res,pts:+s.pts,w:s.w||'',sx:s.sx||'',unit:s.unit||'',so:s.so=='h'?'h':'',mc:s.mc=='h'?'h':'',ord:RWDraw.ordOf(s.ord),yo:+s.yo||0,champ:+s.champ||0,n:+s.n||25,tab:s.tab=='map'?'map':'list',mu:s.mu??null});wide=!!s.wide;sync()}
 function litSex(){
   if(wide)return '';
   if(S.sx==='M'||S.sx==='F')return S.sx;
@@ -307,7 +316,7 @@ function markSex(){
   seg.querySelectorAll('[data-sx]').forEach(b=>b.classList.toggle('on', lit!==null&&b.dataset.sx===lit));
 }
 const wsOf=pl=>[...new Set([...AHk.filter(k=>AH[k].pool==pl).map(k=>AH[k].w),...Object.keys(XP[pl]||{})])];
-function sync(){const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';const sp2=S.sp=='bear'?[]:poolsOf(S.sp);if(S.sp!='bear'&&(!PL[S.pl]||PL[S.pl][0]!=S.sp))S.pl=sp2[0];if(!wide&&S.sx&&S.sp!='bear'&&!poolHasExact(S.pl,S.sx)){const next=pickSexPool(S.sp,S.sx);if(next)S.pl=next}
+function sync(){if(elkAll()&&!wide&&!S.sx){if(S.pl=='elk-cow')S.sx='F';else if(S.pl=='elk-any')elkAnyOnly=true;else S.sx='M'}if(!elkAll())elkAnyOnly=false;const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';const sp2=S.sp=='bear'?[]:poolsOf(S.sp);if(S.sp!='bear'&&(!PL[S.pl]||PL[S.pl][0]!=S.sp))S.pl=sp2[0];if(!wide&&S.sx&&S.sp!='bear'&&!poolHasExact(S.pl,S.sx)){const next=pickSexPool(S.sp,S.sx);if(next)S.pl=next}
  const bear=S.sp=='bear';$('form2').hidden=bear;
  if(!bear){const pick=window.RWLong&&RWLong.sexButtons?RWLong.sexButtons(S.sp,S.sx,av):null;
  if(pick){S.sx=pick.sx;if($('sxbox'))$('sxbox').hidden=!pick.shown;$('sxseg').innerHTML=pick.html;$('sxnote').textContent=pick.note;}
@@ -315,27 +324,31 @@ function sync(){const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RW
  // Empty sex is not "show every hunt type". Light the sex this hunt type actually returns.
  // Show me all stays lit only when wide is on.
  markSex();
- $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=!S.sx;sync()});
+ $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=!S.sx;elkAnyOnly=false;sync()});
   $('pools').innerHTML=sp2.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}</button>`).join('');
   $('pools').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.pl=b.dataset.pl;S.w='';wide=false;sync()});
+  if($('plbox'))$('plbox').hidden=elkAll()||(S.sp=='sheep'&&!!SK);
+  azRenumber();
   const n=wide?AHk.filter(k=>AH[k].sp==S.sp&&(AH[k].t!=='youth'||S.yo)&&(AH[k].t!=='champ'||S.champ)).length:AHk.filter(k=>AH[k].pool==S.pl).length;$('pnote').textContent=wide?`Showing every hunt type for this animal. ${n} draw hunt${n==1?'':'s'} in the current AZGFD booklet. Pick a hunt type below to narrow the list.`:`${PL[S.pl][1]}: ${n} draw hunt${n==1?'':'s'} in the current AZGFD booklet. Uses your ${SP[S.sp].toLowerCase()} bonus points.`;
-  const ws=wsOf(S.pl);if(S.w&&!ws.includes(S.w))S.w='';
+  const ws=elkAll()?[...new Set(AHk.filter(k=>AH[k].sp=='elk'&&plOK(AH[k])&&sxOK(k)).map(k=>AH[k].w))]:wsOf(S.pl);if(S.w&&!ws.includes(S.w))S.w='';
   $('wseg').innerHTML=`<button data-w="" class="${S.w==''?'on':''}">Any</button>`+['R','A','M','H','S'].filter(w=>ws.includes(w)).map(w=>`<button data-w="${w}" class="${S.w==w?'on':''}">${{R:'General',A:'Archery',M:'Muzzleloader',H:'HAM',S:'Shotgun shooting shot'}[w]}</button>`).join('');
   $('wseg').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.w=b.dataset.w;sync()})}
- document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x.dataset.sp==S.sp));document.querySelectorAll('[data-res]').forEach(x=>x.classList.toggle('on',x.dataset.res==S.res));
+ document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x.dataset.sp==(S.sp=='sheep'&&SK?'sheep-'+SK:S.sp)));document.querySelectorAll('[data-res]').forEach(x=>x.classList.toggle('on',x.dataset.res==S.res));
  document.querySelectorAll('[data-yo]').forEach(x=>x.classList.toggle('on',+x.dataset.yo==S.yo));$('pv').textContent=S.pts;$('champ').checked=!!S.champ;if($('ynote'))$('ynote').hidden=!S.yo;
  if(unitCtl){unitCtl.refresh();const el=$('unitq');if(el&&el.value!==S.unit)unitCtl.set(S.unit)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.fbl');if(a)a.href='../feedback.html?about='+a.dataset.about+'&from='+encodeURIComponent(location.href)},true);
 addEventListener('popstate',e=>{if(window.RWTrophy)RWTrophy.read();const s=e.state;if(!s){$('out').hidden=true;$('detail').hidden=true;return}apply(s);
  if(s.v=='detail'){fromList=false;showDetail(s.k)}else{showList();requestAnimationFrame(()=>scrollTo(0,s.y||0))}});
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;S.w='';wide=false;S.sx='';sync()});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const v=b.dataset.sp;SK=v=='sheep-d'?'d':v=='sheep-rm'?'rm':'';S.sp=SPUI(v);S.w='';wide=false;S.sx='';elkAnyOnly=false;sync()});
+function plboxHidden(){return !!($('plbox')&&$('plbox').hidden)}
+function azRenumber(){const hide=plboxHidden();document.querySelectorAll('.dox .lbl').forEach(l=>{if(!l.dataset.n0||(l.dataset.n1!==undefined&&l.textContent!==l.dataset.n1))l.dataset.n0=l.textContent;const m=l.dataset.n0.match(/^(\d+)\.\s*(.*)$/);if(!m)return;let n=+m[1];if(hide&&n>3)n--;l.textContent=n+'. '+m[2];l.dataset.n1=l.textContent})}
 document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{S.res=b.dataset.res;sync()});
 document.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{S.yo=+b.dataset.yo;sync()});
 $('champ').onchange=()=>{S.champ=$('champ').checked?1:0};
 const step=x=>{S.pts=Math.max(0,Math.min(MAXP,S.pts+x));$('pv').textContent=S.pts};$('pm').onclick=()=>step(-1);$('pp').onclick=()=>step(1);
 $('go').onclick=()=>{S.n=25;S.on=0;S.mu=null;history.pushState(st('list'),'',url());showList();top2(document.getElementById('nomatch')||$('out'))};
-unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const k of AHk){if(AH[k].sp!=S.sp)continue;for(const u of azUnits(k)){const x=String(u);if(!x||seen.has(x)||x.length>24)continue;seen.add(x);s.push(x)}}return s}});
-if(Q.get('sp')){const sp=SP[Q.get('sp')]?Q.get('sp'):'elk',pl=sp=='bear'?'':(PL[Q.get('pl')]&&PL[Q.get('pl')][0]==sp?Q.get('pl'):poolsOf(sp)[0]);
+unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const k of AHk){if(AH[k].sp!=S.sp||!sheepOK(AH[k]))continue;for(const u of azUnits(k)){const x=String(u);if(!x||seen.has(x)||x.length>24)continue;seen.add(x);s.push(x)}}return s}});
+if(Q.get('sp')){const qs=Q.get('sp');SK=qs=='sheep-d'?'d':qs=='sheep-rm'?'rm':qs=='sheep'?(Q.get('pl')=='sheep-rm'?'rm':'d'):'';const sp0=SPUI(qs);const sp=SP[sp0]?sp0:'elk',pl=sp=='bear'?'':(PL[Q.get('pl')]&&PL[Q.get('pl')][0]==sp?Q.get('pl'):poolsOf(sp)[0]);
  apply({sp,pl,res:Q.get('r')=='nonres'?'nonres':'res',pts:Math.max(0,Math.min(MAXP,+Q.get('p')||0)),w:'RAMHS'.includes(Q.get('w')||'-')?Q.get('w'):'',sx:(window.RWLong&&RWLong.sexParam?RWLong.sexParam(Q.get('sx')||''):((Q.get('sx')==='E')?'':Q.get('sx')||'')),unit:Q.get('unit')||'',so:Q.get('so')=='h'?'h':'',mc:Q.get('mc')=='h'?'h':'',ord:RWDraw.ordOf(Q.get('ord')),yo:Q.get('kid')?1:0,champ:Q.get('champ')?1:0,wide:Q.get('wide')?1:0,n:25,tab:Q.get('tab')=='map'||location.hash=='#map'?'map':'list',mu:Q.get('u')});
  const h=Q.get('h');history.replaceState(st('list'),'',url());if(h&&AH[h]&&plOK(AH[h])&&(paid()||isSample(h))){history.pushState(st('detail',h),'',url(h));fromList=true;showDetail(h)}else showList()}
 sync();
