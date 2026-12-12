@@ -23,12 +23,17 @@
 .sbar{margin:.6rem 0 .8rem}.sbar .lbl{display:block;font-weight:700;margin:0 0 .4rem}
 .vbar{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 14px;max-width:100%}
 .vbar .vb{flex:1 1 9.5rem;min-width:0;max-width:100%;min-height:52px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+
+#bagseg.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem}
+#bagseg .bl-main{display:block}
+#bagseg .bl-off{display:block;font-size:.8rem;font-weight:500;color:var(--mute);line-height:1.2}
+#bagseg .seg button.on .bl-off,#bagseg button.on .bl-off{color:#2b2b28}
 </style>
 <h1>Find Your Hunt: New Mexico</h1>
 <nav class="stp" aria-label="Choose a state"><a href="../find.html">Colorado</a><a href="../utah/find.html">Utah</a><a href="../arizona/find.html">Arizona</a><a href="../wyoming/find.html">Wyoming</a><a href="../idaho/find.html">Idaho</a><a href="../nevada/find.html">Nevada</a><a href="../montana/find.html">Montana</a><a class="on" aria-current="page" href="find.html">New Mexico</a></nav>
 <p class="note">These are 2026 first-choice drawing results, in words. They are last year's results. They are not 2027-28 odds. The 2027-28 hunting rules booklet was not published when this page was built, and hunt codes change format that year. This page will be updated when that booklet is published.</p>
 <p class="lead rw-free-intro">Tell us the species, the pool, and the unit if you have one. New Mexico does not use preference points or bonus points. Free shows how it works: a count of matching hunts, and up to 3 hunts from each of two sample units. The full list is the Full Pass. <a href="#landowner">Landowner tags and over-the-counter hunts</a> are explained below. They are not given draw odds here.</p>
-<div class="dox fy"><span class="lbl">1. What are you hunting?</span><div class="seg" id="spseg"><button data-sp="elk" class="on">Elk</button><button data-sp="deer">Deer</button><button data-sp="pronghorn">Pronghorn</button><button data-sp="oryx">Oryx</button><button data-sp="barbary">Barbary sheep</button><button data-sp="javelina">Javelina</button><button data-sp="ibex">Ibex</button><button data-sp="bighorn">Bighorn sheep</button><button data-sp="bear">Bear draw</button><button data-sp="turkey">Turkey draw</button></div>
+<div class="dox fy"><span class="lbl">1. What are you hunting?</span><div class="seg" id="spseg"><button data-sp="elk" class="on">Elk</button><button data-sp="deer">Deer</button><button data-sp="pronghorn">Pronghorn</button><button data-sp="oryx">Oryx</button><button data-sp="barbary">Barbary sheep</button><button data-sp="javelina">Javelina</button><button data-sp="ibex">Ibex</button><button data-sp="bighorn-rm">Rocky Mountain bighorn</button><button data-sp="bighorn-d">Desert bighorn</button><button data-sp="bear">Bear draw</button><button data-sp="turkey">Turkey draw</button></div>
 <div id="wpnbox"><span class="lbl">2. Sporting arm</span><div class="seg" id="wpnseg"></div></div>
 <div id="bagbox"><span class="lbl">3. Bag limit</span><div class="seg" id="bagseg"></div></div>
 <span class="lbl">4. Which pool are you in?</span><div class="seg" id="poolseg"><button data-pool="res" class="on">Resident</button><button data-pool="nr">Nonresident</button><button data-pool="out">Outfitter</button></div>
