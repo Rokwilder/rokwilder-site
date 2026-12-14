@@ -55,6 +55,9 @@ const sxPools=sp=>poolsOf(sp).filter(pl=>!S.sx||Object.keys(UH).some(k=>UH[k].po
 // An exact female or male pool is an adult hunt type. Show me all ignores the hunt-type buttons.
 function poolHasExact(pl, sx){return Object.keys(UH).some(k=>UH[k].pool===pl&&SX[k]===sx&&(pl!=='elk-yo'||S.yo))}
 function pickSexPool(sp, sx){const all=poolsOf(sp).filter(pl=>PL[pl][1]!=='lottery');const exact=all.filter(pl=>poolHasExact(pl, sx));if(exact.includes(S.pl))return S.pl;return exact[0]||S.pl}
+// Step 3 only offers hunt types that have the sex picked in step 2. Youth-only draws hide unless the hunter is a youth.
+const uiPools=()=>poolsOf(S.sp).filter(pl=>(pl!=='elk-yo'||S.yo)&&(!S.sx||Object.keys(UH).some(k=>UH[k].pool==pl&&sexOk(SX[k]))));
+const sxOne=()=>{if(!S.sx||!window.RWLong)return '';const w=RWLong.sexWords(S.sp);return S.sx=='M'?w.maleOne:S.sx=='F'?w.femaleOne:''};
 function inScope(h){if(!sheepOK(h))return false;if(wide){if(h.sp!==S.sp)return false;if(h.pool==='elk-yo'&&!S.yo)return false;return true}return h.pool===S.pl}
 const PT={bonus:'bonus points',pref:'preference points',lottery:'no points'};
 const PSHORT={'elk-le':'Limited-entry bull','elk-yo':'Youth draw-only','elk-al':'Antlerless (cow)','deer-gen':'General-season buck','deer-le':'Limited-entry buck','deer-al':'Antlerless (doe)','pronghorn-le':'Limited-entry buck','pronghorn-al':'Doe','moose-oial':'Bull (once in a lifetime)','moose-al':'Antlerless','bison-oial':'Once in a lifetime','sheep-dbs':'Desert bighorn','sheep-rbs':'Rocky Mountain bighorn','goat-oial':'Once in a lifetime','deer-dh':'Dedicated Hunter','sheep-ewe':'Ewe (Rocky Mountain)','turkey-le':'Limited-entry spring','bear-le':'Limited-entry','crane-pp':'Permit draw (1 bird)','swan-pp':'Permit draw (1 bird)','sgrouse-pp':'Permit draw (2 birds)','stgrouse-pp':'Permit draw (2 birds)'};
@@ -85,7 +88,7 @@ function utBucket(s){const name=s[2]||'', open=s[0]||'';
  return ''}
 function utMatch(h){if(!S.sea)return true;return (h.seas||[]).some(s=>utBucket(s)===S.sea)}
 function utDateLine(h){if(!h.seas||!h.seas.length)return 'Dates: see Utah DWR regulations';return '2026 dates: '+(h.seas||[]).map(s=>`${s[2]} ${utWhen(s[0])} to ${utWhen(s[1])}`).join('. ')}
-function utSeaBar(){const items=[['','All'],['archery','Archery'],['earlyml','Early muzzleloader'],['rifle','Rifle'],['lateml','Late muzzleloader'],['hamss','H.A.M.S.S.'],['multi','Multi-weapon']];
+function utSeaBar(){const items=[['','All'],['archery','Archery'],['earlyml','Early muzzleloader'],['rifle','Rifle'],['lateml','Late muzzleloader'],['hamss','HAMSS (handgun, archery, muzzleloader, shotgun or straight-walled rifle)'],['multi','Multi-weapon']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.sea===k?' on':''}" data-sea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates from the Utah Big Game Application Guidebook. Early muzzleloader opens before Oct 15. Late muzzleloader opens Oct 15 or later.</p>`}
 function ranked(){const rows=Object.keys(UH).filter(k=>{const h=UH[k];if(!inScope(h))return false;if(h.cw&&!S.priv)return false;if(!wOK(h)||!sxOK(k)||!utMatch(h)||!RWUnit.hit(utUnits(k),S.unit))return false;const v=odds(k);return v!=null&&v>0})
  .map(k=>({k,v:odds(k)}));return RWDraw.byDraw(rows,row=>RWDraw.spanBand(row.k,histSide(),S.pts),row=>row.v,tie)}
@@ -148,7 +151,7 @@ function lsHead(rows,member,choiceN){if(window.RWLong)return RWLong.head(rows,RW
 function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(S.ord==='hard'||S.ord==='easy'||S.so==='h'||S.so==='land')return rows;return RWLong.bestFirst(rows)}
 function showList(){const r=lsOrder(ranked()),oR=otcRows(),o=$('out');$('detail').hidden=true;o.hidden=false;if(M&&S.tab!='map'){M.remove();M=null}if(DM){DM.remove();DM=null}
  const pointBit=wide?`${S.pts} point${S.pts==1?'':'s'}`:(PL[S.pl][1]=='lottery'?'':ptsWord());
- const typeLabel=wide?'all hunt types':PSHORT[S.pl];
+ const typeLabel=wide?(sxOne()?'all '+sxOne()+' hunts':'all hunt types'):PSHORT[S.pl];
  // Cows, Does, and Bulls set the sex and a hunt type whose name already says it.
  // Skip the extra male or female word in that case. Show me all, and a type that
  // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
@@ -410,7 +413,7 @@ function goBack(){if(fromList)history.back();else{history.replaceState(st('list'
 const soOf=v=>v=='h'?'h':v=='land'?'land':'';
 function apply(s){if(s.sk!==undefined)SK=s.sk||'';Object.assign(S,{sp:s.sp,pl:s.pl,res:s.res,pts:+s.pts,w:s.w||'',sx:s.sx||'',unit:s.unit||'',so:soOf(s.so),mc:s.mc=='h'?'h':'',ord:RWDraw.ordOf(s.ord),yo:+s.yo||0,priv:+s.priv||0,n:+s.n||25,tab:s.tab=='map'?'map':'list',mv:s.mv||null,mu:s.mu??null,ol:s.ol||null});wide=!!s.wide;sync()}
 function litSex(){
-  if(wide)return '';
+  if(wide)return S.sx||'';
   if(S.sx==='M'||S.sx==='F')return S.sx;
   const hasM=poolHasExact(S.pl,'M'), hasF=poolHasExact(S.pl,'F');
   if(hasM&&!hasF)return 'M';
@@ -429,22 +432,25 @@ function sync(){const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RW
  // Empty sex is not "show every hunt type". Light the sex this hunt type actually returns.
  // Show me all stays lit only when wide is on.
  markSex();
- $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=!S.sx;sync()});
- $('pools').innerHTML=sp2.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}<br><span class="ptl">${PT[PL[k][1]]}</span></button>`).join('');
- $('pools').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.pl=b.dataset.pl;wide=false;sync()});
- const t=PL[S.pl][1];$('pnote').textContent=wide?'Showing every hunt type for this animal. Pick a hunt type below to narrow the list.':PL[S.pl][2]+': '+(S.pl=='deer-dh'?'uses your Dedicated Hunter preference points.':S.pl=='sheep-ewe'?'uses your ewe bighorn sheep bonus points.':BIRD.has(S.pl)?`uses your ${SP[S.sp].toLowerCase()} preference points.`:t=='bonus'?'uses your bonus points for this species.':t=='pref'?'uses your preference points for this hunt type.':'random draw, youth only.');
- const nw=NOW.has(S.pl)?5:6;$('plbl').textContent=nw+(t=='bonus'?'. How many bonus points do you have for this species?':'. How many preference points do you have for this hunt type?');if($('ylbl'))$('ylbl').textContent=(t=='lottery'?nw:nw+1)+'. Is the hunter a youth (17 or younger on July 31)?';
+ $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=true;sync()});
+ const up=uiPools();if(S.sx&&up.length==1){wide=false;S.pl=up[0]}
+ $('pools').innerHTML=(wide&&!S.sx?'':S.sx&&up.length>1?`<button data-pl="*" class="${wide?'on':''}">All ${sxOne()} hunts</button>`:'')+up.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}<br><span class="ptl">${PT[PL[k][1]]}</span></button>`).join('');
+ $('pools').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{if(b.dataset.pl=='*'){wide=true}else{S.pl=b.dataset.pl;wide=false}sync()});
+ const t=PL[S.pl][1];$('pnote').textContent=wide?(sxOne()?`Showing every ${sxOne()} hunt. Each hunt type uses its own points. Pick one below to narrow the list.`:'Showing every hunt type for this animal. Pick a hunt type below to narrow the list.'):PL[S.pl][2]+': '+(S.pl=='deer-dh'?'uses your Dedicated Hunter preference points.':S.pl=='sheep-ewe'?'uses your ewe bighorn sheep bonus points.':BIRD.has(S.pl)?`uses your ${SP[S.sp].toLowerCase()} preference points.`:t=='bonus'?'uses your bonus points for this species.':t=='pref'?'uses your preference points for this hunt type.':'random draw, youth only.');
+ const nw=NOW.has(S.pl)?5:6;$('plbl').textContent=nw+(wide?'. How many points do you have for this kind of hunt?':t=='bonus'?'. How many bonus points do you have for this species?':'. How many preference points do you have for this hunt type?');if($('ylbl'))$('ylbl').textContent=(t=='lottery'?nw:nw+1)+'. Is the hunter a youth (17 or younger on July 31)?';
  $('ptsbox').hidden=t=='lottery';$('lotnote').hidden=t!='lottery';if($('wbox')){$('wbox').hidden=NOW.has(S.pl);$('wnow').hidden=!NOW.has(S.pl);$('wnow').textContent=S.pl=='turkey-le'?'Every limited-entry turkey permit is any legal weapon: archery, crossbow or shotgun in spring.':S.pl=='bear-le'?'Every limited-entry bear permit is any legal weapon. The hunt type (spring, summer, fall, multi-season, spot-and-stalk) is shown on each hunt.':BIRD.has(S.pl)?`Every ${SP[S.sp].toLowerCase()} permit allows any legal method: ${BW[S.pl].toLowerCase()}.`:''}
  document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x.dataset.sp==(S.sp=='sheep'&&SK?'sheep-'+SK:S.sp)));
- if($('plbox'))$('plbox').hidden=S.sp=='sheep'&&!!SK;
+ if($('plbox'))$('plbox').hidden=(S.sp=='sheep'&&!!SK)||up.length<=1;
  utRenumber();document.querySelectorAll('[data-res]').forEach(x=>x.classList.toggle('on',x.dataset.res==S.res));
  document.querySelectorAll('[data-yo]').forEach(x=>x.classList.toggle('on',+x.dataset.yo==S.yo));$('pv').textContent=S.pts;$('priv').checked=!!S.priv;
+ // Hide a weapon button when no hunt in this list has that weapon for this residency.
+ document.querySelectorAll('[data-w]').forEach(x=>{const w=x.dataset.w;x.hidden=!!w&&!Object.keys(UH).some(k=>{const h=UH[k];return inScope(h)&&(!h.cw||S.priv)&&sxOK(k)&&!NOW.has(h.pool)&&h.w.includes(w)&&!!(h.d&&h.d[S.res])})});if(S.w){const cur=document.querySelector('[data-w="'+S.w+'"]');if(cur&&cur.hidden)S.w=''}if($('wbox')&&[...document.querySelectorAll('[data-w]')].every(x=>!x.dataset.w||x.hidden))$('wbox').hidden=true;
  document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w==S.w));if($('ynote'))$('ynote').hidden=!S.yo;
  if(unitCtl){unitCtl.refresh();const el=$('unitq');if(el&&el.value!==S.unit)unitCtl.set(S.unit)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.fbl');if(a)a.href='../feedback.html?about='+a.dataset.about+'&from='+encodeURIComponent(location.href)},true);
 addEventListener('popstate',e=>{if(window.RWTrophy)RWTrophy.read();const s=e.state;if(!s){$('out').hidden=true;$('detail').hidden=true;return}apply(s);
  if(s.v=='detail'){fromList=false;showDetail(s.k)}else{PY=s.tab=='map'?s.y||0:null;showList();requestAnimationFrame(()=>scrollTo(0,s.y||0))}});
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const v=b.dataset.sp;SK=v=='sheep-d'?'d':v=='sheep-rm'?'rm':'';S.sp=SPUI(v);wide=false;S.sx='';sync()});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const v=b.dataset.sp;SK=v=='sheep-d'?'d':v=='sheep-rm'?'rm':'';S.sp=SPUI(v);wide=false;S.sx='';sync();const l=litSex();if(l&&$('sxbox')&&!$('sxbox').hidden&&uiPools().length>1){S.sx=l;wide=true;sync()}});
 function plboxHidden(){return !!($('plbox')&&$('plbox').hidden)}
 function utRenumber(){const hide=plboxHidden();document.querySelectorAll('.dox .lbl').forEach(l=>{if(!l.dataset.n0||(l.dataset.n1!==undefined&&l.textContent!==l.dataset.n1))l.dataset.n0=l.textContent;const m=l.dataset.n0.match(/^(\d+)\.\s*(.*)$/);if(!m)return;let n=+m[1];if(hide&&n>3)n--;l.textContent=n+'. '+m[2];l.dataset.n1=l.textContent})}
 document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{S.res=b.dataset.res;sync()});

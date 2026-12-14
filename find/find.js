@@ -66,7 +66,7 @@ const SXW={elk:{M:'bull (antlered)',F:'cow (antlerless)'},deer:{M:'buck (antlere
 const sxAvail=sp=>{const o=new Set();for(const k in D)if(D[k][0]==sp&&!(typeof EXCL!='undefined'&&EXCL.has(k))){const x=sxOf(k);if(x)o.add(x)}return['M','F','E'].filter(x=>o.has(x))};
 function sxNote(sp,av){const w=SXW[sp]||{};const lead=window.RWLong?RWLong.sexNote(sp,av):'';return (lead?lead+' ':'')+av.map(x=>x=='E'?'Either sex means you may take a male or a female':`${SXN[x]} means ${w[x]||SXN[x].toLowerCase()} hunts`).join('. ')+'. From the sex letter in each CPW hunt code (M, F or E).'}
 function sxFace(){if(!S.sx)return '';const w=window.RWLong&&RWLong.sexWords?RWLong.sexWords(S.sp):null;if(w&&S.sx==='M')return w.maleOne;if(w&&S.sx==='F')return w.femaleOne;return (SXN[S.sx]||'').toLowerCase()}
-const SP={elk:'Elk',deer:'Deer',pronghorn:'Pronghorn',bear:'Bear',moose:'Moose',turkey:'Turkey',sheep:'Bighorn sheep',dsheep:'Desert bighorn sheep',goat:'Mountain goat'};
+const SP={elk:'Elk',deer:'Deer',pronghorn:'Pronghorn',bear:'Black bear',moose:'Moose',turkey:'Turkey',sheep:'Rocky Mountain bighorn',dsheep:'Desert bighorn sheep',goat:'Mountain goat'};
 // Lottery species: moose, Rocky Mountain bighorn sheep and mountain goat use weighted preference points; desert bighorn is a pure random draw.
 const WT=sp=>sp=='moose'||sp=='sheep'||sp=='dsheep'||sp=='goat';
 const OIL=sp=>sp=='sheep'||sp=='dsheep'||sp=='goat';
@@ -102,7 +102,7 @@ function verdictLine(v){
 }
 const pct=v=>{const r=Math.round(v*100);return v>0&&r==0?'under 1%':r+'%'};
 const priv=d=>/private/.test(d[4])&&!/public/.test(d[4]);
-function landS(l){if(/^(Bighorn Sheep Access|Chancellor|Part of the unit)/.test(l))return l;if(/^all lands \(public\+private\) · /.test(l))return 'Public and private land · '+l.split(' · ').slice(1).join(' · ');return /^all lands/.test(l)?'Public and private land':/^private/.test(l)?'Private land only':/Ranching/.test(l)?'Ranching for Wildlife (private ranch)':'Special land rules (CPW land code '+(l.match(/^(?:land code )?([A-Z])/)||[,'?'])[1]+'), see the CPW brochure'}
+function landS(l){if(/^(Bighorn Sheep Access|Chancellor|Part of the unit)/.test(l))return l;if(/^all lands \(public\+private\) · /.test(l))return 'Public and private land · '+l.split(' · ').slice(1).join(' · ');return /^all lands/.test(l)?'Public and private land':/^private/.test(l)?'Private land only':/Ranching/.test(l)?'Ranching for Wildlife (private ranch)':'Special land rules apply. See the CPW brochure for this hunt'}
 function lab(k){const f=typeof FL!='undefined'&&FL[k];if(f&&f[0]==1)return'New hunt, no data';if(D[k][7]==null||(f&&f[0]==2))return'No data';return''}
 const hunters=k=>{const f=typeof FL!='undefined'&&FL[k];return f?f[1]:null};
 function succHTML(k,cls){const d=D[k],l=lab(k);if(l)return `<div class="${cls}">${hsLab(k)}<b>${l}</b> <span>for hunter success</span></div>`;
@@ -366,6 +366,8 @@ function sync(){{const ea=S.w=='R'&&S.sp!='turkey'?seAvail(S.sp):[];if(S.se&&!ea
  $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';sync()});
  document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x.dataset.sp==S.sp));document.querySelectorAll('[data-res]').forEach(x=>x.classList.toggle('on',x.dataset.res==S.res));
  document.querySelectorAll('[data-yo]').forEach(x=>x.classList.toggle('on',+x.dataset.yo==S.yo));$('pv').textContent=S.pts;$('priv').checked=!!S.priv;
+ // Hide a weapon button when this animal has no hunt codes for that weapon.
+ document.querySelectorAll('[data-w]').forEach(x=>{const w=x.dataset.w;x.hidden=!!w&&S.sp!='turkey'&&!Object.keys(D).some(k=>D[k][0]==S.sp&&(k.at(-1)==w||k.at(-1)=='X'))});if(S.w&&S.sp!='turkey'){const cur=document.querySelector('[data-w="'+S.w+'"]');if(cur&&cur.hidden)S.w=''}
  document.querySelectorAll('[data-w]').forEach(x=>{x.classList.toggle('on',x.dataset.w==S.w);x.disabled=S.sp=='turkey'});$('wnote').hidden=S.sp!='turkey';if($('pnote'))$('pnote').hidden=!WT(S.sp)||S.sp=='dsheep';if($('dnote'))$('dnote').hidden=S.sp!='dsheep';if($('ynote'))$('ynote').hidden=!S.yo;
  if(unitCtl){unitCtl.refresh();const el=$('unitq');if(el&&el.value!==S.unit)unitCtl.set(S.unit)}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.fbl');if(a)a.href='feedback.html?about='+a.dataset.about+'&from='+encodeURIComponent(location.href)},true);

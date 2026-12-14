@@ -1,6 +1,6 @@
 // Montana limited draws. 2026 first choice.
 // Bonus points are squared and one is added for this year's application.
-// A stored band is the result at that exact point level. A missing level is not filled in.
+// A stored band is the result at that exact point level. Above it, or at a gap, the best lower result carries forward as "at least".
 // Exact percents render only when the Full Pass file adds raw and window.RW_FP is set.
 (function(){
 const FP=window.RW_FP===true && typeof MH==='object' && Object.values(MH).some(h=>h&&h.raw);
@@ -10,36 +10,26 @@ const SAMPLES=new Set((MT_META.samples||[]).map(String));
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
 const H=Object.entries(MH);
-const SP={elk:'Elk',deer:'Deer',antelope:'Antelope',moose:'Moose',sheep:'Bighorn sheep',goat:'Mountain goat',bison:'Bison',bear:'Black bear'};
-const CLS={permit:'Permit',B:'B license',archery:'Archery',license:'License'};
+// Antelope archery licenses sit with the regular licenses, so archery is asked once, in the weapon step.
+for(const [,h] of H)if(h.sp==='antelope'&&h.cls==='archery')h.cls='license';
+// Deer split: mule deer or whitetail from the FWP license description. Either-species licenses show under both.
+const deerKind=h=>{const d=String(h.desc||'');const w=/white-tailed/i.test(d),m=/mule/i.test(d);return w&&!m?'w':m&&!w?'m':'b'};
+const dkOk=h=>!(h.sp==='deer'&&S.dk)||deerKind(h)==='b'||deerKind(h)===S.dk;
+const spLabel=()=>S.sp==='deer'&&S.dk?(S.dk==='m'?'Mule deer':'Whitetail'):SP[S.sp];
+const SP={elk:'Elk',deer:'Deer',antelope:'Pronghorn',moose:'Moose',sheep:'Bighorn sheep',goat:'Mountain goat',bison:'Bison',bear:'Black bear'};
+const CLS={permit:'Permit',B:'B license',archery:'Archery',license:'Regular license'};
 const SXN={M:'Antlered',F:'Antlerless',E:'Either sex','':'Any'};
 const WORD={1:'ALL DREW',0.75:'MOST DREW',0.25:'SOME DREW',0.05:'FEW DREW',0.01:'LONG SHOT',0:'NONE DREW'};
 const COL={1:'#263E2C',0.75:'#6F7F4F',0.25:'#C4B28C',0.05:'#D2501F'};
 const MC={all:'#263E2C',most:'#6F7F4F',some:'#C4B28C',few:'#D2501F',long:'#D2501F',none:'#E8E0D2',line:'#1E1E1C',sel:'#E8E0D2'};
-let S={sp:'elk',cls:'',sx:'',wpn:'',res:'res',pts:0,unit:'',youth:true,n:25,focus:'',ord:'',tab:'list',ol:'',sea:''};
+let S={sp:'elk',dk:'',cls:'',sx:'',wpn:'',res:'res',pts:0,unit:'',youth:true,n:25,focus:'',ord:'',tab:'list',ol:'',sea:''};
 let unitCtl=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const usesPts=()=>S.sp!=='bison';
 function sideOf(h){return h.od&&h.od[S.res]}
-function bandAt(h){
-  const side=sideOf(h);if(!side)return null;
-  if(!h.pts)return side.band==null?null:side.band;
-  if(Object.prototype.hasOwnProperty.call(side.bp,S.pts))return side.bp[S.pts];
-  if(Object.prototype.hasOwnProperty.call(side.bp,String(S.pts)))return side.bp[String(S.pts)];
-  return null;
-}
-function rawLv(h){
-  const raw=h.raw&&h.raw[S.res];if(!raw)return null;
-  if(!h.pts)return raw.rate1==null?null:raw;
-  const lv=raw.lv;if(!lv)return null;
-  return lv[S.pts]!=null?lv[S.pts]:lv[String(S.pts)];
-}
-function chanceAt(h,pts){
-  const side=h.od&&h.od[S.res];if(!side)return null;
-  if(!h.pts){
-    if(FP&&h.raw&&h.raw[S.res]&&typeof h.raw[S.res].rate1==='number')return h.raw[S.res].rate1;
-    return side.band==null?null:side.band;
-  }
+// Bonus points only help in Montana. If the report has no row at your exact point level,
+// or a lower level did better, the best result at or below your points carries forward as "at least".
+function lvVal(h,side,pts){
   const key=Object.prototype.hasOwnProperty.call(side.bp,pts)?pts:String(pts);
   if(!Object.prototype.hasOwnProperty.call(side.bp,key))return null;
   if(FP&&h.raw&&h.raw[S.res]&&h.raw[S.res].lv){
@@ -48,22 +38,55 @@ function chanceAt(h,pts){
   }
   return side.bp[key];
 }
+function effAt(h,pts){
+  const side=sideOf(h);if(!side||!side.bp)return null;
+  let best=null,lvl=null;
+  for(const k of Object.keys(side.bp)){const n=Number(k);if(Number.isNaN(n)||n>pts)continue;const v=lvVal(h,side,n);if(v==null)continue;if(best==null||v>best||(v===best&&n>lvl)){best=v;lvl=n}}
+  if(best==null)return null;
+  const top=Math.max(...Object.keys(side.bp).map(Number).filter(n=>!Number.isNaN(n)));
+  return {v:best,lvl,carried:lvl!==pts,top};
+}
+function bandAt(h){
+  const side=sideOf(h);if(!side)return null;
+  if(!h.pts)return side.band==null?null:side.band;
+  const e=effAt(h,S.pts);if(!e)return null;
+  return side.bp[e.lvl]!=null?side.bp[e.lvl]:side.bp[String(e.lvl)];
+}
+function carryOf(h){if(!h.pts)return null;const e=effAt(h,S.pts);return e&&e.carried?e:null}
+function carryNote(e){if(!e)return '';return e.top<S.pts?`State report stops at ${e.top} point${e.top===1?'':'s'}. More points only help.`:`The state report shows a better result at ${e.lvl} point${e.lvl===1?'':'s'}. More points only help.`}
+function rawLv(h){
+  const raw=h.raw&&h.raw[S.res];if(!raw)return null;
+  if(!h.pts)return raw.rate1==null?null:raw;
+  const lv=raw.lv;if(!lv)return null;
+  const e=effAt(h,S.pts);const at=e?e.lvl:S.pts;
+  return lv[at]!=null?lv[at]:lv[String(at)];
+}
+function chanceAt(h,pts){
+  const side=h.od&&h.od[S.res];if(!side)return null;
+  if(!h.pts){
+    if(FP&&h.raw&&h.raw[S.res]&&typeof h.raw[S.res].rate1==='number')return h.raw[S.res].rate1;
+    return side.band==null?null:side.band;
+  }
+  const e=effAt(h,pts);return e?e.v:null;
+}
 function word(h,v){
   if(v==null)return 'NO ROW AT THIS POINT LEVEL';
   if(h.unl&&v===1)return 'UNLIMITED';
   return WORD[v]||(v>0?'LONG SHOT':'NONE DREW');
 }
-function verdictLine(h,v){const text=word(h,v);if(v==null)return text;return window.RWSeason?RWSeason.label(MT_META.year,'result',text):text}
+function verdictLine(h,v){const c=carryOf(h);const text=(c&&v!=null?'AT LEAST ':'')+word(h,v);if(v==null)return text;return (window.RWSeason?RWSeason.label(MT_META.year,'result',text):text)+(c?`<span class="dq" style="display:block;margin:2px 0 0">${carryNote(c)}</span>`:'')}
 function oddsHTML(h){
   if(!FP)return '';
   const row=rawLv(h);
   if(!row||typeof row.rate1!=='number')return '<span class="fo"><span class="fpn">No 2026 first-choice count at this point level</span></span>';
   const n=(typeof row.s1==='number'&&typeof row.a1==='number'&&row.a1>0)?`, ${row.s1.toLocaleString()} drawn of ${row.a1.toLocaleString()}`:'';
-  const label=h.pts?`2026 first choice at ${S.pts} bonus point${S.pts===1?'':'s'}`:'2026 first choice';
-  return `<div class="fo"><b>${pct(row.rate1)}</b> <span>${label}${n}</span></div>`;
+  const c=carryOf(h);const at=c?c.lvl:S.pts;
+  const label=h.pts?`2026 first choice at ${at} bonus point${at===1?'':'s'}`:'2026 first choice';
+  return `<div class="fo"><b>${c?'At least ':''}${pct(row.rate1)}</b> <span>${label}${n}</span></div>`;
 }
 function passes(h){
   if(h.sp!==S.sp||!sideOf(h))return false;
+  if(!dkOk(h))return false;
   if(S.cls&&h.cls!==S.cls)return false;
   if(S.sx&&!(h.sx===S.sx||((h.sx==='E'||h.sx===''||h.sx==null)&&S.sx!=='E')))return false;
   if(S.wpn&&h.wpn!==S.wpn)return false;
@@ -119,7 +142,7 @@ const below=()=>pool().filter(([,h])=>bandAt(h)===0).length;
 const missing=()=>pool().filter(([,h])=>bandAt(h)==null).length;
 function maxPts(){return usesPts()?(MT_META.maxp[S.sp]||0):0}
 function whoLine(){
-  const bits=[SP[S.sp]];
+  const bits=[spLabel()];
   if(S.cls)bits.push(CLS[S.cls]||S.cls);
   if(S.sx)bits.push(SXN[S.sx]);
   if(S.wpn)bits.push(S.wpn==='bow'?'Archery only':'Any legal weapon');
@@ -215,7 +238,7 @@ function ladder(h){
   }
   const bp=(sideOf(h)||{}).bp||{};
   const pts=Object.keys(bp).map(Number).sort((a,b)=>a-b);
-  return `<p class="lh">2026 first-choice result by bonus-point level</p><table class="dt"><tr><th>Bonus points</th><th>Result</th></tr>`+pts.map(n=>`<tr class="${n===S.pts?'on':''}"><td>${n}</td><td>${word(h,bp[n])}</td></tr>`).join('')+'</table><p class="dq">Words only. A blank level is not a zero.</p>';
+  return `<p class="lh">2026 first-choice result by bonus-point level</p><table class="dt"><tr><th>Bonus points</th><th>Result</th></tr>`+pts.map(n=>`<tr class="${n===S.pts?'on':''}"><td>${n}</td><td>${word(h,bp[n])}</td></tr>`).join('')+'</table><p class="dq">Words only. A blank level is not a zero. If your points are higher than a listed level, the list uses the best result at or below your points and says "at least".</p>';
 }
 function harvestHTML(h){
   const root=(typeof MT_HARV!=='undefined'?MT_HARV:window.MT_HARV);
@@ -288,11 +311,11 @@ function seg(id,attr,cur,pairs){
 }
 function options(pred, field){
   const seen=[];
-  for(const [,h] of H){if(!pred(h))continue;const v=h[field]||'';if(!seen.includes(v))seen.push(v)}
+  for(const [,h] of H){if(!pred(h)||!dkOk(h))continue;const v=h[field]||'';if(!seen.includes(v))seen.push(v)}
   return seen;
 }
 function paint(){
-  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===S.sp));
+  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===S.sp&&(b.dataset.dk||'')===(S.sp==='deer'?S.dk:'')));
   const classes=options(h=>h.sp===S.sp,'cls').filter(Boolean);
   $('clsbox').hidden=classes.length<2;
   if(S.cls&&!classes.includes(S.cls))S.cls='';
@@ -305,10 +328,10 @@ function paint(){
   else{$('sxbox').hidden=sexes.filter(x=>x&&x!=='E').length<2;if(S.sx==='E')S.sx='';seg('sxseg','sx',S.sx,[['', 'Any']].concat(sexes.filter(x=>x!=='E').map(x=>[x,window.RWLong?RWLong.sexLabel(S.sp==='antelope'?'antelope':S.sp,x):(SXN[x]||x)])));$('sxnote').textContent='';}
   const wpns=options(h=>passes(Object.assign({},h))|| (h.sp===S.sp&&(!S.cls||h.cls===S.cls)&&(!S.sx||h.sx===S.sx)),'wpn').filter(Boolean);
   const wset=[];
-  for(const [,h] of H){if(h.sp!==S.sp)continue;if(S.cls&&h.cls!==S.cls)continue;if(S.sx&&!(h.sx===S.sx||((h.sx==='E'||h.sx===''||h.sx==null)&&S.sx!=='E')))continue;if(!wset.includes(h.wpn))wset.push(h.wpn)}
+  for(const [,h] of H){if(h.sp!==S.sp||!dkOk(h))continue;if(S.cls&&h.cls!==S.cls)continue;if(S.sx&&!(h.sx===S.sx||((h.sx==='E'||h.sx===''||h.sx==null)&&S.sx!=='E')))continue;if(!wset.includes(h.wpn))wset.push(h.wpn)}
   $('wpnbox').hidden=wset.length<2;
   if(S.wpn&&!wset.includes(S.wpn))S.wpn='';
-  seg('wpnseg','wpn',S.wpn,[['', 'Any']].concat(wset.map(w=>[w,w==='bow'?'Archery only':'Any legal weapon'])));
+  seg('wpnseg','wpn',S.wpn,[['', 'All hunts']].concat(wset.map(w=>[w,w==='bow'?'Archery only':'Any legal weapon'])));
   document.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('on',b.dataset.res===S.res));
   const mx=maxPts();
   $('ptsbox').hidden=!usesPts();
@@ -316,7 +339,7 @@ function paint(){
   if(!usesPts())S.pts=0;
   S.pts=Math.max(0,Math.min(S.pts,mx));
   $('pv').textContent=S.pts;
-  $('ptnote').textContent=mx?`The stepper stops at ${mx}, the highest total in the 2026 tables for ${SP[S.sp].toLowerCase()}. There is no legal maximum. A missing level is not a zero.`:'This species has no 2026 bonus-point table for these choices.';
+  $('ptnote').textContent=mx?`The stepper stops at ${mx}, the highest total in the 2026 tables for ${SP[S.sp].toLowerCase()}. There is no legal maximum. More points only help.`:'This species has no 2026 bonus-point table for these choices.';
   const n=pool().length;
   $('empty').hidden=n>0;
   $('empty').textContent=n?'':`The 2026 reports used here have no ${S.res==='res'?'resident':'nonresident'} table for these choices.`;
@@ -373,7 +396,7 @@ async function drawDetailMap(v){
   if(on.length)DM.fitBounds(L.featureGroup(on).getBounds(),{padding:[18,18],maxZoom:9});
   else el.insertAdjacentHTML('beforebegin','<p class="dq">This license code is not one numbered district on the 2026 and 2027 boundary layer, so it is not highlighted.</p>');
 }
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;S.cls='';S.sx='';S.wpn='';S.pts=0;paint()});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;S.dk=b.dataset.dk||'';S.cls='';S.sx='';S.wpn='';S.pts=0;paint()});
 document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{S.res=b.dataset.res;paint()});
 $('pm').onclick=()=>{S.pts=Math.max(0,S.pts-1);paint()};
 $('pp').onclick=()=>{S.pts=Math.min(maxPts(),S.pts+1);paint()};
@@ -382,6 +405,7 @@ $('go').onclick=()=>{S.n=25;showList(1)};
 unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const [,h] of H){if(h.sp!==S.sp)continue;const x=String(h.area);if(seen.has(x))continue;seen.add(x);s.push(x)}return s}});
 if(Q.get('sp')&&SP[Q.get('sp')])S.sp=Q.get('sp');
 if(Q.get('res')==='nr'||Q.get('res')==='res')S.res=Q.get('res');
+if(S.sp==='deer')S.dk=Q.get('dk')==='w'?'w':'m';
 if(Q.get('cls'))S.cls=Q.get('cls');
 if(Q.get('sx'))S.sx=window.RWLong&&RWLong.sexParam?RWLong.sexParam(Q.get('sx')):(Q.get('sx')==='E'?'':Q.get('sx'));
 if(Q.get('wpn'))S.wpn=Q.get('wpn');

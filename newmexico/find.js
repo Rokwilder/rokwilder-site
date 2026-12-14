@@ -278,16 +278,21 @@ function seg(id,attr,cur,pairs,plain){
   const box=$(id);box.innerHTML=pairs.map(x=>{const pl=plain&&x[0]?plainOf(S.sp,x[0]):'';return `<button data-${attr}="${esc(x[0])}" class="${cur===x[0]?'on':''}">${pl?`<span class="bl-main">${esc(pl)}</span><span class="bl-off">${esc(x[1])}</span>`:esc(x[1])}</button>`}).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[attr]=b.dataset[attr];paint()});
 }
+// Hide a choice that has no hunts for this pool, so no button leads to an empty list.
+const live=h=>(S.youth||!h.youth)&&(h.drawn?(bandAt(h)!=null&&bandAt(h)>0):true);
+const spHas=v=>{const sp=SPUI(v),k=v==='bighorn-rm'?'rm':v==='bighorn-d'?'d':'';return H.some(([,h])=>h.sp===sp&&(!k||NM_BHS[h.code]===k)&&live(h))};
 function paint(){
+  const spBtns=[...document.querySelectorAll('[data-sp]')];spBtns.forEach(b=>{b.hidden=!spHas(b.dataset.sp)});
+  const cur=S.sp==='bighorn'&&SK?'bighorn-'+SK:S.sp;const vis=spBtns.filter(b=>!b.hidden);if(vis.length&&!vis.some(b=>b.dataset.sp===cur)){const v=vis[0].dataset.sp;SK=v==='bighorn-rm'?'rm':v==='bighorn-d'?'d':'';S.sp=SPUI(v);S.wpn='';S.bag=''}
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===(S.sp==='bighorn'&&SK?'bighorn-'+SK:S.sp)));
   document.querySelectorAll('[data-pool]').forEach(b=>b.classList.toggle('on',b.dataset.pool===S.pool));
   const wpns=[];
-  for(const [,h] of H){if(!inSp(h))continue;if(h.wpn&&!wpns.includes(h.wpn))wpns.push(h.wpn)}
+  for(const [,h] of H){if(!inSp(h)||!live(h))continue;if(h.wpn&&!wpns.includes(h.wpn))wpns.push(h.wpn)}
   $('wpnbox').hidden=wpns.length<2;
   if(S.wpn&&!wpns.includes(S.wpn))S.wpn='';
-  seg('wpnseg','wpn',S.wpn,[['', 'Any']].concat(wpns.map(w=>[w,w==='bow'?'Bow':w==='muzzle'?'Muzzleloader':'Any legal sporting arm'])));
+  seg('wpnseg','wpn',S.wpn,[['', 'All hunts']].concat(wpns.map(w=>[w,w==='bow'?'Bow':w==='muzzle'?'Muzzleloader':'Any legal sporting arm'])));
   const bags=[];
-  for(const [,h] of H){if(!inSp(h))continue;if(S.wpn&&h.wpn!==S.wpn)continue;if(h.bag&&!bags.includes(h.bag))bags.push(h.bag)}
+  for(const [,h] of H){if(!inSp(h)||!live(h))continue;if(S.wpn&&h.wpn!==S.wpn)continue;if(h.bag&&!bags.includes(h.bag))bags.push(h.bag)}
   $('bagbox').hidden=bags.length<2;
   if(S.bag&&!bags.includes(S.bag))S.bag='';
   const label=code=>{const h=H.find(([,x])=>x.sp===S.sp&&x.bag===code);return h?h[1].blab:code};
