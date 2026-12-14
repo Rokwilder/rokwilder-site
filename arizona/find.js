@@ -22,7 +22,7 @@ let wide=false;
 let SK='';
 const SPUI=sp=>sp=='sheep-d'||sp=='sheep-rm'?'sheep':sp;
 const sheepOK=h=>!SK||h.pool=='sheep-'+SK;
-const spName=()=>SK?(SK=='d'?'Desert bighorn sheep':'Rocky Mountain bighorn sheep'):SP[S.sp];
+const spName=()=>SK?(SK=='d'?'Desert bighorn':'Rocky Mountain bighorn'):SP[S.sp];
 // Arizona elk: step 2 (Bulls / Cows / Show me all) is the only bull or cow question. The old hunt-type row is hidden for elk,
 // and elk is searched across all hunt types, so any-elk tags show under both Bulls and Cows.
 const elkAll=()=>S.sp=='elk';
@@ -107,9 +107,9 @@ const RGU=r=>`https://www.azgfd.com/location-type/region-${r.toLowerCase()}-gmus
 // Youth box: what a youth can get for this species
 function youthBox(){const sp=S.sp;if(sp=='bear')return '';
  const yo=AHk.filter(k=>AH[k].sp==sp&&AH[k].t=='youth');
- if(!S.yo)return yo.length?`<p class="note ybox"><b>Hunting with a youth (under 18)?</b> Arizona has ${yo.length} youth-only ${SP[sp].toLowerCase()} hunts. Turn on "Yes, youth" in step ${plboxHidden()?6:7} to see them.</p>`:'';
+ if(!S.yo)return yo.length?`<p class="note ybox"><b>Hunting with a youth (under 18)?</b> Arizona has ${yo.length} youth-only ${SP[sp].toLowerCase()} hunts. Turn on "Yes, youth" in step ${window.RWStepNo?RWStepNo('#ylbl',plboxHidden()?6:7):(plboxHidden()?6:7)} to see them.</p>`:'';
  const li=[];const fy={elk:'$63 resident, $65 nonresident',deer:'$38 resident, $40 nonresident',javelina:'$28 resident, $30 nonresident',turkey:'$23 resident, $25 nonresident'}[sp];
- if(yo.length)li.push(`<b>Youth-only hunts:</b> ${yo.length} ${SP[sp].toLowerCase()} hunt${yo.length==1?'':'s'} in the current booklets${yo.some(k=>plOK(AH[k]))?', listed below with the rest':'. None are in the hunt type you picked; try another type in step '+(plboxHidden()?2:3)+''}. Youth hunters can take part up to their 18th birthday. A youth who turns 18 after opening day can finish that youth-only hunt.`);
+ if(yo.length)li.push(`<b>Youth-only hunts:</b> ${yo.length} ${SP[sp].toLowerCase()} hunt${yo.length==1?'':'s'} in the current booklets${yo.some(k=>plOK(AH[k]))?', listed below with the rest':'. None are in the hunt type you picked; try another type in step '+(window.RWStepNo?RWStepNo(plboxHidden()?'#sxbox .lbl':'#plbox .lbl',plboxHidden()?2:3):(plboxHidden()?2:3))+''}. Youth hunters can take part up to their 18th birthday. A youth who turns 18 after opening day can finish that youth-only hunt.`);
  else li.push(`${SP[sp]} has no youth-only draw hunts in the current booklets. Youth draw with everyone else, using the same points.`);
  if(fy)li.push(`<b>Youth-only fee:</b> ${fy} (includes the application fee). A youth pays the regular fee if the application also lists a regular hunt.`);
  if(sp=='turkey')li.push('<b>No draw needed:</b> a youth-only fall turkey nonpermit-tag is sold over the counter ($10) for the youth-only nonpermit fall hunt in Units 4A, 4B, 6A and 27.');
@@ -159,7 +159,7 @@ function showList(){const o=$('out');$('detail').hidden=true;o.hidden=false;
  // Skip the extra male or female word in that case. Show me all, and a type that
  // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
  const sexBit=S.sx&&!/\b(cow|doe|bull|buck|ram|ewe|antlerless)\b/i.test(typeLabel||'')?' · '+SXN[S.sx].toLowerCase():'';
- const who=`${spName()} · ${typeLabel} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
+ const who=`${spName()}${typeLabel&&typeLabel!=spName()?' · '+typeLabel:''} · ${S.res=='res'?'Arizona resident':'Out of state'} · ${ptsWord()} · ${WN[S.w].toLowerCase()}${sexBit}${S.yo?' · youth':''}`;
  const tabs=`<div class="tabs" role="tablist"><button role="tab" class="tb${S.tab=='list'?' on':''}" aria-selected="${S.tab=='list'}" data-tab="list">List</button><button role="tab" class="tb${S.tab=='map'?' on':''}" aria-selected="${S.tab=='map'}" data-tab="map">Map</button></div>`;
  const note=`<p class="note">Odds are estimates based on how many hunters at your point level drew each tag in Arizona's ${S.pl=='turkey-s'||S.pl=='jav-s'?'2027 spring':S.pl=='bison'?'2026 fall and 2027 spring':'2026'} draw. How we figure them is under each hunt. Odds above 0 and under 5% are long shots. Hunts with zero odds for your residency aren't shown${S.champ?'':', and CHAMP hunts are hidden (turn them on under More options)'}.${nh.length?` ${nh.length} hunt${nh.length==1?' has':'s have'} no usable draw record and ${nh.length==1?'isn\'t':'aren\'t'} ranked.`:''} Not a guarantee. Always check the AZGFD regulations before you apply.</p>`;
  if(!paid()){
