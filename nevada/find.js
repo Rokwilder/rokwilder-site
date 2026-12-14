@@ -6,24 +6,31 @@
 (function(){
 const FP=window.RW_FP===true && typeof NH==='object' && Object.values(NH).some(h=>h&&h.raw&&h.raw.lv);
 const pct=v=>{const r=Math.round(v*100);return v>0&&r===0?'under 1%':v<1&&r===100?'over 99%':r+'%'};
-function lvRaw(h){const lv=h&&h.raw&&h.raw.lv;if(!lv)return null;return lv[S.pts]!=null?lv[S.pts]:lv[String(S.pts)]}
+// Bonus points only help in Nevada. If the 2025 table has no row at your exact point level, or a lower
+// level did better, the best result at or below your points carries forward and is labeled "at least".
+function lvAt(h,p){const lv=h&&h.raw&&h.raw.lv;if(!lv)return null;return lv[p]!=null?lv[p]:lv[String(p)]}
+function valAt(h,p){if(!Object.prototype.hasOwnProperty.call(h.bp,p)&&!Object.prototype.hasOwnProperty.call(h.bp,String(p)))return null;if(FP){const row=lvAt(h,p);if(row&&typeof row.rate1==='number'&&row.rate1>=0&&row.rate1<=1)return row.rate1}const b=h.bp[p]!=null?h.bp[p]:h.bp[String(p)];return b==null?null:b}
+function effAt(h,pts){let best=null,lvl=null;const ks=Object.keys(h.bp||{}).map(Number).filter(n=>!Number.isNaN(n));for(const n of ks){if(n>pts)continue;const v=valAt(h,n);if(v==null)continue;if(best==null||v>best||(v===best&&n>lvl)){best=v;lvl=n}}if(best==null)return null;return {v:best,lvl,carried:lvl!==pts,top:Math.max(...ks)}}
+function carryOf(h){const e=h?effAt(h,S.pts):null;return e&&e.carried?e:null}
+function carryNote(e){if(!e)return '';return e.top<S.pts?`State report stops at ${e.top} point${e.top===1?'':'s'}. More points only help.`:`The state report shows a better result at ${e.lvl} point${e.lvl===1?'':'s'}. More points only help.`}
+function lvRaw(h){const e=effAt(h,S.pts);return lvAt(h,e?e.lvl:S.pts)}
 function oddsHTML(h){
  if(!FP)return '';
  const row=lvRaw(h);
  if(!row||typeof row.rate1!=='number'||!(row.rate1>=0)||row.rate1>1)return `<span class="fo"><span class="fpn">No 2025 1st-choice count at this point level</span></span>`;
  const n=(typeof row.s1==='number'&&typeof row.a1==='number'&&row.a1>0)?`, ${row.s1.toLocaleString()} drawn of ${row.a1.toLocaleString()}`:'';
- return `<div class="fo"><b>${pct(row.rate1)}</b> <span>2025 1st-choice result${n}</span></div>`}
+ const c=carryOf(h);return `<div class="fo"><b>${c?'At least ':''}${pct(row.rate1)}</b> <span>2025 1st-choice result${c?` at ${c.lvl} point${c.lvl===1?'':'s'}`:''}${n}</span></div>`}
 const paid=()=>window.RWGate?RWGate.paid():FP;
 const fpBox=()=>(FP||paid()||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Full Pass adds"><p class="fpt">What the Full Pass adds on top of this list</p><ul><li>Exact draw odds, where we have published them, for every state on the site</li><li>A multi-year look where we have the years</li></ul><p class="fpp">This Nevada page is a 2025 result band, not an exact percentage. Exact percentages are not in the public file. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
 const fpLine=()=>(FP||paid()||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact Nevada odds are not on this free file. They come with the Full Pass where we have published them<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
 const SAMPLE_UNITS=new Set(['231','075']);
 const isSample=k=>{const u=NH[k]&&NH[k].units;return SAMPLE_UNITS.has(u)};
 const bandWord=v=>WORD[v]||(v===0?'NONE DREW':v>0?'LONG SHOT':'');
-function verdictLine(v){const word=bandWord(v);if(!word)return '';return window.RWSeason?RWSeason.label(NV_META.year,'result',word):word}
+function verdictLine(v,h){const c=carryOf(h);const word=bandWord(v);if(!word)return '';const w=(c?'AT LEAST ':'')+word;return (window.RWSeason?RWSeason.label(NV_META.year,'result',w):w)+(c?`<span class="dq" style="display:block;margin:2px 0 0">${carryNote(c)}</span>`:'')}
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
 const H=Object.entries(NH);
-const SP={elk:'Elk',deer:'Mule deer',antelope:'Antelope',dsheep:'Desert bighorn',csheep:'California bighorn',rsheep:'Rocky Mountain bighorn',goat:'Mountain goat',moose:'Moose',bear:'Black bear'};
+const SP={elk:'Elk',deer:'Mule deer',antelope:'Pronghorn',dsheep:'Desert bighorn',csheep:'California bighorn',rsheep:'Rocky Mountain bighorn',goat:'Mountain goat',moose:'Moose',bear:'Black bear'};
 const SX={
   elk:{M:'Antlered',F:'Antlerless',S:'Spike'},
   deer:{M:'Antlered'},
@@ -38,7 +45,7 @@ const SX={
 const WPN={alw:'Any legal weapon',bow:'Archery',muz:'Muzzleloader',classic:'Classic',shotgun:'Shotgun or bow only',prim:'Primitive'};
 const WORD={1:'ALL DREW',0.75:'MOST DREW',0.25:'SOME DREW',0.05:'FEW DREW'};
 const COL={1:'#263E2C',0.75:'#6F7F4F',0.25:'#C4B28C',0.05:'#D2501F'};
-let S={sp:'elk',sx:'M',live:'res',who:'main',wpn:'alw',pts:0,unit:'',n:25,focus:'',ord:'',tab:'list'};
+let S={sp:'elk',sx:'M',live:'res',who:'main',wpn:'',pts:0,unit:'',n:25,focus:'',ord:'',tab:'list'};
 let unitCtl=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rows=()=>H.filter(([,h])=>h.sp===S.sp&&h.sx===S.sx&&h.live===S.live&&h.who===S.who);
@@ -60,9 +67,9 @@ function stampWpn(){
   u.searchParams.set('wpn', S.wpn||'all');
   history.replaceState(null,'',u.pathname+u.search+u.hash);
 }
-function bandAt(h){return Object.prototype.hasOwnProperty.call(h.bp,S.pts)?h.bp[S.pts]:null}
+function bandAt(h){const e=effAt(h,S.pts);if(!e)return null;return h.bp[e.lvl]!=null?h.bp[e.lvl]:h.bp[String(e.lvl)]}
 function tie(a,b){const d=RWUnit.sortNum([a.h.units])-RWUnit.sortNum([b.h.units]);if(d)return d;const s=a.h.season.localeCompare(b.h.season);return s||a.k.localeCompare(b.k)}
-function nvChance(h,pts){const prev=S.pts;S.pts=pts;try{if(FP){const row=lvRaw(h);if(row&&typeof row.rate1==='number'&&row.rate1>=0&&row.rate1<=1)return row.rate1}return bandAt(h)}finally{S.pts=prev}}
+function nvChance(h,pts){const e=effAt(h,pts);return e?e.v:null}
 function rowMeasure(x){return RWDraw.measure(p=>nvChance(x.h,p),S.pts)}
 function ranked(){const rows=weaponRows().filter(([,h])=>{if(!RWUnit.hit([h.units],S.unit))return false;const v=bandAt(h);return v!==null&&v>0}).map(([k,h])=>({k,h,v:bandAt(h)}));return RWDraw.byDraw(rows,row=>RWDraw.spanBand(row.k,null,S.pts),row=>row.v,tie)}
 function rowsInOrder(all){if(S.ord==='hard'||S.ord==='easy')return RWDraw.order(all,S.ord,rowMeasure,tie);if(S.focus=='land')return all.slice().sort((a,b)=>RWLand.rank(nvBand(b.h))-RWLand.rank(nvBand(a.h))||b.v-a.v||a.h.units.localeCompare(b.h.units,undefined,{numeric:true}));return all}
@@ -81,8 +88,8 @@ function nvSaleUnit(text){const key=RWLand.nvKey(text);if(!key||key.indexOf('+')
 function nvExtra(h,v){if(!paid())return '';const b=nvBand(h),place=nvPlace(h.units),unit=nvSaleUnit(h.units),sp=h.sp==='antelope'?'pronghorn':h.sp;
  return RWLand.extra({band:b,land:b,voice:'history',odds:RWLand.oddsKind(v),place,href:RWLand.pkgHref('../','nv',unit,sp)})}
 function focusBar(){return `<div class="sbar"><span class="lbl">What matters most to you?</span><div class="seg"><button type="button" data-focus="" class="${S.focus?'':'on'}">Draw result</button><button type="button" data-focus="land" class="${S.focus=='land'?'on':''}">Public land</button></div></div>`}
-function card(x,i){return `<li><button class="fh" data-k="${esc(x.k)}"><span class="rk">${i+1}</span><span class="ft">${title(x.h)}</span><span class="fv"><i class="vdot" style="background:${COL[x.v]||'#E8E0D2'}"></i>${verdictLine(x.v)}</span><span class="fd">${esc(x.h.season)}</span><span class="fd">2025 main draw · 1st choice · historical result</span>${oddsHTML(x.h)}${RWHy(x.k,null,S.pts)}</button></li>`}
-function cardFull(x,i){const bits=RWLand.splitNext(nvExtra(x.h,x.v));return `<li><button class="fh" data-k="${esc(x.k)}"><span class="rk">${i+1}</span><span class="ft">${title(x.h)}</span><span class="fv"><i class="vdot" style="background:${COL[x.v]||'#E8E0D2'}"></i>${verdictLine(x.v)}</span><span class="fd">${esc(x.h.season)}</span><span class="fd">2025 main draw · 1st choice · historical result</span>${oddsHTML(x.h)}${RWHy(x.k,null,S.pts)}${window.RWTrophy?RWTrophy.chip(x.k):''}${bits.info}</button>${bits.next}</li>`}
+function card(x,i){return `<li><button class="fh" data-k="${esc(x.k)}"><span class="rk">${i+1}</span><span class="ft">${title(x.h)}</span><span class="fv"><i class="vdot" style="background:${COL[x.v]||'#E8E0D2'}"></i>${verdictLine(x.v,x.h)}</span><span class="fd">${esc(x.h.season)}</span><span class="fd">2025 main draw · 1st choice · historical result</span>${oddsHTML(x.h)}${RWHy(x.k,null,S.pts)}</button></li>`}
+function cardFull(x,i){const bits=RWLand.splitNext(nvExtra(x.h,x.v));return `<li><button class="fh" data-k="${esc(x.k)}"><span class="rk">${i+1}</span><span class="ft">${title(x.h)}</span><span class="fv"><i class="vdot" style="background:${COL[x.v]||'#E8E0D2'}"></i>${verdictLine(x.v,x.h)}</span><span class="fd">${esc(x.h.season)}</span><span class="fd">2025 main draw · 1st choice · historical result</span>${oddsHTML(x.h)}${RWHy(x.k,null,S.pts)}${window.RWTrophy?RWTrophy.chip(x.k):''}${bits.info}</button>${bits.next}</li>`}
 function sampleRows(){return weaponRows().filter(([k,h])=>isSample(k)&&bandAt(h)!=null).map(([k,h])=>({k,h,v:bandAt(h)}))}
 function ladder(h){
   if(FP&&h.raw&&h.raw.lv){
@@ -96,7 +103,7 @@ function ladder(h){
     }).join('')+'</table><p class="dq">1st choice is the percent on this page. All choices adds the other choices on that 2025 row. A level is listed when the file has a row. This is not a forecast.</p>';
   }
   const pts=Object.keys(h.bp).map(Number).sort((a,b)=>a-b);
-  return `<p class="lh">2025 1st-choice result by bonus-point level</p><table class="dt"><tr><th>Bonus points</th><th>Result</th></tr>`+pts.map(n=>{const v=h.bp[n];const word=WORD[v]||(v===0?'None drew':v>0?'Long shot':'');return `<tr class="${n===S.pts?'on':''}"><td>${n}</td><td>${word}</td></tr>`}).join('')+'</table><p class="dq">Words only. A level is listed when that table had a 1st-choice row. A blank level is not a zero, and a higher level is not filled in from a lower one.</p>';
+  return `<p class="lh">2025 1st-choice result by bonus-point level</p><table class="dt"><tr><th>Bonus points</th><th>Result</th></tr>`+pts.map(n=>{const v=h.bp[n];const word=WORD[v]||(v===0?'None drew':v>0?'Long shot':'');return `<tr class="${n===S.pts?'on':''}"><td>${n}</td><td>${word}</td></tr>`}).join('')+'</table><p class="dq">Words only. A level is listed when that table had a 1st-choice row. A blank level is not a zero. If your points are higher than a listed level, the list uses the best result at or below your points and says "at least".</p>';
 }
 function nvKeys(){return weaponRows().filter(([,h])=>RWUnit.hit([h.units],S.unit)).map(([k])=>k)}
 function nvOpts(member){return {points:S.pts,rule:window.RWLong?RWLong.rules.nv:'',member:!!member,next:window.RWLong?RWLong.nextFromHistory(nvKeys(),null,S.pts,k=>'Unit '+(NH[k].units||k)):null}}
@@ -150,7 +157,7 @@ async function showDetail(k,sc){
   const h=NH[k];if(!h)return;const v=bandAt(h);const o=$('detail');$('out').hidden=true;o.hidden=false;if(LM){LM.remove();LM=null}if(DM){DM.remove();DM=null}
   let ids=[];try{await ensureMap();ids=unitIds(h.units)}catch(e){ids=[]}
   const where=ids.length?`<h3>Where this hunt is</h3><p class="dq">${esc(whereCopy(h,ids))}</p><div id="dmap" class="gmap dm" data-units="${esc(ids.join(','))}" aria-label="Map of this hunt unit"></div>${mapCred()}`:`<h3>Where this hunt is</h3><p class="dq">${esc(whereCopy(h,ids))}</p>`;
-  const word=v===null?'No 1st-choice row at this point level':verdictLine(v);
+  const word=v===null?'No 1st-choice row at this point level':verdictLine(v,h);
   const src=NV_META.src[h.src];
   const bk=S.tab==='map'?'← Back to the map':'← Back to the list';
   o.innerHTML=`<button class="btn big2" id="back">${bk}</button><h2>${title(h)}</h2><p class="dq">${esc(whoLine())}</p><div class="fv"><i class="vdot" style="background:${COL[v]||'#E8E0D2'}"></i>${word}</div>${oddsHTML(h)}${RWHy(k,null,S.pts)}${window.RWTrophy?RWTrophy.block(k):''}<p class="how">This is the 2025 main-draw result for people who put this hunt first and had this many bonus points. It is not a forecast. Nevada squares the bonus points and adds one for the application, then assigns that many random numbers. The lowest number is the one that competes. More points mean more numbers. They do not hold a place in line. A party is averaged before that step, and the 2025 table does not say which rows were parties. Second through fifth choice are not banded.</p>`+nvTags(h)+RWQuota.html('nv',k,FP)+nvExtra(h,v)+
@@ -226,8 +233,10 @@ async function drawDetailMap(v){
   if(on.length)DM.fitBounds(L.featureGroup(on).getBounds(),{padding:[18,18],maxZoom:9});
 }
 function paint(){
+  // Hide an animal or category with no 2025 numbers for this residency, so no button leads to an empty list.
+  const spB=[...document.querySelectorAll('[data-sp]')];spB.forEach(b=>{b.hidden=!H.some(([,h])=>h.sp===b.dataset.sp&&h.live===S.live)});const visB=spB.filter(b=>!b.hidden);if(visB.length&&!visB.some(b=>b.dataset.sp===S.sp)){S.sp=visB[0].dataset.sp;S.wpn=''}
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===S.sp));
-  const sxOrder=Object.keys(SX[S.sp]);
+  const sxOrder=Object.keys(SX[S.sp]).filter(x=>H.some(([,h])=>h.sp===S.sp&&h.sx===x&&h.live===S.live));
   if(!sxOrder.includes(S.sx))S.sx=sxOrder[0];
   seg('sxseg','sx',S.sx,sxOrder.map(x=>[x,SX[S.sp][x]]));
   $('sxnote').textContent=S.sp==='elk'?'Antlered, antlerless and spike are separate bonus-point categories.':S.sp==='antelope'?'Horns longer than ears and horns shorter than ears are separate bonus-point categories.':S.sp==='dsheep'?'Any ram and any ewe are separate bonus-point categories.':'This is the category NDOW used on the 2025 table.';
@@ -240,11 +249,11 @@ function paint(){
   $('progbox').hidden=programs.length<2;
   seg('progseg','who',S.who,programs);
   const wpns=weaponChoices();
-  if(S.wpn&&!wpns.includes(S.wpn))S.wpn=wpns[0]||'alw';
+  if(S.wpn&&!wpns.includes(S.wpn))S.wpn='';
   $('wpnbox').hidden=wpns.length<2;
-  seg('wpnseg','wpn',S.wpn,[['', 'Any']].concat(wpns.map(w=>[w,WPN[w]||w])));
+  seg('wpnseg','wpn',S.wpn,[['', 'All hunts']].concat(wpns.map(w=>[w,WPN[w]||w])));
   const mx=maxPts();S.pts=Math.max(0,Math.min(S.pts,mx));$('pv').textContent=S.pts;
-  $('ptnote').textContent=mx?`The stepper stops at ${mx}, the highest level in the 2025 tables for this category. A higher total is not treated as a draw.`:'This category has no 2025 table for these choices.';
+  $('ptnote').textContent=mx?`The stepper stops at ${mx}, the highest level in the 2025 tables for this category. More points only help.`:'This category has no 2025 table for these choices.';
   $('empty').hidden=rows().length>0;
   $('empty').textContent=rows().length?'':`Nevada's 2025 draw tables have no ${S.live==='res'?'Nevada resident':'out-of-state'} numbers for ${(SP[S.sp]||'this hunt').toLowerCase()} with these choices, so there are no results to show. Try other choices above, or check NDOW's hunt booklet.`;
   $('go').hidden=!rows().length;

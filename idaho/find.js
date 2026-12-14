@@ -26,7 +26,7 @@ const who=()=>`${spName(S.sp)} · ${resName()} · 2026 ${drawName()} · first ch
 const oddsURL=h=>`${M.oddsPage}?biggame=${M.species[h.sp].biggame}&yr=${M.year}&draw=${h.draw}`;
 const rows=()=>Object.entries(IH).filter(([,h])=>h.sp===S.sp&&h.draw===S.draw);
 function idBucket(method){const m=method||'';if(/archery/i.test(m)&&/muzzle/i.test(m))return 'both';if(/archery/i.test(m))return 'archery';if(/muzzle/i.test(m))return 'muzzle';if(/any weapon|short-range/i.test(m))return 'rifle';return ''}
-function idDateLine(h){if(!h.seg||!h.seg.length)return 'Dates: see IDFG regulations';return '2026 dates: '+h.seg.map(g=>`${g.m} ${g.o} to ${g.c}`).join('. ')}
+function idDateLine(h){if(!h.seg||!h.seg.length)return 'Dates: see IDFG regulations';return '2026 dates: '+h.seg.map(g=>`${g.m?g.m+' ':''}${g.o} to ${g.c}`).join('. ')}
 function idSeaBar(){const items=[['','All'],['archery','Archery'],['muzzle','Muzzleloader'],['rifle','Rifle']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.sea===k?' on':''}" data-idsea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates from the IDFG Hunt Planner for this hunt number.</p>`}
 function split(){const show=[],under=[],none=[],unlabeled=[];
@@ -51,7 +51,7 @@ function title(k){const h=IH[k];const bits=[`Hunt ${esc(h.n)}`,`Area ${esc(h.are
  if(h.methods.length)bits.push(esc(h.methods.join(', ')));
  return bits.join(' · ')}
 function segHTML(h){if(!h.seg.length)return `<p class="note">The Hunt Planner hunt list had no 2026 open date for this hunt number on ${esc(M.retrieved)}. Weapon, sex and season dates are left off rather than copied from another year.</p>`;
- return `<ul class="ck">`+h.seg.map(g=>`<li><b>${esc(g.s)}</b> · ${esc(g.m)} · ${fmtDate(g.o)} – ${fmtDate(g.c)}</li>`).join('')+'</ul><p class="dq">Season lines are the 2026 rows in the Hunt Planner for this hunt number. A hunt number can change next year.</p>'}
+ return `<ul class="ck">`+h.seg.map(g=>`<li><b>${esc(g.s)}</b>${g.m?' · '+esc(g.m):''} · ${fmtDate(g.o)} to ${fmtDate(g.c)}</li>`).join('')+(h.ds?`</ul><p class="dq">Season dates from the ${esc(h.ds)}. A hunt number can change next year.</p>`:'</ul><p class="dq">Season lines are the 2026 rows in the Hunt Planner for this hunt number. A hunt number can change next year.</p>')}
 function wordNote(v){if(v===1)return 'Every first-choice person of this residency in that drawing was drawn.';
  if(v>=.75)return 'At least three out of four first-choice people of this residency were drawn. Not every person was drawn.';
  if(v>=.25)return 'At least one out of four first-choice people of this residency were drawn.';

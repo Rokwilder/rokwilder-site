@@ -14,7 +14,7 @@ const paid=()=>window.RWGate?RWGate.paid():FP;
 const isSample=k=>{const a=WH[k]&&WH[k].area;return a==='100'||a==='102'};
 const $=id=>document.getElementById(id);const Q=new URLSearchParams(location.search);
 const M=WY_META;
-let S={sp:'elk',res:'res',dr:'nr',pts:0,sx:'',sea:'',unit:'',red:1,gen:1,n:25,focus:'',ord:'',tab:'list',ol:null};
+let S={sp:'elk',dk:'',res:'res',dr:'nr',pts:0,sx:'',sea:'',unit:'',red:1,gen:1,n:25,focus:'',ord:'',tab:'list',ol:null};
 let unitCtl=null;
 const SP={elk:'Elk',deer:'Deer',pronghorn:'Pronghorn',moose:'Moose',sheep:'Bighorn sheep',goat:'Mountain goat',bison:'Bison'};
 const PTSP=new Set(['moose','sheep']);   // residents use points too
@@ -33,6 +33,10 @@ const usesPts=()=>S.res=='res'?PTSP.has(S.sp):NRPTS.has(S.sp);
 const MAXP=()=>M.maxp[S.sp]||0;
 function band(k){const h=WH[k];if(!h)return null;const b=h.od[pool()]||null;if(!b)return null;return b.o[Math.min(S.pts,b.o.length-1)]}
 const isGen=h=>h.type==''||/GENERAL/.test(h.desc);
+// Deer split: mule deer or whitetail from the WGFD license description. Any-deer and general licenses show under both.
+const deerKind=h=>{const d=String(h.desc||'');const w=/white-tail/i.test(d),m=/mule/i.test(d);return w&&!m?'w':m&&!w?'m':'b'};
+const dkOk=h=>!(h.sp==='deer'&&S.dk)||deerKind(h)==='b'||deerKind(h)===S.dk;
+const spLabel=()=>S.sp==='deer'&&S.dk?(S.dk==='m'?'Mule deer':'Whitetail'):SP[S.sp];
 function sexOk(sx){if(!S.sx)return true;if(sx==S.sx)return true;return (sx=='E'||sx==''||sx==null)&&S.sx!='E'}
 function seaBook(){return typeof WY_SEASONS==='undefined'?null:(WY_SEASONS[S.sp==='pronghorn'?'antelope':S.sp]||null)}
 function seaRows(h){
@@ -67,7 +71,7 @@ function seaBar(){
   const items=[['','All'],['archery','Archery'],['early','Early'],['regular','Regular'],['late','Late']];
   return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.sea===k?' on':''}" data-sea="${k}">${w}</button>`).join('')}</div><p class="dq">2026 dates. Early opens before Oct 1. Regular opens in October. Late opens Nov 1 or later.</p>`;
 }
-function ok(k){const h=WH[k];if(h.sp!=S.sp)return false;if(!sexOk(h.sx))return false;if(!seaMatch(h))return false;if(!RWUnit.hit([h.area],S.unit))return false;if(!S.red&&h.cls=='reduced')return false;if(!S.gen&&isGen(h))return false;if(pool()=='nrs'&&h.cls=='reduced')return false;return true}
+function ok(k){const h=WH[k];if(h.sp!=S.sp)return false;if(!dkOk(h))return false;if(!sexOk(h.sx))return false;if(!seaMatch(h))return false;if(!RWUnit.hit([h.area],S.unit))return false;if(!S.red&&h.cls=='reduced')return false;if(!S.gen&&isGen(h))return false;if(pool()=='nrs'&&h.cls=='reduced')return false;return true}
 function tie(a,b){const d=RWUnit.sortNum([WH[a.k].area])-RWUnit.sortNum([WH[b.k].area]);if(d)return d;const ta=String(WH[a.k].type),tb=String(WH[b.k].type);if(ta!==tb)return ta<tb?-1:1;return a.k.localeCompare(b.k)}
 function ranked(){const rows=WK.filter(k=>{if(!ok(k))return false;const v=band(k);return v!=null&&v>0}).map(k=>({k,v:band(k)}));
  return RWDraw.byDraw(rows,row=>RWDraw.spanBand(row.k,pool(),usesPts()?S.pts:''),row=>row.v,tie)}
@@ -81,7 +85,7 @@ function title(k){const h=WH[k];const a=isGen(h)?(h.area=='GEN'?'Nonresident gen
  return `${h.cls=='reduced'?'<b class="sx">Reduced price</b> · ':''}${esc(a)} · ${esc(cap(h.desc))}`}
 const ptsWord=()=>usesPts()?`${S.pts} point${S.pts==1?'':'s'}`:'no points used';
 function sxFace(){if(!S.sx)return '';const w=window.RWLong&&RWLong.sexWords?RWLong.sexWords(S.sp):null;if(w&&S.sx==='M')return w.maleOne;if(w&&S.sx==='F')return w.femaleOne;return (SXN[S.sx]||'').toLowerCase()}
-const who=()=>`${SP[S.sp]} · ${S.res=='res'?'Wyoming resident':'Out of state'+(HAS_SPECIAL.has(S.sp)?(S.dr=='nrs'?' · special draw':' · regular draw'):'')} · ${ptsWord()}${sxFace()?' · '+sxFace():''}`;
+const who=()=>`${spLabel()} · ${S.res=='res'?'Wyoming resident':'Out of state'+(HAS_SPECIAL.has(S.sp)?(S.dr=='nrs'?' · special draw':' · regular draw'):'')} · ${ptsWord()}${sxFace()?' · '+sxFace():''}`;
 function bandSeason(){return {y:M.year,kind:'estimate'}}
 function verdictLine(v){if(v==null)return '';const s=bandSeason();return window.RWSeason?RWSeason.label(s.y,s.kind,VERD(v)):VERD(v)}
 function oddsHTML(v){if(!FP)return `<div class="fo lk"><span class="fpn">Verdict band, not an exact percentage</span></div>`;return `<div class="fo"><b>${pct(v)}</b> <span>draw odds with ${ptsWord()}</span></div>`}
@@ -205,13 +209,14 @@ async function drawDetailMap(k){const el=$('dmap');if(!el)return;try{await ensur
   onEachFeature:(f,l)=>{if(String(f.properties.u)===id)on.push(l)}}).addTo(DM);
  on.forEach(l=>l.bindTooltip(id,{permanent:true,direction:'center',className:'ulab'}));
  if(on.length)DM.fitBounds(L.featureGroup(on).getBounds(),{padding:[18,18],maxZoom:9})}
-function sxAvail(){const s=new Set();for(const k of WK){const h=WH[k];if(h.sp==S.sp&&h.sx)s.add(h.sx)}return['M','F','E'].filter(x=>s.has(x))}
-function paint(){document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp==S.sp));
+// Pronghorn: any-antelope licenses can take a buck, so Bucks and Doe or fawn both show, with any-antelope licenses under both.
+function sxAvail(){const s=new Set();for(const k of WK){const h=WH[k];if(h.sp==S.sp&&h.sx&&dkOk(h))s.add(h.sx)}if(S.sp=='pronghorn'&&s.has('E')&&s.has('F'))s.add('M');return['M','F','E'].filter(x=>s.has(x))}
+function paint(){document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp==S.sp&&(b.dataset.dk||'')===(S.sp==='deer'?S.dk:'')));
  document.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('on',b.dataset.res==S.res));
  document.querySelectorAll('[data-dr]').forEach(b=>b.classList.toggle('on',b.dataset.dr==S.dr));
  const av=sxAvail();if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';
  const pick=window.RWLong&&RWLong.sexButtons?RWLong.sexButtons(S.sp,S.sx,av):null;
- if(pick){S.sx=pick.sx;if($('sxbox'))$('sxbox').hidden=!pick.shown;$('sxseg').innerHTML=pick.html;$('sxnote').textContent=pick.note;}
+ if(pick){S.sx=pick.sx;if($('sxbox'))$('sxbox').hidden=!pick.shown;$('sxseg').innerHTML=S.sp=='pronghorn'?pick.html.replace('>Does<','>Doe or fawn<'):pick.html;$('sxnote').textContent=pick.note;}
  else{$('sxseg').innerHTML=['',...av.filter(x=>x!=='E')].map(x=>`<button type="button" data-sx="${x}" class="${S.sx==x?'on':''}">${window.RWLong?RWLong.sexLabel(S.sp,x):SXN[x]}</button>`).join('');$('sxnote').textContent='';if($('sxbox'))$('sxbox').hidden=!(av.includes('M')&&av.includes('F'));}
  $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';paint()});
  $('drawbox').hidden=!(S.res=='nr'&&HAS_SPECIAL.has(S.sp));
@@ -219,14 +224,14 @@ function paint(){document.querySelectorAll('[data-sp]').forEach(b=>b.classList.t
  const np=$('nopts');np.hidden=up;np.textContent=['goat','bison'].includes(S.sp)?`${SP[S.sp]} is a random draw for residents and for hunters from out of state, so points don't count.`:"Residents draw at random for this animal, so points don't count. Hunting from out of state? Tap Out of state to enter your points.";
  $('plbl').textContent=`${HAS_SPECIAL.has(S.sp)&&S.res=='nr'?'5':'4'}. How many ${SP[S.sp].toLowerCase()} preference points do you have?`;
  if(unitCtl){unitCtl.refresh();const el=$('unitq');if(el&&el.value!==S.unit)unitCtl.set(S.unit)}}
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;paint()});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.sp=b.dataset.sp;S.dk=b.dataset.dk||'';paint()});
 document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{S.res=b.dataset.res;paint()});
 document.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{S.dr=b.dataset.dr;paint()});
 $('pm').onclick=()=>{S.pts=Math.max(0,S.pts-1);paint()};$('pp').onclick=()=>{S.pts=Math.min(MAXP(),S.pts+1);paint()};
 $('redp').onchange=e=>S.red=e.target.checked?1:0;$('genl').onchange=e=>S.gen=e.target.checked?1:0;
 $('go').onclick=()=>{S.n=25;showList(1)};
 unitCtl=RWUnit.bind({input:$('unitq'),clear:$('unitclr'),list:$('unitlist'),submit:()=>$('go').click(),onChange:v=>{S.unit=v},getUnits(){const s=[];const seen=new Set();for(const k of WK){if(WH[k].sp!=S.sp)continue;const x=String(WH[k].area);if(seen.has(x))continue;seen.add(x);s.push(x)}return s}});
-if(Q.get('sp')&&SP[Q.get('sp')])S.sp=Q.get('sp');if(Q.get('res')=='nr')S.res='nr';if(Q.get('dr')=='nrs')S.dr='nrs';if(Q.get('pts'))S.pts=+Q.get('pts')||0;if(Q.get('sx'))S.sx=window.RWLong&&RWLong.sexParam?RWLong.sexParam(Q.get('sx')):(Q.get('sx')==='E'?'':Q.get('sx'));if(Q.get('sea'))S.sea=Q.get('sea');if(Q.get('unit'))S.unit=Q.get('unit');
+if(Q.get('sp')&&SP[Q.get('sp')])S.sp=Q.get('sp');if(S.sp==='deer')S.dk=Q.get('dk')==='w'?'w':'m';if(Q.get('res')=='nr')S.res='nr';if(Q.get('dr')=='nrs')S.dr='nrs';if(Q.get('pts'))S.pts=+Q.get('pts')||0;if(Q.get('sx'))S.sx=window.RWLong&&RWLong.sexParam?RWLong.sexParam(Q.get('sx')):(Q.get('sx')==='E'?'':Q.get('sx'));if(Q.get('sea'))S.sea=Q.get('sea');if(Q.get('unit'))S.unit=Q.get('unit');
 if(Q.get('ord')==='hard'||Q.get('ord')==='easy')S.ord=Q.get('ord');if(Q.get('tab')==='map')S.tab='map';
 paint();if(Q.get('go'))showList();if(Q.get('k')&&WH[Q.get('k')])showDetail(Q.get('k'));
 window.RWFindRefresh=function(){const det=$('detail'),out=$('out');if(det&&!det.hidden)return;if(out&&!out.hidden)showList()};

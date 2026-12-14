@@ -25,7 +25,8 @@ const sheepOK=h=>!SK||h.pool=='sheep-'+SK;
 const spName=()=>SK?(SK=='d'?'Desert bighorn':'Rocky Mountain bighorn'):SP[S.sp];
 // Arizona elk: step 2 (Bulls / Cows / Show me all) is the only bull or cow question. The old hunt-type row is hidden for elk,
 // and elk is searched across all hunt types, so any-elk tags show under both Bulls and Cows.
-const elkAll=()=>S.sp=='elk';
+const elkAll=()=>S.sp=='elk'||S.sp=='deer';
+// Elk and deer ask bull/cow (buck/doe) once in step 2, then list every hunt of that sex across all hunt types.
 let elkAnyOnly=false;
 let unitCtl=null;
 function azUnits(k){const h=AH[k];return [].concat(h.u||[], h.area||[])}
@@ -59,7 +60,7 @@ function pickSexPool(sp, sx){const all=poolsOf(sp);const exact=all.filter(pl=>po
 const avail=h=>(h.t!='youth'||S.yo)&&(h.t!='champ'||S.champ);
 const wOK=h=>!S.w||h.w==S.w;
 function azDateLine(h){return h&&h.d?(h.dr=='S'?'2027 dates: ':'2026 dates: ')+h.d:'Dates: see AZGFD regulations'}
-function azSeaBar(){const items=[['','All'],['A','Archery'],['M','Muzzleloader'],['R','Rifle']];
+function azSeaBar(){const items=[['','All'],['A','Archery'],['M','Muzzleloader'],['R','General']];
  return `<div class="vbar" role="group" aria-label="Season">${items.map(([k,w])=>`<button type="button" class="vb${S.w===k?' on':''}" data-azsea="${k}">${w}</button>`).join('')}</div><p class="dq">Season dates are printed on each hunt, from the AZGFD hunt tables.</p>`}
 function odds(k){const h=AH[k];if(!h.od)return null;const b=h.od[S.res];if(!b)return null;return b.o[Math.min(S.pts,MAXP)]}
 function tie(a,b){const d=RWUnit.sortNum(azUnits(a.k))-RWUnit.sortNum(azUnits(b.k));if(d)return d;const da=String(AH[a.k].d||''),db=String(AH[b.k].d||'');if(da!==db)return da<db?-1:1;return String(AH[a.k].n).localeCompare(String(AH[b.k].n),undefined,{numeric:true})}
@@ -86,8 +87,8 @@ function hWhat(k){const h=AH[k];if(h.legal=='Antlered whitetail deer')return 'a 
 // Arizona has no mule-deer-only muzzleloader hunts: every muzzleloader deer hunt is "Any antlered deer" (mule deer or whitetail)
 // or "Antlered whitetail deer". So "Antlered mule deer" + Muzzleloader lists the "Any antlered deer" muzzleloader hunts, with a note.
 const XP={'deer-mule':{M:'deer-ad'}};
-const plOK=h=>{if(!sheepOK(h))return false;if(elkAll()){if(elkAnyOnly&&!wide&&!S.sx)return h.pool=='elk-any';if(h.sp)return h.sp=='elk';const m=PL[h.pool];return !!(m&&m[0]=='elk')}if(wide){if(h.sp)return h.sp===S.sp;const meta=PL[h.pool];return !!(meta&&meta[0]===S.sp)}return h.pool==S.pl||(!!S.w&&(XP[S.pl]||{})[S.w]==h.pool)};
-const xpNote=()=>S.pl=='deer-mule'&&S.w=='M'?'<p class="dq"><b>Muzzleloader mule deer:</b> AZGFD has no muzzleloader hunts for mule deer only. These muzzleloader hunts are for any antlered deer, so a mule deer buck (or a whitetail buck) is legal.</p>':''
+const plOK=h=>{if(!sheepOK(h))return false;if(elkAll()){if(S.sp=='elk'&&elkAnyOnly&&!wide&&!S.sx)return h.pool=='elk-any';if(h.sp)return h.sp==S.sp;const m=PL[h.pool];return !!(m&&m[0]==S.sp)}if(wide){if(h.sp)return h.sp===S.sp;const meta=PL[h.pool];return !!(meta&&meta[0]===S.sp)}return h.pool==S.pl||(!!S.w&&(XP[S.pl]||{})[S.w]==h.pool)};
+const xpNote=()=>!elkAll()&&S.pl=='deer-mule'&&S.w=='M'?'<p class="dq"><b>Muzzleloader mule deer:</b> AZGFD has no muzzleloader hunts for mule deer only. These muzzleloader hunts are for any antlered deer, so a mule deer buck (or a whitetail buck) is legal.</p>':''
 const ptsWord=()=>`${S.pts} point${S.pts==1?'':'s'}`;
 const nextDraw=h=>h.dr=='M'?'2027 elk and pronghorn draw':h.dr=='F'?'2027 fall draw':'next spring draw';
 function bandSeason(k){const h=k&&AH[k];if(!h||!window.RWSeason)return {y:null,kind:'estimate'};const named=RWSeason.maxYear(nextDraw(h));if(named)return {y:named,kind:'estimate'};const onHunt=RWSeason.maxYear(h.d);return {y:onHunt==null?null:onHunt+1,kind:'estimate'}}
@@ -154,7 +155,7 @@ function lsOrder(rows){if(!(window.RWLong&&RWLong.allLong(rows)))return rows;if(
 function showList(){const o=$('out');$('detail').hidden=true;o.hidden=false;
  if(S.sp=='bear'){o.innerHTML=`<h2 id="lt">Black bear</h2>${bearNote()}${fbA('find')}`;return}
  const r=lsOrder(ranked()),nh=noHist(),oR=otcRows();
- const typeLabel=elkAll()?(wide?'all hunt types':elkAnyOnly&&!S.sx?'Any elk':S.sx=='F'?'Cow tags, plus any-elk tags':'Bull tags, plus any-elk tags'):wide?'all hunt types':PSHORT[S.pl];
+ const typeLabel=elkAll()?(wide?'all hunt types':S.sp=='deer'?(S.sx=='F'?'Doe tags, plus any-deer tags':'Buck tags, plus any-deer tags'):elkAnyOnly&&!S.sx?'Any elk':S.sx=='F'?'Cow tags, plus any-elk tags':'Bull tags, plus any-elk tags'):wide?'all hunt types':PSHORT[S.pl];
  // Cows, Does, and Bulls set the sex and a hunt type whose name already says it.
  // Skip the extra male or female word in that case. Show me all, and a type that
  // does not name cow, doe, bull, buck, ram, ewe, or antlerless, still keep it.
@@ -313,10 +314,10 @@ function litSex(){
 function markSex(){
   const lit=litSex(), seg=$('sxseg');
   if(!seg)return;
-  seg.querySelectorAll('[data-sx]').forEach(b=>b.classList.toggle('on', lit!==null&&b.dataset.sx===lit));
+  seg.querySelectorAll('[data-sx]').forEach(b=>b.classList.toggle('on', lit===null?b.dataset.sx==='':b.dataset.sx===lit));
 }
 const wsOf=pl=>[...new Set([...AHk.filter(k=>AH[k].pool==pl).map(k=>AH[k].w),...Object.keys(XP[pl]||{})])];
-function sync(){if(elkAll()&&!wide&&!S.sx){if(S.pl=='elk-cow')S.sx='F';else if(S.pl=='elk-any')elkAnyOnly=true;else S.sx='M'}if(!elkAll())elkAnyOnly=false;const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';const sp2=S.sp=='bear'?[]:poolsOf(S.sp);if(S.sp!='bear'&&(!PL[S.pl]||PL[S.pl][0]!=S.sp))S.pl=sp2[0];if(!wide&&S.sx&&S.sp!='bear'&&!poolHasExact(S.pl,S.sx)){const next=pickSexPool(S.sp,S.sx);if(next)S.pl=next}
+function sync(){if(elkAll()&&!wide&&!S.sx){if(S.pl=='elk-cow'||S.pl=='deer-al')S.sx='F';else if(S.pl=='elk-any')elkAnyOnly=true;else S.sx='M'}if(S.sp!='elk')elkAnyOnly=false;const av=sxAvail(S.sp);if(window.RWLong&&RWLong.sexParam)S.sx=RWLong.sexParam(S.sx);if(S.sx&&!av.includes(S.sx))S.sx='';const sp2=S.sp=='bear'?[]:poolsOf(S.sp);if(S.sp!='bear'&&(!PL[S.pl]||PL[S.pl][0]!=S.sp))S.pl=sp2[0];if(!wide&&S.sx&&S.sp!='bear'&&!poolHasExact(S.pl,S.sx)){const next=pickSexPool(S.sp,S.sx);if(next)S.pl=next}
  const bear=S.sp=='bear';$('form2').hidden=bear;
  if(!bear){const pick=window.RWLong&&RWLong.sexButtons?RWLong.sexButtons(S.sp,S.sx,av):null;
  if(pick){S.sx=pick.sx;if($('sxbox'))$('sxbox').hidden=!pick.shown;$('sxseg').innerHTML=pick.html;$('sxnote').textContent=pick.note;}
@@ -325,13 +326,17 @@ function sync(){if(elkAll()&&!wide&&!S.sx){if(S.pl=='elk-cow')S.sx='F';else if(S
  // Show me all stays lit only when wide is on.
  markSex();
  $('sxseg').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{S.sx=b.dataset.sx;S.vd='';wide=!S.sx;elkAnyOnly=false;sync()});
-  $('pools').innerHTML=sp2.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}</button>`).join('');
+  // Hide a hunt type that is youth-only when the hunter is not a youth (for example fall javelina).
+  const sp2v=sp2.filter(k=>S.yo||AHk.some(x=>AH[x].pool==k&&AH[x].t!=='youth'));if(!wide&&!elkAll()&&sp2v.length&&!sp2v.includes(S.pl)){S.pl=sp2v[0]}
+  $('pools').innerHTML=sp2v.map(k=>`<button data-pl="${k}" class="${!wide&&k==S.pl?'on':''}">${PSHORT[k]}</button>`).join('');
   $('pools').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{S.pl=b.dataset.pl;S.w='';wide=false;sync()});
-  if($('plbox'))$('plbox').hidden=elkAll()||(S.sp=='sheep'&&!!SK);
+  if($('plbox'))$('plbox').hidden=elkAll()||(S.sp=='sheep'&&!!SK)||sp2v.length<=1;
   azRenumber();
   const n=wide?AHk.filter(k=>AH[k].sp==S.sp&&(AH[k].t!=='youth'||S.yo)&&(AH[k].t!=='champ'||S.champ)).length:AHk.filter(k=>AH[k].pool==S.pl).length;$('pnote').textContent=wide?`Showing every hunt type for this animal. ${n} draw hunt${n==1?'':'s'} in the current AZGFD booklet. Pick a hunt type below to narrow the list.`:`${PL[S.pl][1]}: ${n} draw hunt${n==1?'':'s'} in the current AZGFD booklet. Uses your ${SP[S.sp].toLowerCase()} bonus points.`;
-  const ws=elkAll()?[...new Set(AHk.filter(k=>AH[k].sp=='elk'&&plOK(AH[k])&&sxOK(k)).map(k=>AH[k].w))]:wsOf(S.pl);if(S.w&&!ws.includes(S.w))S.w='';
-  $('wseg').innerHTML=`<button data-w="" class="${S.w==''?'on':''}">Any</button>`+['R','A','M','H','S'].filter(w=>ws.includes(w)).map(w=>`<button data-w="${w}" class="${S.w==w?'on':''}">${{R:'General',A:'Archery',M:'Muzzleloader',H:'HAM',S:'Shotgun shooting shot'}[w]}</button>`).join('');
+  const ws=elkAll()?[...new Set(AHk.filter(k=>AH[k].sp==S.sp&&plOK(AH[k])&&sxOK(k)).map(k=>AH[k].w))]:wsOf(S.pl);
+  // Drop a weapon that has no drawable hunt for this residency (for example archery turkey for out of state).
+  const wsLive=ws.filter(w=>AHk.some(k=>{const h=AH[k];const inPick=elkAll()?h.sp==S.sp&&plOK(h)&&sxOK(k):(h.pool==S.pl||(XP[S.pl]||{})[w]==h.pool);return inPick&&h.w==w&&(h.t!=='youth'||S.yo)&&oddsAtPts(k,MAXP)>0}));ws.length=0;ws.push(...wsLive);if(S.w&&!ws.includes(S.w))S.w='';
+  if($('wbox'))$('wbox').hidden=ws.length<2;$('wseg').innerHTML=`<button data-w="" class="${S.w==''?'on':''}">All hunts</button>`+['R','A','M','H','S'].filter(w=>ws.includes(w)).map(w=>`<button data-w="${w}" class="${S.w==w?'on':''}">${{R:'General',A:'Archery',M:'Muzzleloader',H:'HAM',S:'Shotgun shooting shot'}[w]}</button>`).join('');
   $('wseg').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.w=b.dataset.w;sync()})}
  document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x.dataset.sp==(S.sp=='sheep'&&SK?'sheep-'+SK:S.sp)));document.querySelectorAll('[data-res]').forEach(x=>x.classList.toggle('on',x.dataset.res==S.res));
  document.querySelectorAll('[data-yo]').forEach(x=>x.classList.toggle('on',+x.dataset.yo==S.yo));$('pv').textContent=S.pts;$('champ').checked=!!S.champ;if($('ynote'))$('ynote').hidden=!S.yo;
