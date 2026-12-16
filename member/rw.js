@@ -19,6 +19,11 @@ if(!document.getElementById('rw-pass-style')){
 }
 const me_=document.currentScript;
 const ROOT=me_.src.replace(/member\/rw\.js(\?.*)?$/,'');
+// UnitIQ phone app: the iPhone and Android apps add "UnitIQApp/" to the browser name. Load the app look
+// (member/app-mode.js) unless the app already ran this version itself. Normal browsers skip this line.
+try{ if(/UnitIQApp\//.test(navigator.userAgent) && window.__unitiqAppMode!=='2.0' && !document.getElementById('unitiq-app-mode-js')){
+  const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261215a';
+  (document.head||document.documentElement).appendChild(am); } }catch(e){}
 const API=window.RW_API!=null?window.RW_API:'https://api.rokwilder.com';
 const EXACT=new Set(['co','ut','az','wy','id','nv','mt','nm']);
 const TROPHY=new Set(['co','ut','az','wy','id','nv','mt']);
