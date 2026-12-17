@@ -1,15 +1,17 @@
-/* UnitIQ app mode, version 2.0 (preview Dec 15 2026). Runs only inside the UnitIQ iPhone and Android apps.
+/* UnitIQ app mode, version 2.1 (v1.1 preview Dec 17 2026). Runs only inside the UnitIQ iPhone and Android apps.
    The apps inject it at document start. The website also loads it (member/rw.js) when the browser name has "UnitIQApp/",
-   so it still runs if an app build failed to inject it. In a normal browser it does nothing.
-   1. App look: no website top nav or footer, a small UnitIQ bar on top, a big bottom tab bar
-      (Find Your Hunt, Planner, Maps, Account), and a big Log in button when logged out.
-   2. No buying inside the app: sales pages go to the app home, buy links, prices and Full Pass sales text are hidden.
-      Scouting Packages a member already owns still open (Account tab, My Packages).
-   3. Phone GPS for the blue dot. 4. GPX, KML, PDF and calendar files go to the share sheet.
-   5. Remembers the last login email on the phone. 6. Push hook for later (off). */
+   so live app installs automatically upgrade to 2.1 without waiting for a store rebuild. In a normal browser it does nothing.
+   1. App look: no website top nav or footer, a small UnitIQ bar on top, a big 5-tab bottom bar
+      (Find Hunt, Planner, Maps, Scouting, Account), and a big Log in button when logged out.
+   2. Info-only Scouting tab: Scouting Packages and Field Scouting info pages (no prices, no buy buttons, no external checkout links).
+   3. Owned packages under Account: clean My Packages cards with plain-English open buttons + Offline Maps shortcut,
+      and a helpful info-only empty state when a member has no packages yet.
+   4. No buying inside the app: sales pages go to the app home, buy links, prices and Full Pass sales text are hidden.
+   5. Phone GPS for the blue dot. 6. GPX, KML, PDF and calendar files go to the share sheet.
+   7. Remembers the last login email on the phone. 8. Push hook for later (off). */
 (function unitiqAppMode() {
   'use strict';
-  if (window.__unitiqAppMode === '2.0') return;
+  if (window.__unitiqAppMode === '2.1') return;
   if (!document.documentElement) {
     var mo = new MutationObserver(function () { if (document.documentElement) { mo.disconnect(); unitiqAppMode(); } });
     mo.observe(document, { childList: true });
@@ -17,8 +19,8 @@
   }
   var host = location.hostname;
   if (!/(^|\.)rokwilder\.com$/.test(host)) return;
-  var oldRan = !!window.__unitiqAppMode; // an older app build already ran version 1.0 on this page
-  window.__unitiqAppMode = '2.0';
+  var oldRan = !!window.__unitiqAppMode; // an older app build (1.0 or 2.0) already ran on this page
+  window.__unitiqAppMode = '2.1';
   var root = document.documentElement;
   root.classList.add('rw-native', 'rw-app2');
 
@@ -31,6 +33,7 @@
   var DELVIEW = /[?&]uqdel=1(&|$)/.test(location.search); // Account tab > Delete my account
   // Pages that sell things, or that only advertise the app. Inside the app they go straight to the app home.
   var SALES_PAGE = /^\/(index\.html|pricing\.html|buy\.html|packages\.html|plan\.html|unitiq\.html|samples\.html)?$/i;
+  var INFO_PAGE = /^\/member\/(scouting-packages|field-scouting)\.html$/i;
   var BLOCK_HOST = /(^|\.)(checkout|billing|buy)\.stripe\.com$/i;
   var LEGAL = /^\/(terms|privacy|refund)\.html$/i;
   if (SALES_PAGE.test(PATH)) { location.replace(HOME); return; }
@@ -40,31 +43,44 @@
     // hide buy pieces
     '.rw-native .rw-cart,.rw-native .rw-fp-cta,.rw-native .renew,.rw-native .fpp,.rw-native .price,.rw-native [data-rw-sale],',
     '.rw-native #getapp,.rw-native #bill,.rw-native #pkg,.rw-native .appbar,',
-    '.rw-native a[href*="pricing.html"],.rw-native a[href*="buy.html"],.rw-native a[href*="packages.html"],.rw-native a[href*="plan.html"],.rw-native a[href*="samples.html"],',
+    '.rw-native a[href*="pricing.html"],.rw-native a[href*="buy.html"],.rw-native a[href*="packages.html"]:not([href*="scouting-packages.html"]),.rw-native a[href*="plan.html"],.rw-native a[href*="samples.html"],',
     '.rw-native a[href*="checkout.stripe.com"],.rw-native a[href*="billing.stripe.com"],.rw-native a[href*="buy.stripe.com"],',
     '.rw-native [data-rw-state],.rw-native .rw-test,.rw-native .rw-hide-in-app{display:none!important}',
     // no website nav or footer, no duplicate shortcut buttons (they are tabs now), no "back to UnitIQ" lines
     '.rw-app2 body>header,.rw-app2 body>footer,.rw-app2 .apptools,.rw-app2 .backline{display:none!important}',
-    '.rw-app2 body{font-size:19px;padding-top:calc(env(safe-area-inset-top) + 56px);padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}',
+    '.rw-app2 body{font-size:19px;padding-top:calc(env(safe-area-inset-top) + 56px);padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}',
     '.rw-app2 main{padding-top:.6rem}',
     '.rw-app2 .bigbtn,.rw-app2 .btn,.rw-app2 button{min-height:54px}',
     // top bar
     '#uq-top{position:fixed;left:0;right:0;top:0;z-index:99990;background:#141612;border-bottom:2px solid #c8792f;padding:env(safe-area-inset-top) 16px 0;height:calc(env(safe-area-inset-top) + 54px);box-sizing:border-box;display:flex;align-items:center;gap:10px;color:#efe8d8}',
-    '#uq-top svg{width:34px;height:34px;flex:0 0 auto}#uq-top b{font-size:21px;letter-spacing:.02em}#uq-top span{font-size:17px;color:#b9b19e;margin-left:auto}',
-    // bottom tabs
+    '#uq-top svg{width:34px;height:34px;flex:0 0 auto}#uq-top b{font-size:21px;letter-spacing:.02em}#uq-top span{font-size:16px;color:#b9b19e;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    // bottom 5-tab bar (fits 390px cleanly on one line per tab)
     '#uq-tabs{position:fixed;left:0;right:0;bottom:0;z-index:99990;background:#1d1f1b;border-top:1px solid #41453b;display:flex;padding-bottom:env(safe-area-inset-bottom)}',
-    '#uq-tabs a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:84px;color:#d9d2c1;text-decoration:none;font:700 15px/1.15 -apple-system,system-ui,Roboto,sans-serif;text-align:center;padding:6px 2px}',
-    '#uq-tabs a svg{width:30px;height:30px}#uq-tabs a[aria-current=page]{color:#e8913f;background:#262922;box-shadow:inset 0 3px 0 #e8913f}',
-    // login card
+    '#uq-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;color:#d9d2c1;text-decoration:none;font:700 13px/1.15 -apple-system,system-ui,Roboto,sans-serif;text-align:center;padding:6px 2px;white-space:nowrap}',
+    '#uq-tabs a svg{width:26px;height:26px;flex:0 0 auto}#uq-tabs a[aria-current=page]{color:#e8913f;background:#262922;box-shadow:inset 0 3px 0 #e8913f}',
+    // login & primary buttons
     '.uq-login{margin:14px 0 18px;padding:18px 16px;border-radius:14px;background:#262922;border:2px solid #c8792f}',
     '.uq-login h2{margin:0 0 6px;font-size:24px}.uq-login p{margin:0 0 12px;font-size:18px;line-height:1.4;color:#d9d2c1}',
-    '.uq-btn{display:block;box-sizing:border-box;width:100%;text-align:center;padding:17px 14px;min-height:62px;border-radius:12px;background:#e8913f;color:#141612!important;font:800 22px/1.2 -apple-system,system-ui,Roboto,sans-serif;text-decoration:none;border:0}',
-    '.uq-btn.o{background:#2a2d26;color:#efe8d8!important;border:2px solid #5a5f52;font-size:19px;font-weight:700}',
+    '.uq-btn{display:block;box-sizing:border-box;width:100%;text-align:center;padding:16px 14px;min-height:58px;border-radius:12px;background:#e8913f;color:#141612!important;font:800 20px/1.2 -apple-system,system-ui,Roboto,sans-serif;text-decoration:none;border:0}',
+    '.uq-btn.o{background:#2a2d26;color:#efe8d8!important;border:2px solid #5a5f52;font-size:18px;font-weight:700}',
+    // Account & My Packages cards
     '.uq-acct{margin-top:22px}.uq-acct h2{font-size:24px;margin:20px 0 8px}.uq-acct .uq-btn{margin:10px 0}.uq-acct p{font-size:18px}',
+    '.rw-app2 .pkg{background:#262922;border:1px solid #4d5246;border-radius:14px;padding:16px;margin:12px 0}',
+    '.rw-app2 .pkg h3{font-size:21px;line-height:1.25;margin:0 0 6px;color:#efe8d8}',
+    '.rw-app2 .pkg .uq-pkg-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:15px;color:#b9b19e}',
+    '.rw-app2 .pkg .bigbtn{font-size:17px;line-height:1.25;padding:14px 12px;margin-top:9px;border-radius:10px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}',
+    '.rw-app2 .pkg .bigbtn .fine2{font-size:14px;font-weight:700;color:#141612!important;opacity:.85}',
+    '.rw-app2 .pkg .bigbtn.o{background:#1d1f1b;border:2px solid #5a5f52;color:#efe8d8!important}',
+    '.uq-pkg-sub{margin:4px 0 10px;font-size:16px;line-height:1.45;color:#b9b19e}',
+    '.uq-empty-pkg{background:#23261f;border:1px solid #454a3e;border-radius:14px;padding:16px;margin:10px 0 14px}',
+    '.uq-empty-pkg p{margin:0 0 10px;font-size:17px;line-height:1.48;color:#d9d2c1}',
+    '.uq-empty-pkg .uq-btn{margin:9px 0 0}',
     '.rw-native .rw-app-note{margin:10px 0;padding:12px 14px;border-radius:10px;background:#2a2d26;color:#e9e4d8;border:1px solid #41453b;font-size:17px;line-height:1.4}',
     // delete view: on the home page with ?uqdel=1, show only the delete steps
     '.uq-delview main>*:not(#acct){display:none!important}.uq-delview #acct{display:block!important;margin-top:0}'
   ].join('');
+  var oldSt = document.getElementById('unitiq-app-mode-2');
+  if (oldSt) oldSt.remove();
   var st = document.createElement('style'); st.id = 'unitiq-app-mode-2'; st.textContent = css;
   (document.head || root).appendChild(st);
 
@@ -79,12 +95,14 @@
     find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     maps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+    scout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg>',
     acct: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c1.4-3.8 4.4-5.5 8-5.5s6.6 1.7 8 5.5"/></svg>'
   };
   var TABS = [
-    { id: 'find', label: 'Find Your Hunt', href: HOME, match: /^\/member\/app\.html$|^\/find\.html$|^\/(utah|arizona|wyoming|idaho|nevada|montana|newmexico|colorado)\//i },
+    { id: 'find', label: 'Find Hunt', href: HOME, match: /^\/member\/app\.html$|^\/find\.html$|^\/(utah|arizona|wyoming|idaho|nevada|montana|newmexico|colorado)\//i },
     { id: 'plan', label: 'Planner', href: '/hunt-planner.html', match: /^\/hunt-planner\.html$/i },
     { id: 'maps', label: 'Maps', href: '/member/offline.html', match: /^\/member\/offline\.html$/i },
+    { id: 'scout', label: 'Scouting', href: '/member/scouting-packages.html', match: /^\/member\/(scouting-packages|field-scouting)\.html$/i },
     { id: 'acct', label: 'Account', href: '/account.html', match: /^\/(account|login|delete-account|privacy|terms|refund|feedback)\.html$|^\/member\/(alerts|unsubscribe)\.html$/i }
   ];
   function currentTab() {
@@ -92,12 +110,19 @@
     for (var i = 0; i < TABS.length; i++) if (TABS[i].match.test(PATH)) return TABS[i].id;
     return '';
   }
-  var TITLES = { find: 'Find Your Hunt', plan: 'Planner', maps: 'Maps', acct: 'Account' };
+  function topTitle(cur) {
+    if (PATH === '/member/scouting-packages.html') return 'Scouting Packages';
+    if (PATH === '/member/field-scouting.html') return 'Field Scouting';
+    var map = { find: 'Find Your Hunt', plan: 'Planner', maps: 'Maps', scout: 'Scouting', acct: 'Account' };
+    return map[cur] || '';
+  }
   function drawChrome() {
-    if (!document.body || document.getElementById('uq-tabs')) return;
+    if (!document.body) return;
+    var oldTop = document.getElementById('uq-top'); if (oldTop) oldTop.remove();
+    var oldNav = document.getElementById('uq-tabs'); if (oldNav) oldNav.remove();
     var cur = currentTab();
     var top = document.createElement('div'); top.id = 'uq-top';
-    top.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#3c5a3a"/><path d="M4 30c6-4 10-4 16 0s10 4 16 0M4 22c6-4 10-4 16 0s10 4 16 0" stroke="#6f8d5f" stroke-width="1.6" fill="none"/><circle cx="29" cy="11" r="5" fill="#e8913f"/><path d="M17 31s-7-7.5-7-12.5a7 7 0 0 1 14 0C24 23.5 17 31 17 31z" fill="#efe3c6"/><circle cx="17" cy="18.5" r="2.6" fill="#3c5a3a"/></svg><b>UnitIQ</b><span>' + (TITLES[cur] || '') + '</span>';
+    top.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#3c5a3a"/><path d="M4 30c6-4 10-4 16 0s10 4 16 0M4 22c6-4 10-4 16 0s10 4 16 0" stroke="#6f8d5f" stroke-width="1.6" fill="none"/><circle cx="29" cy="11" r="5" fill="#e8913f"/><path d="M17 31s-7-7.5-7-12.5a7 7 0 0 1 14 0C24 23.5 17 31 17 31z" fill="#efe3c6"/><circle cx="17" cy="18.5" r="2.6" fill="#3c5a3a"/></svg><b>UnitIQ</b><span>' + topTitle(cur) + '</span>';
     var nav = document.createElement('nav'); nav.id = 'uq-tabs'; nav.setAttribute('aria-label', 'UnitIQ');
     nav.innerHTML = TABS.map(function (t) {
       return '<a href="' + t.href + '"' + (t.id === cur ? ' aria-current="page"' : '') + '>' + ICON[t.id] + '<span>' + t.label + '</span></a>';
@@ -164,10 +189,74 @@
     return '<h2>Help</h2><p><a href="mailto:support@rokwilder.com">support@rokwilder.com</a></p>' +
       '<a class="uq-btn o" href="/privacy.html">Privacy</a><a class="uq-btn o" href="/terms.html">Terms</a>';
   }
+  function friendlyFileLabel(href, origText) {
+    var u; try { u = new URL(href, location.href); } catch (e) { u = null; }
+    var fname = (u && u.searchParams.get('f')) || origText || '';
+    var sizeMatch = origText.match(/\([^)]+\)/);
+    var sizeHtml = sizeMatch ? ' <span class="fine2">' + sizeMatch[0] + '</span>' : '';
+    if (/\.pdf$/i.test(fname)) return 'Open Scouting Plan (PDF)' + sizeHtml;
+    if (/\.gpx$/i.test(fname)) return 'Open Waypoints for your mapping app (GPX)' + sizeHtml;
+    if (/\.(kml|kmz)$/i.test(fname)) return 'Open Map Pins (KML)' + sizeHtml;
+    return 'Open ' + fname + sizeHtml;
+  }
+  function polishAccountPackages() {
+    if (PATH !== '/account.html') return;
+    var h2 = document.getElementById('packages');
+    if (!h2 || h2.dataset.uqPolished === '1') return;
+    h2.dataset.uqPolished = '1';
+    var box = document.getElementById('box'); if (!box) return;
+    var pkgs = box.querySelectorAll('.pkg');
+    if (pkgs.length > 0) {
+      var sub = document.createElement('p');
+      sub.className = 'uq-pkg-sub';
+      sub.textContent = 'Tap any file below to open it on your phone or send waypoints to your mapping app.';
+      h2.parentNode.insertBefore(sub, h2.nextSibling);
+      pkgs.forEach(function (card) {
+        var links = card.querySelectorAll('a[href*="/api/packages/download"]');
+        var hasMapPins = false;
+        links.forEach(function (a) {
+          var href = a.getAttribute('href') || '';
+          if (/\.(gpx|kml|kmz)(&|$)/i.test(href)) hasMapPins = true;
+          a.innerHTML = friendlyFileLabel(href, (a.textContent || '').trim());
+        });
+        var firstP = card.querySelector('p');
+        if (firstP && /^Bought\s+/i.test(firstP.textContent || '')) {
+          var meta = document.createElement('div');
+          meta.className = 'uq-pkg-meta';
+          var pill = links.length > 0
+            ? '<span class="pill ok">Ready to open</span>'
+            : '<span class="pill no">Being prepared</span>';
+          meta.innerHTML = pill + '<span>' + firstP.textContent.replace(/^Bought\s+/i, 'Added ') + '</span>';
+          firstP.parentNode.replaceChild(meta, firstP);
+        }
+        if (hasMapPins && !card.querySelector('.uq-map-shortcut')) {
+          var m = document.createElement('a');
+          m.className = 'bigbtn o uq-map-shortcut';
+          m.href = '/member/offline.html';
+          m.textContent = 'View pins on Offline Maps';
+          card.appendChild(m);
+        }
+      });
+    } else {
+      // Clean empty state with info-only links (no prices, no buy buttons)
+      var next = h2.nextElementSibling;
+      if (next && next.tagName === 'P' && /no packages yet/i.test(next.textContent || '')) next.remove();
+      var empty = document.createElement('div');
+      empty.className = 'uq-empty-pkg';
+      empty.innerHTML =
+        '<p><b>No scouting packages on your account yet.</b></p>' +
+        '<p>When you have a done-for-you scouting package or field scouting report, your written plan, maps, and waypoints show up right here so you can open them on your phone.</p>' +
+        '<a class="uq-btn o" href="/member/scouting-packages.html">What comes in a Scouting Package</a>' +
+        '<a class="uq-btn o" href="/member/field-scouting.html">About Field Scouting</a>';
+      h2.parentNode.insertBefore(empty, h2.nextSibling);
+    }
+  }
   function accountExtras() {
     if (PATH === '/account.html') {
       account().then(function (a) {
-        if (!a || !a.loggedIn || document.getElementById('uq-acct')) return;
+        if (!a || !a.loggedIn) return;
+        polishAccountPackages();
+        if (document.getElementById('uq-acct')) return;
         var box = document.getElementById('box'); if (!box) return;
         var d = document.createElement('div'); d.className = 'uq-acct'; d.id = 'uq-acct';
         d.innerHTML = '<h2>Phone tools</h2><a class="uq-btn o" href="/member/alerts.html">Email alerts</a><a class="uq-btn o" href="/member/offline.html">Maps for no signal</a>' +
@@ -194,7 +283,7 @@
   }
 
   // ---------- 2. Sweep the page for sales lines ----------
-  var BUY_LINK = /(pricing|buy|packages|plan|samples)\.html|stripe\.com/i;
+  var BUY_LINK = /(^|\/)(pricing|buy|packages|plan|samples)\.html|stripe\.com/i;
   var CTA_TEXT = /^(get the full pass|see pricing|full pass pricing|get a scouting package|unlock with full pass|package details|pricing|checkout|resume checkout|preview another package|manage billing or cancel)$/i;
   var MONEY = /\$\s?\d/;
   var MONEY_CTX = /(full pass|founding|package|scouting|renew|a year|\/yr|price|pricing|sale|sold|starting at)/i;
@@ -218,25 +307,29 @@
       for (var n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) hide(n);
     });
     document.querySelectorAll('#box .pkg').forEach(function (p) { p.classList.remove('rw-hide-in-app'); });
+    polishAccountPackages();
   }
   function sweep(scope) {
     var s = scope && scope.querySelectorAll ? scope : document;
     var legal = LEGAL.test(PATH);
+    var info = INFO_PAGE.test(PATH);
     s.querySelectorAll('a,button').forEach(function (el) {
-      if (el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct')) return;
+      if (el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.uq-seg,.uq-empty-pkg')) return;
       var h = el.getAttribute('href') || '';
       var t = (el.textContent || '').trim().replace(/\s+/g, ' ');
       if (/(^|\/)unitiq\.html/i.test(h)) { el.setAttribute('href', HOME); return; }
+      // Never hide our own app-only info pages (/member/scouting-packages.html)
+      if (/^\/?member\/(scouting-packages|field-scouting)\.html/i.test(h)) return;
       var isBuy = BUY_LINK.test(h) || CTA_TEXT.test(t) || el.hasAttribute('data-rw-sale');
       if (isBuy && !el.classList.contains('rw-hide-in-app')) {
         if (/full pass/i.test(t) && !el.closest('nav,header,.nav,.rw-nav')) addNote(el);
         hide(el);
       }
     });
-    if (legal) return;
+    if (legal || info) return;
     s.querySelectorAll('p,li,span,small,div,td,em,strong,b,h3').forEach(function (el) {
       if (!leafy(el) || el.classList.contains('rw-hide-in-app') || el.classList.contains('rw-app-note')) return;
-      if (el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.pkg')) return;
+      if (el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.uq-empty-pkg,.pkg')) return;
       var t = el.textContent || '';
       if (t.length > 400) return;
       if ((MONEY.test(t) && MONEY_CTX.test(t)) || SALES_TEXT.test(t)) hide(el);
@@ -246,7 +339,7 @@
     var w = document.createTreeWalker(s === document ? document.body : s, NodeFilter.SHOW_TEXT, null), n, hits = [];
     while ((n = w.nextNode())) { if (/full pass|founding hunter/i.test(n.nodeValue)) hits.push(n); }
     hits.forEach(function (tn) {
-      var el = tn.parentElement; if (!el || el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.rw-app-note,script,style')) return;
+      var el = tn.parentElement; if (!el || el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.uq-empty-pkg,.rw-app-note,script,style')) return;
       var box = el.closest('p,li,label,h2,h3,h4,td,button,a,small,span,div') || el;
       if ((box.textContent || '').length > 300) { var sp = document.createElement('span'); tn.parentNode.insertBefore(sp, tn); sp.appendChild(tn); box = sp; }
       hide(box);
@@ -272,10 +365,10 @@
     if (BLOCK_HOST.test(u.hostname) || (site && SALES_PAGE.test(u.pathname))) {
       ev.preventDefault(); ev.stopPropagation(); if (PATH !== HOME) location.href = HOME; return;
     }
-    if (oldRan) return; // version 1.0 already handles files on this page
+    if (oldRan) return; // version 1.0/2.0 already handles files on this page
     if (isFileLink(a, u)) { ev.preventDefault(); ev.stopPropagation(); shareFile(a, u); }
   }, true);
-  if (oldRan) return; // GPS, files and login email are already set up by version 1.0
+  if (oldRan) return; // GPS, files and login email are already set up by earlier version
 
   // ---------- 3. Native GPS for the blue dot ----------
   function geoErr(e) { var m = String(e && e.message || e || ''); return { code: /denied|permission/i.test(m) ? 1 : (/timeout/i.test(m) ? 3 : 2), message: m, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }; }
@@ -348,7 +441,7 @@
 
   // ---------- 6. Push hook (off in v1) ----------
   window.UnitIQNative = {
-    version: '2.0',
+    version: '2.1',
     platform: platform,
     push: { available: false, register: function () { return Promise.resolve({ ok: false, why: 'Phone alerts come in a later version. Email alerts work now.' }); } }
   };
