@@ -30,6 +30,12 @@
 .uq-cta-card{background:#262922;border:2px solid #c8792f;border-radius:14px;padding:18px 16px;margin:16px 0 8px}
 .uq-cta-card h2{border:0;padding:0;margin:0 0 6px;font-size:20px;color:#efe8d8}
 .uq-cta-card p{margin:0 0 14px;font-size:17px;line-height:1.45;color:#d9d2c1}
+#uq-start-card{margin:16px 0 14px}
+#uq-start-card p{margin:0 0 14px}
+#uq-start-pkg{cursor:pointer;-webkit-appearance:none;appearance:none}
+#uq-start-pkg[hidden]{display:none!important}
+.uq-have-card{margin:0 0 14px}
+.uq-have-card .uq-btn.o{display:block;box-sizing:border-box;width:100%;text-align:center;padding:14px;min-height:54px;border-radius:12px;background:#2a2d26;color:#efe8d8;border:2px solid #5a5f52;font:700 18px/1.2 -apple-system,system-ui,Roboto,sans-serif;text-decoration:none;margin-top:12px}
 </style>
 </head><body>
 <header><nav class="nav"><a class="brand" href="../index.html"><img src="../img/brand/logo-gw5.svg" alt="Rokwilder: Research, Scout, Hunt" width="252" height="84"></a><a class="l" href="app.html">UnitIQ App</a></nav></header>
@@ -60,11 +66,37 @@
   <b>Plain talk:</b> Think of a package as a solid head start on good country far from the road. It is not a guarantee animals will be standing there opening morning. You still have to hunt.
 </div>
 
-<section class="uq-cta-card">
+<section class="uq-cta-card" id="uq-start-card">
+  <h2>Ready to get your unit scouted?</h2>
+  <p id="uq-start-copy">Check rokwilder.com for current pricing and to pick your state, unit, species, and season. Once your package is built, your maps, written plan, and GPS pins show up automatically under Account &gt; My Packages.</p>
+  <button type="button" class="uq-btn" id="uq-start-pkg">Start Now</button>
+</section>
+
+<section class="uq-card uq-have-card">
   <h2>Already have a package?</h2>
   <p>Your done-for-you scouting files, written plan, and GPS pins live under your Account tab so you can open them anytime on your phone.</p>
-  <a class="uq-btn" href="/account.html#packages">Open My Packages</a>
+  <a class="uq-btn o" href="/account.html#packages">Open My Packages</a>
 </section>
+<script>
+(function () {
+  var btn = document.getElementById('uq-start-pkg');
+  if (!btn) return;
+  var android = false;
+  try { android = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android'); } catch (e) {}
+  if (android) {
+    // Google Play: plain text only, no button that leads to ordering.
+    btn.hidden = true;
+    var copy = document.getElementById('uq-start-copy');
+    if (copy) copy.textContent = 'Visit rokwilder.com for package details and availability. Once your package is built, your maps, written plan, and GPS pins show up automatically under Account > My Packages.';
+    var card = document.getElementById('uq-start-card');
+    if (card) card.querySelector('p').style.marginBottom = '0';
+    return;
+  }
+  btn.addEventListener('click', function () {
+    window.open('https://rokwilder.com/buy.html?p=package', '_blank', 'noopener');
+  });
+})();
+</script>
 </main>
 <footer>Rokwilder Scouting · UnitIQ · Family owned · Colorado<br><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></footer>
 <script src="rw.js?v=20261217a"></script>
