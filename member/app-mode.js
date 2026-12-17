@@ -1,6 +1,6 @@
-/* UnitIQ app mode, version 2.1 (v1.1 preview Dec 17 2026). Runs only inside the UnitIQ iPhone and Android apps.
+/* UnitIQ app mode, version 2.2 (v1.1 polish preview Dec 17 2026). Runs only inside the UnitIQ iPhone and Android apps.
    The apps inject it at document start. The website also loads it (member/rw.js) when the browser name has "UnitIQApp/",
-   so live app installs automatically upgrade to 2.1 without waiting for a store rebuild. In a normal browser it does nothing.
+   so live app installs automatically upgrade to 2.2 without waiting for a store rebuild. In a normal browser it does nothing.
    1. App look: no website top nav or footer, a small UnitIQ bar on top, a big 5-tab bottom bar
       (Find Hunt, Planner, Maps, Scouting, Account), and a big Log in button when logged out.
    2. Info-only Scouting tab: Scouting Packages and Field Scouting info pages (no prices, no buy buttons, no external checkout links).
@@ -11,7 +11,7 @@
    7. Remembers the last login email on the phone. 8. Push hook for later (off). */
 (function unitiqAppMode() {
   'use strict';
-  if (window.__unitiqAppMode === '2.1') return;
+  if (window.__unitiqAppMode === '2.2') return;
   if (!document.documentElement) {
     var mo = new MutationObserver(function () { if (document.documentElement) { mo.disconnect(); unitiqAppMode(); } });
     mo.observe(document, { childList: true });
@@ -20,7 +20,7 @@
   var host = location.hostname;
   if (!/(^|\.)rokwilder\.com$/.test(host)) return;
   var oldRan = !!window.__unitiqAppMode; // an older app build (1.0 or 2.0) already ran on this page
-  window.__unitiqAppMode = '2.1';
+  window.__unitiqAppMode = '2.2';
   var root = document.documentElement;
   root.classList.add('rw-native', 'rw-app2');
 
@@ -56,8 +56,8 @@
     '#uq-top svg{width:34px;height:34px;flex:0 0 auto}#uq-top b{font-size:21px;letter-spacing:.02em}#uq-top span{font-size:16px;color:#b9b19e;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     // bottom 5-tab bar (fits 390px cleanly on one line per tab)
     '#uq-tabs{position:fixed;left:0;right:0;bottom:0;z-index:99990;background:#1d1f1b;border-top:1px solid #41453b;display:flex;padding-bottom:env(safe-area-inset-bottom)}',
-    '#uq-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;color:#d9d2c1;text-decoration:none;font:700 13px/1.15 -apple-system,system-ui,Roboto,sans-serif;text-align:center;padding:6px 2px;white-space:nowrap}',
-    '#uq-tabs a svg{width:26px;height:26px;flex:0 0 auto}#uq-tabs a[aria-current=page]{color:#e8913f;background:#262922;box-shadow:inset 0 3px 0 #e8913f}',
+    '#uq-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;color:#d9d2c1;text-decoration:none;font:700 11.5px/1.15 -apple-system,system-ui,Roboto,sans-serif;text-align:center;padding:6px 1px;white-space:nowrap}',
+    '#uq-tabs a svg{width:24px;height:24px;flex:0 0 auto}#uq-tabs a[aria-current=page]{color:#e8913f;background:#262922;box-shadow:inset 0 3px 0 #e8913f}',
     // login & primary buttons
     '.uq-login{margin:14px 0 18px;padding:18px 16px;border-radius:14px;background:#262922;border:2px solid #c8792f}',
     '.uq-login h2{margin:0 0 6px;font-size:24px}.uq-login p{margin:0 0 12px;font-size:18px;line-height:1.4;color:#d9d2c1}',
@@ -72,6 +72,13 @@
     '.rw-app2 .pkg .bigbtn .fine2{font-size:14px;font-weight:700;color:#141612!important;opacity:.85}',
     '.rw-app2 .pkg .bigbtn.o{background:#1d1f1b;border:2px solid #5a5f52;color:#efe8d8!important}',
     '.uq-pkg-sub{margin:4px 0 10px;font-size:16px;line-height:1.45;color:#b9b19e}',
+    '.uq-steps{margin:14px 0 2px;padding:14px 14px 12px;border-radius:12px;background:#1d1f1b;border:2px solid #5a5f52}',
+    '.uq-steps h4{margin:0 0 8px;font-size:19px;line-height:1.25;color:#e8913f;font-weight:800}',
+    '.uq-steps ol{margin:0;padding:0 0 0 30px}',
+    '.uq-steps li{margin:0 0 9px;font-size:17px;line-height:1.42;color:#efe8d8;padding-left:2px}',
+    '.uq-steps li:last-child{margin-bottom:0}',
+    '.uq-steps li::marker{color:#e8913f;font-weight:800}',
+    '.uq-steps b{color:#fff}',
     '.uq-empty-pkg{background:#23261f;border:1px solid #454a3e;border-radius:14px;padding:16px;margin:10px 0 14px}',
     '.uq-empty-pkg p{margin:0 0 10px;font-size:17px;line-height:1.48;color:#d9d2c1}',
     '.uq-empty-pkg .uq-btn{margin:9px 0 0}',
@@ -95,14 +102,16 @@
     find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     maps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+    field: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6"/><path d="M8.5 11.5 12 9.5l3.5 2"/><path d="M12 14l-3 6.5M12 14l3 6.5"/></svg>',
     scout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg>',
     acct: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c1.4-3.8 4.4-5.5 8-5.5s6.6 1.7 8 5.5"/></svg>'
   };
   var TABS = [
     { id: 'find', label: 'Find Hunt', href: HOME, match: /^\/member\/app\.html$|^\/find\.html$|^\/(utah|arizona|wyoming|idaho|nevada|montana|newmexico|colorado)\//i },
     { id: 'plan', label: 'Planner', href: '/hunt-planner.html', match: /^\/hunt-planner\.html$/i },
-    { id: 'maps', label: 'Maps', href: '/member/offline.html', match: /^\/member\/offline\.html$/i },
-    { id: 'scout', label: 'Scouting', href: '/member/scouting-packages.html', match: /^\/member\/(scouting-packages|field-scouting)\.html$/i },
+    { id: 'maps', label: 'My Maps', href: '/member/offline.html', match: /^\/member\/offline\.html$/i },
+    { id: 'scout', label: 'E-Scout', href: '/member/scouting-packages.html', match: /^\/member\/scouting-packages\.html$/i },
+    { id: 'field', label: 'In-Field', href: '/member/field-scouting.html', match: /^\/member\/field-scouting\.html$/i },
     { id: 'acct', label: 'Account', href: '/account.html', match: /^\/(account|login|delete-account|privacy|terms|refund|feedback)\.html$|^\/member\/(alerts|unsubscribe)\.html$/i }
   ];
   function currentTab() {
@@ -113,7 +122,7 @@
   function topTitle(cur) {
     if (PATH === '/member/scouting-packages.html') return 'Scouting Packages';
     if (PATH === '/member/field-scouting.html') return 'Field Scouting';
-    var map = { find: 'Find Your Hunt', plan: 'Planner', maps: 'Maps', scout: 'Scouting', acct: 'Account' };
+    var map = { find: 'Find Your Hunt', plan: 'Planner', maps: 'Maps', scout: 'Scouting Packages', field: 'Field Scouting', acct: 'Account' };
     return map[cur] || '';
   }
   function drawChrome() {
@@ -195,8 +204,8 @@
     var sizeMatch = origText.match(/\([^)]+\)/);
     var sizeHtml = sizeMatch ? ' <span class="fine2">' + sizeMatch[0] + '</span>' : '';
     if (/\.pdf$/i.test(fname)) return 'Open Scouting Plan (PDF)' + sizeHtml;
-    if (/\.gpx$/i.test(fname)) return 'Open Waypoints for your mapping app (GPX)' + sizeHtml;
-    if (/\.(kml|kmz)$/i.test(fname)) return 'Open Map Pins (KML)' + sizeHtml;
+    if (/\.gpx$/i.test(fname)) return 'Save pins to Files for your mapping app (GPX)' + sizeHtml;
+    if (/\.(kml|kmz)$/i.test(fname)) return 'Map pins for computer (KML)' + sizeHtml;
     return 'Open ' + fname + sizeHtml;
   }
   function polishAccountPackages() {
@@ -228,6 +237,20 @@
             : '<span class="pill no">Being prepared</span>';
           meta.innerHTML = pill + '<span>' + firstP.textContent.replace(/^Bought\s+/i, 'Added ') + '</span>';
           firstP.parentNode.replaceChild(meta, firstP);
+        }
+        var hasGpx = false;
+        links.forEach(function (a) { if (/\.gpx(&|$)/i.test(a.getAttribute('href') || '')) hasGpx = true; });
+        if (hasGpx && !card.querySelector('.uq-steps')) {
+          var sb = document.createElement('div');
+          sb.className = 'uq-steps';
+          sb.innerHTML = '<h4>How to load pins on your iPhone</h4><ol>' +
+            '<li>Tap <b>Save pins to Files for your mapping app (GPX)</b> above.</li>' +
+            '<li>In the pop-up, scroll down, tap <b>Save to Files</b>, and tap <b>Save</b>.</li>' +
+            '<li>Open <b>your mapping app</b> and tap <b>My Content</b> (or <b>Import</b>).</li>' +
+            '<li>Tap <b>Import</b> and pick the <b>.gpx</b> file you just saved.</li>' +
+            '<li>Tap <b>Show on Map</b> to see all your pins.</li>' +
+            '</ol>';
+          card.appendChild(sb);
         }
         if (hasMapPins && !card.querySelector('.uq-map-shortcut')) {
           var m = document.createElement('a');
@@ -368,6 +391,23 @@
     if (oldRan) return; // version 1.0/2.0 already handles files on this page
     if (isFileLink(a, u)) { ev.preventDefault(); ev.stopPropagation(); shareFile(a, u); }
   }, true);
+  // Older bundled app mode (injected by the app) still adds a text line to the share sheet.
+  // Wrap the phone's Share plugin so file shares go out without that extra text.
+  function stripShareText() {
+    var SH = plug('Share');
+    if (!SH || SH.__uqNoShareText || typeof SH.share !== 'function') return;
+    var orig = SH.share;
+    try {
+      SH.share = function (opts) {
+        if (opts && opts.files && opts.files.length && 'text' in opts) { opts = Object.assign({}, opts); delete opts.text; }
+        return orig.call(SH, opts);
+      };
+      SH.__uqNoShareText = true;
+    } catch (e) {}
+  }
+  stripShareText();
+  [300, 1200, 3000].forEach(function (ms) { setTimeout(stripShareText, ms); });
+
   if (oldRan) return; // GPS, files and login email are already set up by earlier version
 
   // ---------- 3. Native GPS for the blue dot ----------
@@ -425,7 +465,7 @@
       .then(function (r) { if (!r.ok) throw new Error('download ' + r.status); return r.blob(); })
       .then(toBase64)
       .then(function (b64) { return FS.writeFile({ path: 'shared/' + name, data: b64, directory: 'CACHE', recursive: true }); })
-      .then(function (w) { return SH.share({ title: name, text: 'Open this in your mapping app.', files: [w.uri], dialogTitle: 'Open in your mapping app' }); })
+      .then(function (w) { return SH.share({ title: name, files: [w.uri], dialogTitle: 'Save to Files or open in your mapping app' }); })
       .catch(function (e) { if (!/cancel/i.test(String(e && e.message))) toast('That file did not open. Check your signal and try again.'); });
   }
 
@@ -441,7 +481,7 @@
 
   // ---------- 6. Push hook (off in v1) ----------
   window.UnitIQNative = {
-    version: '2.1',
+    version: '2.2',
     platform: platform,
     push: { available: false, register: function () { return Promise.resolve({ ok: false, why: 'Phone alerts come in a later version. Email alerts work now.' }); } }
   };
