@@ -22,7 +22,7 @@ const ROOT=me_.src.replace(/member\/rw\.js(\?.*)?$/,'');
 // UnitIQ phone app: the iPhone and Android apps add "UnitIQApp/" to the browser name. Load the app look
 // (member/app-mode.js) unless the app already ran this version itself. Normal browsers skip this line.
 try{ if(/UnitIQApp\//.test(navigator.userAgent) && window.__unitiqAppMode!=='2.2' && !document.getElementById('unitiq-app-mode-js')){
-  const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261218b';
+  const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261218c';
   (document.head||document.documentElement).appendChild(am); } }catch(e){}
 const API=window.RW_API!=null?window.RW_API:'https://api.rokwilder.com';
 const EXACT=new Set(['co','ut','az','wy','id','nv','mt','nm']);
@@ -160,6 +160,7 @@ function paintNav(a){
   if(!link){link=document.createElement('a');link.className='rw-acct';tools.appendChild(link)}
   link.href=ROOT+(logged?'account.html':'login.html');
   link.textContent=logged?'My account':'Log in';
+  document.querySelectorAll('.rw-member-login').forEach(function(el){el.hidden=logged});
   if(a&&a.testMode&&!document.querySelector('.rw-test')){
     const t=document.createElement('div');
     t.className='rw-test';

@@ -32,7 +32,7 @@
   var PATH = location.pathname.toLowerCase();
   var DELVIEW = /[?&]uqdel=1(&|$)/.test(location.search); // Account tab > Delete my account
   // Pages that sell things, or that only advertise the app. Inside the app they go straight to the app home.
-  var SALES_PAGE = /^\/(index\.html|pricing\.html|buy\.html|packages\.html|plan\.html|unitiq\.html|samples\.html)?$/i;
+  var SALES_PAGE = /^\/(index\.html|pricing\.html|buy\.html|packages\.html|field-scouting\.html|plan\.html|unitiq\.html|samples\.html)?$/i;
   var INFO_PAGE = /^\/member\/(scouting-packages|field-scouting)\.html$/i;
   var BLOCK_HOST = /(^|\.)(checkout|billing|buy)\.stripe\.com$/i;
   var LEGAL = /^\/(terms|privacy|refund)\.html$/i;

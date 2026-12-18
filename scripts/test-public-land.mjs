@@ -106,7 +106,8 @@ const pages = ['find.html', 'utah/find.html', 'wyoming/find.html', 'idaho/find.h
 ok(pages.every(rel => readFileSync(join(root, rel), 'utf8').includes('land-bands.js')), 'each find page loads the band script');
 const packages = readFileSync(join(root, 'packages.html'), 'utf8');
 ok(packages.includes('id="unitiq-scouting"') && packages.includes('$99') && packages.includes('data-rw-sale="package"'), 'the $99 package is still on the packages page with its buy button');
-ok(packages.includes('$29.99') && packages.includes('$19.99'), 'Research Pass and Founding prices stay on the packages page');
+const pricing = readFileSync(join(root, 'pricing.html'), 'utf8');
+ok(pricing.includes('$29.99') && pricing.includes('$19.99'), 'Research Pass and Founding prices stay on the pricing page');
 
 if (fails) { console.error(fails + ' FAIL'); process.exit(1); }
 console.log('ALL PASS');

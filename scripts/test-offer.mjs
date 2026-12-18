@@ -34,7 +34,8 @@ const packages = readFileSync(join(root, 'packages.html'), 'utf8');
 const terms = readFileSync(join(root, 'terms.html'), 'utf8');
 const refund = readFileSync(join(root, 'refund.html'), 'utf8');
 ok(pricing.includes('Research. Scout. Hunt.'), 'pricing uses the Research. Scout. Hunt. line');
-ok(packages.includes('Research. Scout. Hunt.'), 'packages uses the Research. Scout. Hunt. line');
+ok(readFileSync(join(root, 'index.html'), 'utf8').includes('Research. Scout. Hunt.'), 'home uses the Research. Scout. Hunt. line');
+ok(packages.includes('done-for-you e-scouting') && packages.includes('id="unitiq-scouting"') && !packages.includes('id="field-scouting"'), 'packages page is the e-scouting package only');
 ok(/data-rw-sale="fullpass"/.test(pricing) && /data-rw-sale="package"/.test(packages), 'buy buttons stay wired; open or closed checkout comes from the API');
 ok(pricing.includes('$0') && pricing.includes('$29.99') && pricing.includes('$19.99') && pricing.includes('$99'), 'free, Research Pass, Founding and scouting prices');
 ok(pricing.includes('locked as long as you keep renewing'), 'Founding Hunter lock wording stays');
@@ -45,7 +46,7 @@ ok(/varied mix of spots/.test(pricing) && /varied mix of spots/.test(packages) &
 ok(!/at most 10/.test(pricing + packages + terms), 'the old maximum of 10 is gone');
 ok(/so we don't send too many hunters to the same spots/.test(pricing + packages + terms), 'cap reason is plain');
 ok(/refund that purchase in full|refund that package in full|refund it in full/.test(terms), 'terms still refund a sold-out unit');
-ok(/5 to 8/.test(pricing) && /5 to 8/.test(packages), 'Boots limit stays 5 to 8');
+ok(/5 to 8/.test(pricing) && /5 to 8/.test(readFileSync(join(root, 'field-scouting.html'), 'utf8')), 'Boots limit stays 5 to 8');
 ok(/Colorado and Utah, starting at \$300\. Arizona coming once licensed\./.test(pricing), 'Boots is open in Colorado and Utah, Arizona stays closed');
 ok(/licensed Utah outfitter/.test(pricing), 'Utah Boots names the licensed outfitter');
 ok(!/Utah and Arizona coming once licensed/.test(pricing), 'Utah is no longer grouped with Arizona as coming once licensed');
