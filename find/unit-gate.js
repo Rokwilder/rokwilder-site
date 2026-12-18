@@ -1,5 +1,6 @@
-// Hides paid draw verdicts on the older unit pages, and exact CPW numbers on the sample teasers.
-// ?preview=fullpass (or a member file) leaves the page as written.
+// Unit pages keep the free draw verdict words for everyone, including logged-out visitors and crawlers.
+// The Full Pass box still offers exact odds, harvest success, and the full hunt list.
+// Sample teasers hide exact CPW numbers unless ?preview=fullpass (or a member file) is on.
 // Sample teasers do not load member/rw.js, so the catalog is read here before the Full Pass box
 // is written, on sample teasers and unit pages alike, so the box matches Find Your Hunt.
 (function(){
@@ -21,25 +22,13 @@ function paintTeaser(head){
   if(!head||document.getElementById('unlock'))return;
   head.insertAdjacentHTML('beforebegin', RWGate.unlock(pricing));
 }
-function paintHunt(){
-  document.querySelectorAll('.vg').forEach(el=>{el.hidden=true;el.style.setProperty('display','none','important')});
-  document.querySelectorAll('main p').forEach(p=>{
-    if(p.closest('.fpbox'))return;
-    if(/Likely or Yes|come out/.test(p.textContent))p.hidden=true;
-    if(/verdict words here are free/i.test(p.textContent))p.innerHTML=p.innerHTML.replace(/The verdict words here are free\.?/i,'The verdict for each hunt code is in the Full Pass.');
-  });
-  document.querySelectorAll('details').forEach(d=>{
-    if(/Likely or Yes|come out|verdict words here are free/i.test(d.textContent))d.hidden=true;
-  });
-  const lead=document.querySelector('p.lead');
-  if(lead&&/verdict/i.test(lead.textContent))lead.textContent='Hunt codes, seasons and dates for this unit. The draw verdict for each hunt code is in the Full Pass.';
-}
 function paintHuntBox(){
   const anchor=document.querySelector('.hl')||document.querySelector('h2');
   if(anchor&&!document.getElementById('unlock'))anchor.insertAdjacentHTML('beforebegin', RWGate.unlock(pricing));
 }
 // Unit pages used to write the Full Pass box before the catalog was read, so it always said checkout was closed.
-if(!teaser){paintHunt();saleReady().then(paintHuntBox).catch(paintHuntBox);return}
+// Verdict grids, the lead, and the FAQ stay as written. The words on the page are free.
+if(!teaser){saleReady().then(paintHuntBox).catch(paintHuntBox);return}
 
 const head=teaserHead();
 hideTeaserNumbers(head);

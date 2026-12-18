@@ -92,7 +92,8 @@ ok(picked.filter(row => row.u === '2').length === 3, 'unit 2 keeps 3 sample hunt
 ok(picked.length === 6, 'a hunt in a full unit is not added once both units are full');
 
 const unitGate = readFileSync(join(root, 'find/unit-gate.js'), 'utf8');
-ok(/RWGate\.paid\(\)/.test(unitGate) && /\.vg/.test(unitGate) && /See Full Pass|RWGate\.unlock/.test(unitGate), 'unit gate hides verdict grids unless the Full Pass preview is on');
+ok(/RWGate\.paid\(\)/.test(unitGate) && /RWGate\.unlock/.test(unitGate) && !/\.vg/.test(unitGate), 'unit pages keep free verdict words and still offer the Full Pass');
+ok(!/verdict words here are free/i.test(unitGate), 'unit gate leaves the free verdict FAQ as written');
 ok(/dataset\.mode==='teaser'/.test(unitGate) && /Real CPW numbers/.test(unitGate), 'teaser gate targets the exact CPW number tables');
 let vgPages = 0, gatedPages = 0;
 for (const dir of ['colorado/units', 'utah/hunts', 'arizona/units']) {

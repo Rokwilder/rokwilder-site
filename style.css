@@ -80,6 +80,15 @@ footer{background:url(img/brand/topo.svg) repeat}
 .vg[hidden],[hidden].tw,.btn[hidden]{display:none !important}
 .fpbox a.btn{color:#111;background:var(--acc)}
 .fpbox a.btn:hover,.fpbox a.btn:focus{color:#111}
+/* Unit pages: other species in this unit, and neighboring units */
+.rels{margin:1.8rem 0 1.2rem}
+.rels h2{font-size:1.45rem}
+.rels h3{font-size:1.15rem;margin:1.1rem 0 .4rem}
+.rels p{font-size:1.08rem;max-width:40rem}
+.rels ul{display:flex;flex-wrap:wrap;gap:.55rem;list-style:none;padding:0;margin:.4rem 0 .2rem}
+.rels a{display:inline-flex;align-items:center;min-height:48px;line-height:1.25;border:2px solid var(--line);border-radius:8px;padding:.65rem 1rem;text-decoration:none;font-weight:700;font-size:1.08rem;background:var(--panel);color:var(--ink)}
+.rels a:hover,.rels a:focus{border-color:var(--acc);color:var(--ink)}
+footer a{padding:.4rem .15rem}
 .renew{display:block;margin:.4rem 0 0;color:var(--mute);font-size:.92rem;font-weight:500;line-height:1.4;max-width:36rem}
 html.rw-pass .rw-fp-cta,html.rw-pass .rw-free-intro{display:none !important}
 .samp{display:inline-block;background:#c96f1e;color:#fff;border-radius:4px;padding:.05rem .45rem;font-size:.72rem;font-weight:800;letter-spacing:.04em;vertical-align:middle}
