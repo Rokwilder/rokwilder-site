@@ -59,7 +59,7 @@ const faq = readFileSync(join(root, 'faq.html'), 'utf8');
 ok(/data-rw-sale="fullpass"/.test(pricing), 'pricing still wires the Research Pass buy button');
 ok(pricing.includes('$0') && pricing.includes('$29.99') && pricing.includes('$19.99'), 'free, Research Pass and Founding prices are unchanged');
 ok(!/buy\.stripe|stripe\.com\/checkout|checkout\.stripe/i.test(pricing + packages + html), 'no Stripe checkout was added');
-ok(/Get the Research Pass/.test(pricing), 'pricing still names the Research Pass');
+ok(/Lock in Founding Hunter price/.test(pricing) && /data-rw-sale="fullpass"/.test(pricing) && /data-rw-founding/.test(pricing), 'pricing has one Founding Hunter button for the Research Pass');
 ok(/Field Scouting requests are Colorado and Utah, starting at \$300/.test(faq) && /Arizona is coming once licensed/.test(faq) && /licensed Utah outfitter/.test(faq), 'Field Scouting is Colorado and Utah, Arizona stays closed');
 ok(/data-rw-sale="package"/.test(packages) && !/Nothing is for sale yet/.test(packages), 'packages keep the package buy button');
 ok(/historical|past result|not a forecast/i.test(html + find), 'page says the band is historical');

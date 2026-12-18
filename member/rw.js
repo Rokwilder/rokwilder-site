@@ -208,8 +208,11 @@ function paintState(st){
 function saleLabel(el,st){
   const k=el.getAttribute('data-rw-sale');
   if(k==='fullpass'&&st.pass)return 'You have the Research Pass';
+  if(k==='fullpass'&&el.hasAttribute('data-rw-founding')){
+    if(st.founding)return st.open?'Lock in Founding Hunter price ($19.99/yr)':'';
+    return 'Get the Research Pass';
+  }
   if(!st.open)return '';
-  if(k==='fullpass'&&el.hasAttribute('data-rw-founding')&&st.founding)return 'Get the Founding Hunter price';
   if(k==='fullpass')return 'Get the Research Pass';
   if(k==='package')return 'Get a scouting package';
   if(k==='extra_unit')return 'Add an extra unit';
