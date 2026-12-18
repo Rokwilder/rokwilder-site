@@ -6,7 +6,7 @@
    2. Info-only Scouting tab: Scouting Packages and Field Scouting info pages (no prices, no buy buttons, no external checkout links).
    3. Owned packages under Account: clean My Packages cards with plain-English open buttons + Offline Maps shortcut,
       and a helpful info-only empty state when a member has no packages yet.
-   4. No buying inside the app: sales pages go to the app home, buy links, prices and Full Pass sales text are hidden.
+   4. No buying inside the app: sales pages go to the app home, buy links, prices and Research Pass sales text are hidden.
    5. Phone GPS for the blue dot. 6. GPX, KML, PDF and calendar files go to the share sheet.
    7. Remembers the last login email on the phone. 8. Push hook for later (off). */
 (function unitiqAppMode() {
@@ -32,7 +32,7 @@
   var PATH = location.pathname.toLowerCase();
   var DELVIEW = /[?&]uqdel=1(&|$)/.test(location.search); // Account tab > Delete my account
   // Pages that sell things, or that only advertise the app. Inside the app they go straight to the app home.
-  var SALES_PAGE = /^\/(index\.html|pricing\.html|buy\.html|packages\.html|plan\.html|unitiq\.html|samples\.html)?$/i;
+  var SALES_PAGE = /^\/(index\.html|pricing\.html|buy\.html|packages\.html|field-scouting\.html|plan\.html|unitiq\.html|samples\.html)?$/i;
   var INFO_PAGE = /^\/member\/(scouting-packages|field-scouting)\.html$/i;
   var BLOCK_HOST = /(^|\.)(checkout|billing|buy)\.stripe\.com$/i;
   var LEGAL = /^\/(terms|privacy|refund)\.html$/i;
@@ -307,10 +307,10 @@
 
   // ---------- 2. Sweep the page for sales lines ----------
   var BUY_LINK = /(^|\/)(pricing|buy|packages|plan|samples)\.html|stripe\.com/i;
-  var CTA_TEXT = /^(get the full pass|see pricing|full pass pricing|get a scouting package|unlock with full pass|package details|pricing|checkout|resume checkout|preview another package|manage billing or cancel)$/i;
+  var CTA_TEXT = /^(get the (full|research) pass|see pricing|(full|research) pass pricing|get a scouting package|unlock with (full|research) pass|package details|pricing|checkout|resume checkout|preview another package|manage billing or cancel)$/i;
   var MONEY = /\$\s?\d/;
-  var MONEY_CTX = /(full pass|founding|package|scouting|renew|a year|\/yr|price|pricing|sale|sold|starting at)/i;
-  var SALES_TEXT = /(full pass|founding hunter|founders spot|bought on rokwilder\.com|checkout is not open|not for sale here|does not charge your card|test mode|opens stripe|sending you to checkout|field scouting is done by|use the menu at the top)/i;
+  var MONEY_CTX = /((full|research) pass|founding|package|scouting|renew|a year|\/yr|price|pricing|sale|sold|starting at)/i;
+  var SALES_TEXT = /((full|research) pass|founding hunter|founders spot|bought on rokwilder\.com|checkout is not open|not for sale here|does not charge your card|test mode|opens stripe|sending you to checkout|field scouting is done by|use the menu at the top)/i;
   var NOTE = 'Members see this part. Log in to check your account.';
   var INLINE = /^(A|B|I|EM|STRONG|SPAN|SMALL|BR|SUP|SUB|CODE|ABBR|TIME|U)$/;
   function leafy(el) { for (var i = 0; i < el.children.length; i++) { if (!INLINE.test(el.children[i].tagName)) return false; } return true; }
@@ -322,10 +322,10 @@
     near.parentNode.insertBefore(p, near);
   }
   function hideFullPassBlock() {
-    // Account page: the Full Pass section (status, renewal, sales text) is hidden. My Packages stays.
+    // Account page: the Research Pass section (status, renewal, sales text) is hidden. My Packages stays.
     if (PATH !== '/account.html') return;
     document.querySelectorAll('#box h2').forEach(function (h) {
-      if (!/full pass/i.test(h.textContent)) return;
+      if (!/full pass|research pass/i.test(h.textContent)) return;
       hide(h);
       for (var n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) hide(n);
     });
@@ -345,7 +345,7 @@
       if (/^\/?member\/(scouting-packages|field-scouting)\.html/i.test(h)) return;
       var isBuy = BUY_LINK.test(h) || CTA_TEXT.test(t) || el.hasAttribute('data-rw-sale');
       if (isBuy && !el.classList.contains('rw-hide-in-app')) {
-        if (/full pass/i.test(t) && !el.closest('nav,header,.nav,.rw-nav')) addNote(el);
+        if (/full pass|research pass/i.test(t) && !el.closest('nav,header,.nav,.rw-nav')) addNote(el);
         hide(el);
       }
     });
@@ -358,9 +358,9 @@
       if ((MONEY.test(t) && MONEY_CTX.test(t)) || SALES_TEXT.test(t)) hide(el);
     });
     hideFullPassBlock();
-    // any other line that still says Full Pass or Founding Hunter
+    // any other line that still says Research Pass or Founding Hunter
     var w = document.createTreeWalker(s === document ? document.body : s, NodeFilter.SHOW_TEXT, null), n, hits = [];
-    while ((n = w.nextNode())) { if (/full pass|founding hunter/i.test(n.nodeValue)) hits.push(n); }
+    while ((n = w.nextNode())) { if (/full pass|research pass|founding hunter/i.test(n.nodeValue)) hits.push(n); }
     hits.forEach(function (tn) {
       var el = tn.parentElement; if (!el || el.closest('#uq-tabs,#uq-top,.uq-login,.uq-acct,.uq-empty-pkg,.rw-app-note,script,style')) return;
       var box = el.closest('p,li,label,h2,h3,h4,td,button,a,small,span,div') || el;

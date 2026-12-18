@@ -1,7 +1,7 @@
 // Montana limited draws. 2026 first choice.
 // Bonus points are squared and one is added for this year's application.
 // A stored band is the result at that exact point level. Above it, or at a gap, the best lower result carries forward as "at least".
-// Exact percents render only when the Full Pass file adds raw and window.RW_FP is set.
+// Exact percents render only when the Research Pass file adds raw and window.RW_FP is set.
 (function(){
 const FP=window.RW_FP===true && typeof MH==='object' && Object.values(MH).some(h=>h&&h.raw);
 const pct=v=>{const r=Math.round(v*100);return v>0&&r===0?'under 1%':v<1&&r===100?'over 99%':r+'%'};

@@ -206,7 +206,7 @@ async function send(box, payload){
   }
 }
 function lockedHTML(){
-  return '<div class="askbox lockbox" id="advisor"><h2>Ask the hunt advisor</h2><p>The hunt advisor is part of the Full Pass. It can suggest where to put in with your points, and compare hunts you save.</p><p><a class="btn" href="'+esc(prefix()+'pricing.html#fullpass')+'">Get the Full Pass</a></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></div>';
+  return '<div class="askbox lockbox" id="advisor"><h2>Ask the hunt advisor</h2><p>The AI Hunt Advisor is part of the UnitIQ Research Pass. Research, before the draw: it can suggest where to put in with your points, and compare hunts you save, across all 8 western states. No hotspot maps, glassing spots, or waypoints.</p><p><a class="btn" href="'+esc(prefix()+'pricing.html#fullpass')+'">Get the Research Pass</a></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></div>';
 }
 function plannerHTML(filters){
   const f=filters||pageFilters();

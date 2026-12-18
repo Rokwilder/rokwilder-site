@@ -1,4 +1,4 @@
-// Full Pass comparison and season planner.
+// Research Pass comparison and season planner.
 // Stubs /api/account and /api/fullpass/data/{co,ut}.js with sample counts.
 // Those counts are mocks, not agency reports. The page labels them mock.
 // Run: node scripts/test-compare-plan.mjs
@@ -246,7 +246,7 @@ async function freeFlow(viewport, tag) {
   await page.goto(origin + '/hunt-planner.html', {waitUntil: 'domcontentloaded'});
   await page.locator('#rwlock').waitFor({timeout: 20000});
   const locked = await page.locator('#rwtools').innerText();
-  ok(/Full Pass/.test(locked), tag + ' free view is the locked teaser');
+  ok(/Research Pass/.test(locked), tag + ' free view is the locked teaser');
   ok(!/82%/.test(locked) && !/Mock numbers/.test(locked), tag + ' free view does not show member numbers');
   const before = await page.evaluate(() => localStorage.getItem('rw_hunt_picks'));
   const card = page.locator('.pkadd').first();

@@ -1,7 +1,7 @@
 // Nevada Find Your Hunt. 2025 Big Game Main Draw, 1st choice.
 // Bonus points are squared and the application is added, then the draw is random.
 // A stored band is what happened at that exact point level. A missing level is not filled in.
-// The public file has no counts. Exact percents render only when a Full Pass file adds raw.lv[points].rate1
+// The public file has no counts. Exact percents render only when a Research Pass file adds raw.lv[points].rate1
 // (2025 1st choice) and window.RW_FP is set by that file. rate1 is from 0 to 1.
 (function(){
 const FP=window.RW_FP===true && typeof NH==='object' && Object.values(NH).some(h=>h&&h.raw&&h.raw.lv);
@@ -21,8 +21,8 @@ function oddsHTML(h){
  const n=(typeof row.s1==='number'&&typeof row.a1==='number'&&row.a1>0)?`, ${row.s1.toLocaleString()} drawn of ${row.a1.toLocaleString()}`:'';
  const c=carryOf(h);return `<div class="fo"><b>${c?'At least ':''}${pct(row.rate1)}</b> <span>2025 1st-choice result${c?` at ${c.lvl} point${c.lvl===1?'':'s'}`:''}${n}</span></div>`}
 const paid=()=>window.RWGate?RWGate.paid():FP;
-const fpBox=()=>(FP||paid()||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Full Pass adds"><p class="fpt">What the Full Pass adds on top of this list</p><ul><li>Exact draw odds, where we have published them, for every state on the site</li><li>A multi-year look where we have the years</li></ul><p class="fpp">This Nevada page is a 2025 result band, not an exact percentage. Exact percentages are not in the public file. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
-const fpLine=()=>(FP||paid()||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact Nevada odds are not on this free file. They come with the Full Pass where we have published them<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
+const fpBox=()=>(FP||paid()||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Research Pass adds"><p class="fpt">What the Research Pass adds on top of this list</p><ul><li>Exact draw odds, where we have published them, for every state on the site</li><li>A multi-year look where we have the years</li></ul><p class="fpp">This Nevada page is a 2025 result band, not an exact percentage. Exact percentages are not in the public file. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
+const fpLine=()=>(FP||paid()||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact Nevada odds are not on this free file. They come with the Research Pass where we have published them<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
 const SAMPLE_UNITS=new Set(['231','075']);
 const isSample=k=>{const u=NH[k]&&NH[k].units;return SAMPLE_UNITS.has(u)};
 const bandWord=v=>WORD[v]||(v===0?'NONE DREW':v>0?'LONG SHOT':'');

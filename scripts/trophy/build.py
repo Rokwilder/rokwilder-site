@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build private Full Pass trophy files from official agency publications.
+"""Build private Research Pass trophy files from official agency publications.
 
 Writes window.RWT.<state> scripts. Those files are not public site data.
 Cache downloads under scripts/trophy/cache (gitignored). Requires pdftotext.

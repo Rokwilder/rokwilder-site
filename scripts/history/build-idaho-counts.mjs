@@ -109,7 +109,7 @@ writeSourceList(root, 'idaho', {
   state: 'idaho',
   years: YEARS,
   counts: 'not in this file',
-  note: 'Source list only. Tag quotas and applicant counts are not in this file. They belong in the Full Pass file served by the member API.',
+  note: 'Source list only. Tag quotas and applicant counts are not in this file. They belong in the Research Pass file served by the member API.',
   page: PAGE,
   sources: YEARS.map(year => ({year, page: PAGE, url: ODDS}))
 });

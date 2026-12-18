@@ -4,7 +4,7 @@ Nothing in this file should be applied yet. Draft PR 39 stays a draft. Do not me
 
 ## Already done in this preview
 
-- Production auth path: `rw_s` cookie + Full Pass entitlement (same shape as rokwilder-api). Read-only check in this module; on cutover, pass the live `fullPass()` so grace expiry stays consistent with `/api/account`.
+- Production auth path: `rw_s` cookie + Research Pass entitlement (same shape as rokwilder-api). Read-only check in this module; on cutover, pass the live `fullPass()` so grace expiry stays consistent with `/api/account`.
 - Preview worker still has no live members D1, no PRIVATE_KV, and no SESSION_SECRET. Screenshots use the preview stub only because that secret is unset. The stub cannot mint a real `rw_s` session. When SESSION_SECRET is set, the stub is ignored.
 - Official hunt catalog is packaged into the worker via `scripts/embed-catalog.mjs` (`src/catalog-data.js`, gitignored). Live PRIVATE_KV is not read. GitHub fetch is a last-resort fallback only.
 - Quota: 50 questions per member per Mountain Time calendar month, atomic increment, failed asks and the sex step do not count. If Workers AI is out of daily free neurons (or any AI capacity/limit error), members see "The advisor is resting until tomorrow. Try again then." That ask is not counted, and they never see a raw error.
@@ -18,7 +18,7 @@ Nothing in this file should be applied yet. Draft PR 39 stays a draft. Do not me
 3. Copy the advisor modules into the live `rokwilder-api` worker (do not deploy this preview wrangler config onto rokwilder-api). Mount `handleAsk` / `handleUsage` on the new routes only. Pass the live `fullPass()` into `memberFromRequest`. Bind Workers AI (`AI`) on that worker. Keep existing bindings and secrets as they are. Run `node scripts/embed-catalog.mjs` so the catalog is bundled before that deploy.
 4. Deploy the updated `rokwilder-api` to production (api.rokwilder.com). Do not bind PRIVATE_KV into the advisor path. Do not change Stripe, DNS, or the waitlist worker.
 5. Merge draft PR 39 into `main` so GitHub Pages serves the frontend that points at the live API. Cache-bust query strings are already bumped on the advisor files. Leave PR 2 untouched.
-6. Smoke-check on the live site while signed in as a Full Pass member, and while logged out / free: locked box, a real ask, a Wyoming answer, out-of-questions, and (if neurons are exhausted) the resting note.
+6. Smoke-check on the live site while signed in as a Research Pass member, and while logged out / free: locked box, a real ask, a Wyoming answer, out-of-questions, and (if neurons are exhausted) the resting note.
 7. Optional later: upgrade to Workers Paid if daily free neurons (10,000/day, reset 00:00 UTC) or Workers Free CPU (10 ms) starts to bite. This launch is approved for the Cloudflare Free Workers plan.
 
 ## Risks

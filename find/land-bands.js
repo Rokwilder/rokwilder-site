@@ -142,7 +142,7 @@ function packageCap(tags){
 function normSale(unit){
   return String(unit==null?'':unit).trim().toUpperCase().replace(/^UNIT\s+/,'').replace(/^0+(\d)/,'$1');
 }
-// Colorado GMU 60 and sheep unit S60 stay in the Full Pass hunt data. They are not a scouting package.
+// Colorado GMU 60 and sheep unit S60 stay in the Research Pass hunt data. They are not a scouting package.
 function blockedPackage(state, unit){
   const st=String(state||'').toLowerCase();
   if(st!=='co' && st!=='colorado') return false;
@@ -164,7 +164,7 @@ function extra(o){
   const note=combined(o);
   if(note) bits.push('<p class="sum">'+esc(note)+'</p>');
   if(o.href==='blocked:60' || blockedPackage(o.state, o.unit)){
-    bits.push('<p class="next">Unit 60 stays in the Full Pass. A $99 UnitIQ Scouting Package is not sold for Unit 60 or S60.</p>');
+    bits.push('<p class="next">Unit 60 stays in the Research Pass. A $99 UnitIQ Scouting Package is not sold for Unit 60 or S60.</p>');
   }else if(o.place&&o.href){
     const cap=Number.isInteger(o.cap)&&o.cap>=3&&o.cap<=30?o.cap:null;
     let line='<p class="next"><a href="'+esc(o.href)+'">Ready for the next step? Get the UnitIQ Scouting Package for '+esc(o.place)+'.</a>';

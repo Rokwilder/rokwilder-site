@@ -140,7 +140,7 @@ writeSourceList(root, 'utah', {
   state: 'utah',
   years: YEARS,
   counts: 'not in this file',
-  note: 'Source list only. Permit totals and applicant counts are not in this file. They belong in the Full Pass file served by the member API.',
+  note: 'Source list only. Permit totals and applicant counts are not in this file. They belong in the Research Pass file served by the member API.',
   page: PAGE,
   unavailable: skipped.filter(s => s.why && !s.url).map(s => (s.name ? s.year + ' ' + s.name + ': ' : '') + s.why),
   sources: sources.map(s => ({year: s.year, name: s.name, page: s.page, pdf: s.pdf}))

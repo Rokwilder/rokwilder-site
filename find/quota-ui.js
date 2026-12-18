@@ -1,4 +1,4 @@
-// Tag history in the hunt detail. Exact counts render only when the Full Pass file set window.RWQ.
+// Tag history in the hunt detail. Exact counts render only when the Research Pass file set window.RWQ.
 // The public page has no counts. A missing year stays "not available".
 (function(){
 'use strict';
@@ -26,7 +26,7 @@ function html(state, code, fp){
   const pack=window.RWQ&&RWQ[state];
   const rec=pack&&pack.hunts&&pack.hunts[code];
   if(!fp){
-    if(pub&&pub.gated)return '<p class="note fpx">Tags each year, and hunters afield: Full Pass.</p>';
+    if(pub&&pub.gated)return '<p class="note fpx">Tags each year, and hunters afield: Research Pass.</p>';
     return '<p class="note">Tag history is not available for this state yet.</p>';
   }
   if(!rec){

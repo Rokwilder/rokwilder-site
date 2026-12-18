@@ -1,6 +1,6 @@
-// Rokwilder member helper (UnitIQ). Login state, the Full Pass check, and the Find Your Hunt data loader.
+// Rokwilder member helper (UnitIQ). Login state, the Research Pass check, and the Find Your Hunt data loader.
 // Wired to https://api.rokwilder.com. Checkout stays closed until the API reports checkoutOpen.
-// An active Full Pass loads /api/fullpass/data/{co,ut,az,wy,id,nv,mt,nm}.js. If that file is missing, the member
+// An active Research Pass loads /api/fullpass/data/{co,ut,az,wy,id,nv,mt,nm}.js. If that file is missing, the member
 // still gets the full public hunt list for that state. Exact counts stay off when the file does not load.
 // Public buy buttons stay waitlist / not on sale unless checkout is open.
 //
@@ -22,7 +22,7 @@ const ROOT=me_.src.replace(/member\/rw\.js(\?.*)?$/,'');
 // UnitIQ phone app: the iPhone and Android apps add "UnitIQApp/" to the browser name. Load the app look
 // (member/app-mode.js) unless the app already ran this version itself. Normal browsers skip this line.
 try{ if(/UnitIQApp\//.test(navigator.userAgent) && window.__unitiqAppMode!=='2.2' && !document.getElementById('unitiq-app-mode-js')){
-  const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261217b';
+  const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261218c';
   (document.head||document.documentElement).appendChild(am); } }catch(e){}
 const API=window.RW_API!=null?window.RW_API:'https://api.rokwilder.com';
 const EXACT=new Set(['co','ut','az','wy','id','nv','mt','nm']);
@@ -160,6 +160,7 @@ function paintNav(a){
   if(!link){link=document.createElement('a');link.className='rw-acct';tools.appendChild(link)}
   link.href=ROOT+(logged?'account.html':'login.html');
   link.textContent=logged?'My account':'Log in';
+  document.querySelectorAll('.rw-member-login').forEach(function(el){el.hidden=logged});
   if(a&&a.testMode&&!document.querySelector('.rw-test')){
     const t=document.createElement('div');
     t.className='rw-test';
@@ -206,10 +207,13 @@ function paintState(st){
 }
 function saleLabel(el,st){
   const k=el.getAttribute('data-rw-sale');
-  if(k==='fullpass'&&st.pass)return 'You have the Full Pass';
+  if(k==='fullpass'&&st.pass)return 'You have the Research Pass';
+  if(k==='fullpass'&&el.hasAttribute('data-rw-founding')){
+    if(st.founding)return st.open?'Lock in Founding Hunter price ($19.99/yr)':'';
+    return 'Get the Research Pass';
+  }
   if(!st.open)return '';
-  if(k==='fullpass'&&el.hasAttribute('data-rw-founding')&&st.founding)return 'Get the Founding Hunter price';
-  if(k==='fullpass')return 'Get the Full Pass';
+  if(k==='fullpass')return 'Get the Research Pass';
   if(k==='package')return 'Get a scouting package';
   if(k==='extra_unit')return 'Add an extra unit';
   return '';
@@ -260,7 +264,7 @@ async function onSale(el){
     paintNav(st.account||null);
     if(k==='fullpass'&&st.pass){
       clearBuy();
-      noteNear(el,'You have the Full Pass.');
+      noteNear(el,'You have the Research Pass.');
       location.href=ROOT+'account.html';
       return;
     }
@@ -299,7 +303,7 @@ async function maybeBuyFullPass(){
   paintState(st);
   paintButtons(st);
   const el=document.querySelector('[data-rw-sale="fullpass"]')||document.getElementById('fullpass');
-  if(st.pass){clearBuy();noteNear(el,'You have the Full Pass.');return}
+  if(st.pass){clearBuy();noteNear(el,'You have the Research Pass.');return}
   if(!st.open){noteNear(el,'Checkout is not open.');return}
   if(!st.loggedIn){location.href=ROOT+'login.html?next='+encodeURIComponent(location.pathname+location.search+location.hash);return}
   if(buying)return;
@@ -322,7 +326,7 @@ async function boot(o){const st=String(o.state||'').toLowerCase();
  window.RW_EXACT=exact;
  window.RW_FP=entitled;
  const m=document.querySelector('main');if(m&&!entitled&&a&&a.loggedIn&&!document.getElementById('rwbar')){const b=document.createElement('div');b.id='rwbar';b.className='rwbar off';
-  b.innerHTML='<b>Free view:</b> you see the verdict word and harvest band. Exact odds come with the Full Pass. <a class="rw-fp-cta" href="'+ROOT+'pricing.html#fullpass">Full Pass pricing</a>';
+  b.innerHTML='<b>Free view:</b> you see the verdict word and harvest band. Exact odds come with the Research Pass. <a class="rw-fp-cta" href="'+ROOT+'pricing.html#fullpass">Research Pass pricing</a>';
   const out=document.getElementById('out');if(out&&out.parentNode)out.parentNode.insertBefore(b,out);else m.prepend(b)}
  for(const s of o.after||[])await load(s);
  nav();return entitled}

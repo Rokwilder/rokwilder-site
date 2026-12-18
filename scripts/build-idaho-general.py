@@ -246,7 +246,7 @@ def main():
         '// 2027 rows are application choices and tag limits from the 2027 Nonresident Supplement.\n'
         '// They are not draw results. The 2027 drawing had not been held on 2026-11-08.\n'
         '// Season rows are Hunt Planner general-season windows. They are not draw results and not harvest rates.\n'
-        '// Exact success rates are not in this file. The Full Pass does not serve them.\n'
+        '// Exact success rates are not in this file. The Research Pass does not serve them.\n'
     )
     out = ROOT / 'idaho' / 'general-data.js'
     out.write_text(header + 'const IG=' + body + ';\n')

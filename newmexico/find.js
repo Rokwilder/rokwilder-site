@@ -1,6 +1,6 @@
 // New Mexico public draws. 2026 first choice. There is no point ladder.
 // A stored band is the first-choice result in that pool. A missing pool is not filled in.
-// Exact percents render only when the Full Pass file adds raw and window.RW_FP is set.
+// Exact percents render only when the Research Pass file adds raw and window.RW_FP is set.
 (function(){
 const FP=window.RW_FP===true && typeof NH==='object' && Object.values(NH).some(h=>h&&h.raw);
 const pct=v=>{const r=Math.round(v*100);return v>0&&r===0?'under 1%':v<1&&r===100?'over 99%':r+'%'};
@@ -189,7 +189,7 @@ function showList(sc){
     const tabs=mapTabs();
     const wire=()=>o.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showList()});
     if(S.tab==='map'){
-      o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+(all.length?`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`:'<span id="lt"></span>')+tabs+`<p class="dq">${esc(whoLine())}. ${all.length?`This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Full Pass.`: (window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.')}</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
+      o.innerHTML=(!all.length&&window.RWLong?RWLong.miss(RWLong.withZero({},0,nmSpec())):'')+(all.length?`<h2 id="lt">You could draw ${all.length} ${(SP[S.sp]||'hunt').toLowerCase()} hunt${all.length===1?'':'s'}</h2>`:'<span id="lt"></span>')+tabs+`<p class="dq">${esc(whoLine())}. ${all.length?`This map colors only sample units ${[...SAMPLES].join(' and ')}. The full map is the Research Pass.`: (window.RWLong?RWLong.mapEmpty('units'):'No units are colored because no hunts match your choices.')}</p>`+(usesRate()?mapKey(true):'')+`<div id="map" class="gmap" aria-label="Map of New Mexico game management units"></div>`+mapCred()+note;
       wire();
       drawMap(samples);
       if(sc)RWGate.scrollResult(document.getElementById('nomatch')||o);
@@ -225,13 +225,13 @@ function showList(sc){
 function choiceTable(h){
   const raw=FP&&h.raw&&h.raw[S.pool];
   if(!h.drawn){
-    if(!raw)return '<h3>Choices</h3><p class="dq">First-choice drawn counts were not published. Applicant counts are in the Full Pass file.</p>';
+    if(!raw)return '<h3>Choices</h3><p class="dq">First-choice drawn counts were not published. Applicant counts are in the Research Pass file.</p>';
     const rows=[['1st',raw.a1],['2nd',raw.a2],['3rd',raw.a3]];
     return `<h3>Applicants by choice</h3><p class="dq">The 2026 bear and turkey report published applicants. It did not publish how many were drawn on each choice. Licenses issued to this pool: ${num(raw.issued)}.</p><table class="dt"><tr><th>Choice</th><th>Applicants</th><th>Drawn</th></tr>`+rows.map(([lab,n])=>`<tr><td>${lab}</td><td>${num(n)}</td><td>not published</td></tr>`).join('')+'</table>';
   }
   if(!raw){
     const v=bandAt(h);
-    return `<h3>2026 first choice</h3><p class="dq">${word(h,v)}. Second and third choice counts are in the Full Pass.</p>`;
+    return `<h3>2026 first choice</h3><p class="dq">${word(h,v)}. Second and third choice counts are in the Research Pass.</p>`;
   }
   const rows=[['1st',raw.a1,raw.s1],['2nd',raw.a2,raw.s2],['3rd',raw.a3,raw.s3]];
   if(Object.prototype.hasOwnProperty.call(raw,'s4'))rows.push(['4th','not in the applicant columns',raw.s4]);
@@ -306,7 +306,7 @@ function mapTabs(){return `<div class="tabs" role="tablist"><button type="button
 function mapCred(){return `<p class="mapcred"><b>Game management unit boundaries: New Mexico Department of Wildlife.</b> The layer was updated August 31, 2026. Lines are simplified. <a href="https://wildlife.dgf.nm.gov/hunting/maps/big-game-unit-maps-pdfs/">Unit map page</a>. The written boundary is the one that counts. There is no polygon named 2, 5, 6, 16, 21, 51, or 55 in this layer. Lettered units such as 2A and 16B are separate.</p>`}
 function mapKey(free){
   const items=[['all','All drew',MC.all],['most','Most drew',MC.most],['some','Some drew',MC.some],['few','Few drew',MC.few],['long','Long shot',MC.long]];
-  items.push(free?['locked','Full Pass only','#5c6156']:['none','Nobody drew',MC.none]);
+  items.push(free?['locked','Research Pass only','#5c6156']:['none','Nobody drew',MC.none]);
   return `<div class="mkey" id="mkey" role="group" aria-label="Map key"><p class="mkh">Map key: the color is the best 2026 result among hunts that name that unit</p><ul>`+items.map(([b,w,c])=>`<li data-b="${b}"><i class="sw" style="background:${c}" aria-hidden="true"></i><span class="mkt"><b>${w}</b><span class="mkn"></span></span></li>`).join('')+'</ul></div>';
 }
 function fillKey(cnt){document.querySelectorAll('#mkey li[data-b]').forEach(li=>{const n=cnt[li.dataset.b]||0,s=li.querySelector('.mkn');li.classList.toggle('zero',!n);s.textContent=n?` · ${n} unit${n===1?'':'s'}`:' · none'})}

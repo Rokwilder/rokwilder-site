@@ -1,4 +1,4 @@
-// Full Pass on Wyoming, Idaho and Nevada.
+// Research Pass on Wyoming, Idaho and Nevada.
 // Stubs /api/account and /api/fullpass/data/{wy,id,nv}.js.
 // The stub files match the staged private shapes. Their counts are samples, not agency reports.
 // Run: node scripts/test-fullpass-states.mjs
@@ -205,7 +205,7 @@ async function openFinder(browser, viewport, st, mode, status) {
       return;
     }
     let body = {ok: true};
-    if (url.pathname === '/api/catalog') body = {testMode: false, checkoutOpen: false, founding: {open: true, left: 199, limit: 200, ends: null}, seasons: ['2027'], products: {fullpass: {name: 'UnitIQ Full Pass', amount: 2999, price: '$29.99/yr'}}};
+    if (url.pathname === '/api/catalog') body = {testMode: false, checkoutOpen: false, founding: {open: true, left: 199, limit: 200, ends: null}, seasons: ['2027'], products: {fullpass: {name: 'UnitIQ Research Pass', amount: 2999, price: '$29.99/yr'}}};
     else if (url.pathname === '/api/health') body = {ok: true, testMode: false, stripe: 'live', checkoutOpen: false};
     else if (url.pathname === '/api/account') body = account(mode === 'free' ? 'free' : 'pass');
     await route.fulfill({status: 200, headers, contentType: 'application/json', body: JSON.stringify(body)});
@@ -269,7 +269,7 @@ async function run(browser, browserName, viewport, vname) {
       const bar = await page.locator('#rwbar').innerText();
       ok(hits.length === 0, label + ' free account does not request a private file');
       ok(/Free view/.test(bar) && bar.includes(spec.name), label + ' free banner names ' + spec.name);
-      ok(/SAMPLE/.test(text) && /Unlock with Full Pass/.test(text), label + ' free view is the sample shell');
+      ok(/SAMPLE/.test(text) && /Unlock with Research Pass/.test(text), label + ' free view is the sample shell');
       ok(!text.includes(spec.exact), label + ' free view does not show the exact percent');
       await page.locator('#unlock').scrollIntoViewIfNeeded();
       await shot(page, st + '_free_' + vname);
@@ -313,7 +313,7 @@ async function run(browser, browserName, viewport, vname) {
     await page.waitForTimeout(500);
     ok(hits.length === 0, browserName + ' Idaho general page does not request the controlled-hunt file');
     const src = await page.locator('script[src*="rw.js"]').getAttribute('src');
-    ok(src && src.includes('?v=20261120b'), browserName + ' general page loads the new rw.js');
+    ok(src && src.includes('?v=20261218d'), browserName + ' general page loads the new rw.js');
     await context.close();
   }
 }

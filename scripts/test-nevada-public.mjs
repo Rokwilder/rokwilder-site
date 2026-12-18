@@ -27,7 +27,7 @@ ok(!/More states to come: New Mexico/.test(html), 'New Mexico is in the state li
 ok(/montana\/find\.html">Montana/.test(html), 'Nevada page links to Montana');
 ok(/idaho\/find\.html/.test(html), 'Nevada page links to Idaho');
 const gate = readFileSync(join(root, 'find/gate.js'), 'utf8');
-ok(/Unlock with Full Pass/.test(gate) && /RWGate/.test(find) && /not an exact percentage/i.test(html + find), 'Nevada list is gated and the public copy stays a band, not an exact percentage');
+ok(/Unlock with Research Pass/.test(gate) && /RWGate/.test(find) && /not an exact percentage/i.test(html + find), 'Nevada list is gated and the public copy stays a band, not an exact percentage');
 ok(/rate1/.test(find) && /2025 1st-choice result/.test(find), 'exact percent reads the 2025 1st-choice rate');
 ok(!/window\.RW_FP=true/.test(find), 'the public script does not assign the member flag');
 ok(/gate\.js/.test(html), 'Nevada page loads the list gate');

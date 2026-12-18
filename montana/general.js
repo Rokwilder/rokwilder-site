@@ -1,6 +1,6 @@
 // Montana resident general seasons and the nonresident combination drawing.
 // Season rows are dates. They are not draw results.
-// Combination bands are 2026 preference-point results. Exact percents need the Full Pass file.
+// Combination bands are 2026 preference-point results. Exact percents need the Research Pass file.
 (function(){
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -39,7 +39,7 @@ function comboCard(k, hunt){
   if(!g)return '';
   const exact=paid()&&typeof g.rate==='number';
   const count=exact&&typeof g.apps==='number'?`, ${g.succ.toLocaleString()} drawn of ${g.apps.toLocaleString()}`:'';
-  const share=exact?`<div class="fo"><b>${pct(g.rate)}</b> <span>2026 primary drawing${count}</span></div>`:'<span class="fo"><span class="fpn">Exact percent is in the Full Pass. The word is the 2026 result band.</span></span>';
+  const share=exact?`<div class="fo"><b>${pct(g.rate)}</b> <span>2026 primary drawing${count}</span></div>`:'<span class="fo"><span class="fpn">Exact percent is in the Research Pass. The word is the 2026 result band.</span></span>';
   const groupNote=g.exactGroup?'This is the row for that exact point total.':`The 2026 report groups this with ${esc(g.label)}. A party average in that range is in the same row. The applications in that row are not all people with exactly ${S.pts} point${S.pts===1?'':'s'}.`;
   return `<li><div class="oh"><span class="rk">${S.pts}</span><span class="ft">${esc(hunt.name)}</span><span class="fv"><i class="vdot" style="background:${COL[g.band]||'#E8E0D2'}"></i>${VERD(g.band)}</span><span class="fd">${S.pts} preference point${S.pts===1?'':'s'} · ${esc(g.label)} · 2026 primary drawing · not a forecast</span>${share}<span class="fd">${groupNote}</span><span class="fd">${esc(hunt.quotaText||'')}</span>${typeof RWHy==='function'?RWHy(k,'nr',S.pts):''}</div></li>`;
 }

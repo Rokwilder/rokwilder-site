@@ -5,7 +5,7 @@
     2025
   ],
   "counts": "not in this file",
-  "note": "Source list only. Permit totals and applicant counts are not in this file. They belong in the Full Pass file served by the member API.",
+  "note": "Source list only. Permit totals and applicant counts are not in this file. They belong in the Research Pass file served by the member API.",
   "page": "https://wildlife.utah.gov/biggame/odds",
   "unavailable": [
     "Utah DWR did not publish a 2026 hunt-level draw-odds PDF. The odds page sends 2026 to the interactive draw site.",

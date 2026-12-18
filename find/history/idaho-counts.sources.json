@@ -6,7 +6,7 @@
     2026
   ],
   "counts": "not in this file",
-  "note": "Source list only. Tag quotas and applicant counts are not in this file. They belong in the Full Pass file served by the member API.",
+  "note": "Source list only. Tag quotas and applicant counts are not in this file. They belong in the Research Pass file served by the member API.",
   "page": "https://idfg.idaho.gov/ifwis/huntplanner/odds/",
   "sources": [
     {

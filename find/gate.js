@@ -1,17 +1,18 @@
 // Soft front-end gate. Member login is on this page via member/rw.js. This still hides the hunt list unless window.RW_FP is set or ?preview=fullpass is used.
 // FULLPASS_GATING stays on. ?preview=fullpass, or window.RW_FP from a member data file, shows the paid list.
 // The public files are still verdict bands; exact percentages need the member file.
-// Buy links follow checkoutOpen: Get the Full Pass when checkout is open, and a plain See pricing link when it is closed.
+// Buy links follow checkoutOpen: Get the Research Pass when checkout is open, and a plain See pricing link when it is closed.
 (function(){
 const FULLPASS_GATING=true;
 const Q=new URLSearchParams(location.search);
 // Hunt Planner page only: the planner is not tied to one state, so no state data file loads there and
-// window.RW_FP never gets set. A logged-in member with an active Full Pass is read from the account instead.
+// window.RW_FP never gets set. A logged-in member with an active Research Pass is read from the account instead.
 // Everyone else (logged out, free, account service down) stays gated exactly as before.
 let memberPass=false;
 function member(){return memberPass}
 function watchMember(){
-  if(!(document.body&&document.body.getAttribute('data-page')==='hunt-planner')) return;
+  if(typeof document==='undefined'||!document.body||typeof document.body.getAttribute!=='function') return;
+  if(document.body.getAttribute('data-page')!=='hunt-planner') return;
   if(!window.RW||!RW.account||!RW.passOn) return;
   RW.account().then(a=>{
     if(memberPass||!RW.passOn(a)) return;
@@ -39,13 +40,13 @@ function stamp(params){
 function sale(){return (window.RW&&window.RW.saleState)||{open:false,pass:false}}
 function banner(){
   if(!(Q.get('preview')==='fullpass' && window.RW_FP!==true)) return '';
-  return '<p class="note">Full Pass preview. This is the hunt list. Exact percentages are not in the public file.</p>';
+  return '<p class="note">Research Pass preview. This is the hunt list. Exact percentages are not in the public file.</p>';
 }
 function offerHTML(pricing, kind){
   if(window.RW_FP===true) return '';
   const open=sale().open===true;
   const href=open?pricing+'#fullpass':pricing;
-  const label=open?'Get the Full Pass':'See pricing';
+  const label=open?'Get the Research Pass':'See pricing';
   const link='<a href="'+href+'">'+label+'</a>';
   if(kind==='paren') return '. '+link;
   return ' '+link;
@@ -59,15 +60,18 @@ function paintOffers(){
   });
 }
 function armOffers(){
+  if(typeof document==='undefined'||typeof document.querySelectorAll!=='function') return;
   const run=()=>{
     paintOffers();
     if(window.RW&&RW.loadSale) RW.loadSale().then(paintOffers).catch(function(){});
   };
-  const obs=new MutationObserver(run);
-  ['out','detail'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) obs.observe(el,{childList:true,subtree:true});
-  });
+  if(typeof MutationObserver==='function'){
+    const obs=new MutationObserver(run);
+    ['out','detail'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) obs.observe(el,{childList:true,subtree:true});
+    });
+  }
   run();
 }
 armOffers();
@@ -78,7 +82,7 @@ function founders(){
   if(f) return f.open===true&&f.left!==0;
   return true;
 }
-// Renewal line under a Full Pass button: the locked $19.99 line while Founding Hunter spots are open,
+// Renewal line under a Research Pass button: the locked $19.99 line while Founding Hunter spots are open,
 // the regular line once they are gone. One line only.
 function renewLine(){
   return founders()
@@ -88,13 +92,13 @@ function renewLine(){
 function unlock(pricing){
   if(window.RW_FP===true) return '';
   const open=sale().open===true;
-  const line='We do the research and narrow it to the hunts you can draw. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.';
-  // Same path as the Full Pass buttons on pricing and packages: pricing.html?buy=fullpass logs you in, then opens Stripe.
+  const line='Research, before the draw. The UnitIQ Research Pass covers exact draw odds, Find Your Hunt, the Hunt Planner, and the AI Hunt Advisor across all 8 western states. No hotspot maps, glassing spots, or waypoints. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.';
+  // Same path as the Research Pass buttons on pricing and packages: pricing.html?buy=fullpass logs you in, then opens Stripe.
   const btn=open
-    ? `<a class="btn" href="${pricing}?buy=fullpass#fullpass" data-rw-sale="fullpass">Get the Full Pass</a>`
+    ? `<a class="btn" href="${pricing}?buy=fullpass#fullpass" data-rw-sale="fullpass">Get the Research Pass</a>`
     : `<a class="btn" href="${pricing}#fullpass">See pricing</a>`;
   const renew=open?`<p class="renew">${renewLine()}</p>`:'';
-  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Full Pass"><p class="fpt">Unlock with Full Pass</p><ul><li>The full hunt list, with a verdict on every hunt you can draw</li><li>Exact odds, where we have published them</li><li>Harvest success</li><li>The what-can-I-draw finder</li></ul><p class="fpp">${line}</p><p>${btn}</p>${renew}</aside>`;
+  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Research Pass"><p class="fpt">Unlock with Research Pass</p><ul><li>Exact draw odds, where we have published them</li><li>Find Your Hunt, the full hunt list, across all 8 western states</li><li>Hunt Planner and the AI Hunt Advisor</li><li>No hotspot maps, glassing spots, or waypoints</li></ul><p class="fpp">${line}</p><p>${btn}</p>${renew}</aside>`;
 }
 // At most n hunts from each sample unit. A hunt is shown once and counts toward the first of its sample units that still has room.
 function takePerUnit(rows, unitOf, n){
@@ -112,7 +116,7 @@ function takePerUnit(rows, unitOf, n){
 }
 function freeShell(o){
   const n=o.count, sp=o.species;
-  return (n===0?`<p class="dq" id="lt">${o.who}`:`<h2 id="lt">You could draw ${n} ${sp} hunt${n===1?'':'s'}</h2><p class="dq">${o.who}`)+` Free shows how this works: the count, plus up to 3 hunts from each sample unit. The rest of the list is the Full Pass.</p>`+
+  return (n===0?`<p class="dq" id="lt">${o.who}`:`<h2 id="lt">You could draw ${n} ${sp} hunt${n===1?'':'s'}</h2><p class="dq">${o.who}`)+` Free shows how this works: the count, plus up to 3 hunts from each sample unit. The rest of the list is the Research Pass.</p>`+
     unlock(o.pricing)+
     `<h3>Sample units <span class="samp">SAMPLE</span></h3><p class="note">${o.sampleNote}</p>`+
     (o.samplesHtml||'<p class="dq">These sample units have no matching hunts with these choices. The count above still includes every matching hunt.</p>')+
@@ -132,6 +136,7 @@ function syncSticky(){
   document.documentElement.style.setProperty('--rw-sticky', stickyGap()+'px');
 }
 function armSticky(){
+  if(typeof document==='undefined'||typeof document.getElementById!=='function'||!document.head) return;
   if(document.getElementById('rw-sticky'))return;
   const s=document.createElement('style');
   s.id='rw-sticky';
@@ -157,6 +162,6 @@ function scrollResult(el){
 }
 armSticky();
 window.RWGate={FULLPASS_GATING,paid,member,watchMember,stamp,banner,unlock,freeShell,takePerUnit,offerHTML,paintOffers,advisorMode,scrollBelow,scrollResult};
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', watchMember);
+if(typeof document!=='undefined'&&document.readyState==='loading'&&document.addEventListener) document.addEventListener('DOMContentLoaded', watchMember);
 else watchMember();
 })();

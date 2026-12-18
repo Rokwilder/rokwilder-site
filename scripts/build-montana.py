@@ -3,7 +3,7 @@
 
 Reads a local cache (downloaded from the FWP URLs in the research catalog).
 Writes public bands, history, map topology, land bands, and the private
-Full Pass files under private/fullpass/ (gitignored).
+Research Pass files under private/fullpass/ (gitignored).
 
 Does not invent a rate. A point level with no row is omitted.
 """
@@ -1337,7 +1337,7 @@ def main():
     if "rate1" in hunts_json or "a1" in hunts_json:
         raise SystemExit("public hunts leaked a count")
     (mt / "data.js").write_text(
-        "// 2026 Montana first-choice result bands. Counts stay in the Full Pass file.\n"
+        "// 2026 Montana first-choice result bands. Counts stay in the Research Pass file.\n"
         "// Built by scripts/build-montana.py from FWP drawing statistics.\n"
         f"const MT_META={meta_json};\nconst MH={hunts_json};\n"
     )
@@ -1348,7 +1348,7 @@ def main():
     }
     (mt / "general-data.js").write_text(
         "// 2026 Montana resident general licenses and the nonresident combination drawing.\n"
-        "// Combination bands only. Exact percents stay in the Full Pass file.\n"
+        "// Combination bands only. Exact percents stay in the Research Pass file.\n"
         f"const MG={json.dumps(general, separators=(',', ':'), ensure_ascii=True)};\n"
         f"const MC={json.dumps({'year': 2026, 'hunts': combo_public}, separators=(',', ':'), ensure_ascii=True)};\n"
     )
