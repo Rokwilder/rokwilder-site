@@ -1,5 +1,5 @@
 // Trophy potential for Find Your Hunt. Members only, same gate as exact odds (RWGate.paid).
-// Numbers live in the private Full Pass file (window.RWT[state]), not in this public script.
+// Numbers live in the private Research Pass file (window.RWT[state]), not in this public script.
 // Levels and the plain-English lines are already computed in that file. This script only shows, sorts, and filters them.
 (function(){
 'use strict';
@@ -94,7 +94,7 @@ function speciesNote(sp){
 function bar(sp){
   lastSp=sp||lastSp;
   if(!paid())return '';
-  if(!pack())return '<p class="note">Trophy potential is part of the Full Pass data for this state. It is not in the public file.</p>';
+  if(!pack())return '<p class="note">Trophy potential is part of the Research Pass data for this state. It is not in the public file.</p>';
   const qw=qualityWord(sp);
   return `<div class="sbar tbar"><span class="lbl">Trophy potential</span><div class="seg" id="tseg"><button type="button" data-ts="" class="${ts?'':'on'}">Default order</button><button type="button" data-ts="hi" class="${ts==='hi'?'on':''}">Trophy, high to low</button></div><label class="tchk"><input type="checkbox" id="tmq"${mq?' checked':''}> Only show ${esc(qw)} areas (state managed)</label><label class="tchk tuf"><span>Find a unit number</span> <input id="tuf" type="search" value="${esc(uf)}" placeholder="Unit number" autocomplete="off" aria-label="Find a unit number"></label>${speciesNote(sp)}</div>`;
 }

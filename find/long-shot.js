@@ -19,7 +19,7 @@ function bestFirst(rows){return [...rows].sort((a,b)=>(b.v??-1)-(a.v??-1)||Strin
 function nextHtml(o){
   if(!o||!o.next)return '';
   if(o.member)return `<p><b>Next points needed:</b> ${esc(o.next.name)} drew at ${pointsWord(o.next.points)} in ${esc(o.next.year)}.</p>`;
-  return '<p><b>Next points needed:</b> the point level where a hunt drew is in the Full Pass.</p>';
+  return '<p><b>Next points needed:</b> the point level where a hunt drew is in the Research Pass.</p>';
 }
 function banner(o){
   const at=o&&o.points!=null&&o.points!==''?` at ${pointsWord(o.points)}`:'';

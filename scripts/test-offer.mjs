@@ -1,4 +1,4 @@
-// Offer preview: three paid tiers, no Hotspot Map Pack, and a soft Full Pass gate on Find Your Hunt.
+// Offer preview: three paid tiers, no Hotspot Map Pack, and a soft Research Pass gate on Find Your Hunt.
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import vm from 'node:vm';
@@ -33,10 +33,10 @@ const pricing = readFileSync(join(root, 'pricing.html'), 'utf8');
 const packages = readFileSync(join(root, 'packages.html'), 'utf8');
 const terms = readFileSync(join(root, 'terms.html'), 'utf8');
 const refund = readFileSync(join(root, 'refund.html'), 'utf8');
-ok(pricing.includes('From research to scouting to hunting, all in one place.'), 'pricing uses the framing line');
-ok(packages.includes('From research to scouting to hunting, all in one place.'), 'packages uses the framing line');
-ok(/checkout is not open/.test(pricing) && /Checkout is not open/.test(packages), 'checkout stays closed');
-ok(pricing.includes('$0') && pricing.includes('$29.99') && pricing.includes('$19.99') && pricing.includes('$99'), 'free, Full Pass, Founding and scouting prices');
+ok(pricing.includes('Research. Scout. Hunt.'), 'pricing uses the Research. Scout. Hunt. line');
+ok(packages.includes('Research. Scout. Hunt.'), 'packages uses the Research. Scout. Hunt. line');
+ok(/data-rw-sale="fullpass"/.test(pricing) && /data-rw-sale="package"/.test(packages), 'buy buttons stay wired; open or closed checkout comes from the API');
+ok(pricing.includes('$0') && pricing.includes('$29.99') && pricing.includes('$19.99') && pricing.includes('$99'), 'free, Research Pass, Founding and scouting prices');
 ok(pricing.includes('locked as long as you keep renewing'), 'Founding Hunter lock wording stays');
 ok(/1 package for every 25 tags/.test(pricing) && /at least 3 and at most 30/.test(pricing), 'pricing states the per-unit cap');
 ok(/at least 3 and at most 30/.test(packages) && /at least 3 and at most 30/.test(terms), 'packages and terms use the same cap');
@@ -51,7 +51,7 @@ ok(/licensed Utah outfitter/.test(pricing), 'Utah Boots names the licensed outfi
 ok(!/Utah and Arizona coming once licensed/.test(pricing), 'Utah is no longer grouped with Arizona as coming once licensed');
 ok(/1 free revision/.test(pricing) && /1 free revision/.test(packages) && /1 free revision/.test(terms), 'scouting package includes one free revision');
 ok(/UnitIQ Scouting Package/.test(pricing) && /UnitIQ Scouting Package/.test(refund), 'scouting package name is consistent');
-ok(/You could draw 732 elk hunts/.test(pricing), 'free column describes the count');
+ok(/You could draw 599 elk hunts/.test(pricing), 'free column describes the count');
 ok(!/repeat\(5,1fr\)/.test(pricing), 'pricing grid is no longer five columns');
 
 const pages = [
@@ -73,8 +73,8 @@ const gate = readFileSync(join(root, 'find/gate.js'), 'utf8');
 const co = readFileSync(join(root, 'find/find.js'), 'utf8');
 ok(/FULLPASS_GATING/.test(gate) && /FULLPASS_GATING/.test(co), 'FULLPASS_GATING flag remains');
 ok(/preview['"]\)==='fullpass'|preview === 'fullpass'/.test(gate) || /preview'\)==='fullpass'/.test(gate), 'preview=fullpass opens the paid list');
-ok(/Unlock with Full Pass/.test(gate), 'unlock panel names the Full Pass');
-ok(/Get the Full Pass/.test(gate) && /\?buy=fullpass#fullpass/.test(gate) && /See pricing/.test(gate) && !/#waitlist|Not on sale|Checkout is not open/.test(gate), 'unlock button: Get the Full Pass to the real checkout when open, See pricing when closed, no not-on-sale text');
+ok(/Unlock with Research Pass/.test(gate), 'unlock panel names the Research Pass');
+ok(/Get the Research Pass/.test(gate) && /\?buy=fullpass#fullpass/.test(gate) && /See pricing/.test(gate) && !/#waitlist|Not on sale|Checkout is not open/.test(gate), 'unlock button: Get the Research Pass to the real checkout when open, See pricing when closed, no not-on-sale text');
 ok(/You could draw/.test(gate), 'free result leads with a count');
 ok(/up to 3 hunts from each sample unit/.test(gate), 'free copy caps the sample at 3 hunts per unit');
 const css = readFileSync(join(root, 'style.css'), 'utf8');
@@ -92,7 +92,7 @@ ok(picked.filter(row => row.u === '2').length === 3, 'unit 2 keeps 3 sample hunt
 ok(picked.length === 6, 'a hunt in a full unit is not added once both units are full');
 
 const unitGate = readFileSync(join(root, 'find/unit-gate.js'), 'utf8');
-ok(/RWGate\.paid\(\)/.test(unitGate) && /RWGate\.unlock/.test(unitGate) && !/\.vg/.test(unitGate), 'unit pages keep free verdict words and still offer the Full Pass');
+ok(/RWGate\.paid\(\)/.test(unitGate) && /RWGate\.unlock/.test(unitGate) && !/\.vg/.test(unitGate), 'unit pages keep free verdict words and still offer the Research Pass');
 ok(!/verdict words here are free/i.test(unitGate), 'unit gate leaves the free verdict FAQ as written');
 ok(/dataset\.mode==='teaser'/.test(unitGate) && /Real CPW numbers/.test(unitGate), 'teaser gate targets the exact CPW number tables');
 let vgPages = 0, gatedPages = 0;

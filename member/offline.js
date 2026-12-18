@@ -1,13 +1,13 @@
 // UnitIQ: Maps for no signal.
 // Saves a unit map on the phone: the USGS topo map for the unit, the unit outline, and the member's own package pins.
 // Opens it with no cell service. The blue dot comes from the phone's GPS and never leaves the phone.
-// Who can save: Full Pass members save any unit in their states. Package owners save their package unit with its pins.
+// Who can save: Research Pass members save any unit in their states. Package owners save their package unit with its pins.
 // Pins come from the member's own package files (GPX or KML) through /api/packages/download, so the paywall stays on the server.
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
-// The sample preview only runs off the live site, so it can't be used to skip the Full Pass on rokwilder.com.
+// The sample preview only runs off the live site, so it can't be used to skip the Research Pass on rokwilder.com.
 const DEMO=Q.get('demo')==='1'&&!/(^|\.)rokwilder\.com$/i.test(location.hostname);
 const TILE='https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const TILES='rw-tiles-v1';
@@ -135,10 +135,10 @@ function paintPick(){
   $('pkgpick').querySelectorAll('[data-pkg]').forEach(b=>b.onclick=()=>choosePackage(pk[+b.dataset.pkg]));
   if(!acct||!acct.loggedIn){
     $('unitform').hidden=true;$('unitlock').hidden=false;
-    $('unitlock').innerHTML='<div class="lockbox"><p>Log in to save maps. Saving unit maps comes with the Full Pass, and package owners can save their package map with its pins.</p><a class="bigbtn" href="../login.html?next=member/offline.html">Log in</a></div>';
+    $('unitlock').innerHTML='<div class="lockbox"><p>Log in to save maps. Saving unit maps comes with the Research Pass, and package owners can save their package map with its pins.</p><a class="bigbtn" href="../login.html?next=member/offline.html">Log in</a></div>';
   }else if(!canUnits()){
     $('unitform').hidden=true;$('unitlock').hidden=false;
-    $('unitlock').innerHTML='<div class="lockbox"><p>Saving any unit map comes with the Full Pass. '+(pk.length?'Your package map above is already yours to save.':'')+'</p><p class="fine3">The Full Pass is bought on rokwilder.com. Then log in here with the same email.</p></div>';
+    $('unitlock').innerHTML='<div class="lockbox"><p>Saving any unit map comes with the Research Pass. '+(pk.length?'Your package map above is already yours to save.':'')+'</p><p class="fine3">The Research Pass is bought on rokwilder.com. Then log in here with the same email.</p></div>';
   }else{
     $('unitform').hidden=false;$('unitlock').hidden=true;
     const states=Object.keys(STATES).filter(s=>DEMO||RW.hasFullPass(acct,s.toLowerCase()));

@@ -46,7 +46,7 @@ await test('sign and read a session with a fake secret', async () => {
   assert.equal(await readSession(TEST_SECRET, 'not-a-token', now), null);
 });
 
-await test('rw_s + active Full Pass is a member', async () => {
+await test('rw_s + active Research Pass is a member', async () => {
   const token = await signSession(TEST_SECRET, 'member@example.com', now + 3600);
   const env = {
     SESSION_SECRET: TEST_SECRET,
@@ -61,7 +61,7 @@ await test('rw_s + active Full Pass is a member', async () => {
   assert.equal(hasAdvisorAccess(m, 'co'), true);
 });
 
-await test('rw_s with no Full Pass is logged in but locked', async () => {
+await test('rw_s with no Research Pass is logged in but locked', async () => {
   const token = await signSession(TEST_SECRET, 'free@example.com', now + 3600);
   const env = { SESSION_SECRET: TEST_SECRET, DB: entitlementsDb([]) };
   const m = await memberFromRequest(fakeReq('rw_s=' + token), env, now);

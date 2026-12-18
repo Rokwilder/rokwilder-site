@@ -153,7 +153,7 @@ async function mount(){
   }
   try{softenIntro(await RW.account())}catch(e){softenIntro(null)}
 }
-// The state finder pages (shared with the website) say "The full list is the Full Pass." in their free intro.
+// The state finder pages (shared with the website) say "The full list is the Research Pass." in their free intro.
 // Inside the UnitIQ app shell only, say it neutrally. The website pages keep their own wording.
 function softenIntro(a){
   const loggedIn=!!(a&&a.loggedIn);
@@ -162,10 +162,10 @@ function softenIntro(a){
     const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
     let n;
     while((n=w.nextNode())){
-      if(n.nodeValue.indexOf('The full list is the Full Pass.')===-1)continue;
+      if(n.nodeValue.indexOf('The full list is the Research Pass.')===-1)continue;
       n.nodeValue=n.nodeValue
         .replace('Free shows how it works:','This free look shows how it works:')
-        .replace('The full list is the Full Pass.',loggedIn?'Your account does not include the full list for this state.':'Log in to see if your account has the full list.');
+        .replace('The full list is the Research Pass.',loggedIn?'Your account does not include the full list for this state.':'Log in to see if your account has the full list.');
     }
     p.setAttribute('data-soft','1');
   });
@@ -177,8 +177,8 @@ async function who(){
   if(!a||a.offline){el.textContent='The member service did not answer. The list below is the public file. Nothing was charged.';return}
   const eight=['co','ut','az','wy','id','nv','mt','nm'];
   const covered=eight.filter(s=>RW.hasFullPass(a,s));
-  if(covered.length===8){el.textContent='Your Full Pass is active. You get the full hunt list and exact odds for all 8 states.';return}
-  if(covered.length){el.textContent='Your Full Pass is active. You get the full hunt list for the states on your account.';return}
+  if(covered.length===8){el.textContent='Your Research Pass is active. You get the full hunt list and exact odds for all 8 western states.';return}
+  if(covered.length){el.textContent='Your Research Pass is active. You get the full hunt list for the states on your account.';return}
   if(a.loggedIn){el.textContent='You are logged in. This state is the free look: a count and sample units. Your account does not include the full list for this state.';return}
   el.textContent='You are not logged in. This is the free look: a count and sample units. Log in to see what your account includes.';
 }
@@ -189,7 +189,7 @@ who();
 wireDelete();
 
 // Delete my account: a warning step, then "Are you sure?", then POST /api/account/delete on rokwilder-api.
-// The API cancels any Full Pass right away, deletes the account and signs the member out.
+// The API cancels any Research Pass right away, deletes the account and signs the member out.
 // If the API can't be reached or says no, the member gets an email button instead.
 function wireDelete(){
   const open=$('delacct'), intro=$('delintro'), warn=$('delwarnbox'), back=$('delback'), next=$('delnext');

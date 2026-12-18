@@ -60,8 +60,8 @@ ok(sections.every(label => html.includes(label) && controlled.includes(label)), 
 ok(/2027 nonresident results are not released/.test(js), '2027 results are explained as unreleased');
 ok(/Nonresidents only/.test(js) && /residents over the counter/.test(js), 'resident and nonresident paths stay labeled');
 ok(controlled.includes('general.html?mode=seasons') && controlled.includes('general.html?mode=draw'), 'controlled page links each new section');
-ok(/checkout is not open/.test(pricing), 'checkout remains closed');
-ok(pricing.includes('$29.99') && pricing.includes('$19.99'), 'Full Pass and Founding prices are unchanged');
+ok(/data-rw-sale="fullpass"/.test(pricing), 'pricing still wires the Research Pass buy button');
+ok(pricing.includes('$29.99') && pricing.includes('$19.99'), 'Research Pass and Founding prices are unchanged');
 
 if (fails) { console.error(fails + ' FAIL'); process.exit(1); }
 console.log('ALL PASS');

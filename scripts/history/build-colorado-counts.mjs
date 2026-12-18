@@ -176,7 +176,7 @@ const pub = {
   state: 'colorado',
   years: YEARS,
   counts: 'not in this file',
-  note: 'Source list only. Tag quotas and applicant counts are not in this file. They belong in the Full Pass file served by the member API.',
+  note: 'Source list only. Tag quotas and applicant counts are not in this file. They belong in the Research Pass file served by the member API.',
   species: sources.map(s => s.species).filter((v, i, a) => a.indexOf(v) === i),
   sources: sources.map(s => ({year: s.year, species: s.species, page: s.page, pdf: s.pdf}))
 };

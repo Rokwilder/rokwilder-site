@@ -150,7 +150,7 @@ try {
   await fp.goto(base + '?' + deer + '&h=DM012O3R', {waitUntil:'domcontentloaded'});
   await fp.waitForSelector('#detail .fpx, #detail .note', {timeout:20000});
   const freeDetail = await fp.locator('#detail').innerText();
-  ok(freeDetail.includes('Tags each year, and hunters afield: Full Pass.'), 'free detail locks tag counts');
+  ok(freeDetail.includes('Tags each year, and hunters afield: Research Pass.'), 'free detail locks tag counts');
   ok(!freeDetail.includes('120 tags') && !freeDetail.includes('70 tags'), 'free detail has no tag counts');
   await reveal(fp, '#detail .yo, #detail h2, #detail .fv');
   await shot(fp, 'phone-free-detail.png');

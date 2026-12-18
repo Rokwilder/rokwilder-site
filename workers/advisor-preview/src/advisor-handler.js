@@ -15,7 +15,7 @@ function safeText(result, text) {
 export async function handleUsage(req, env, h, json, lookupFullPass) {
   const user = await memberFromRequest(req, env, Math.floor(Date.now() / 1000), lookupFullPass);
   if (!user.loggedIn) return json({ error: 'Please log in first.' }, 401, h);
-  if (!user.fullpass.active) return json({ error: 'The hunt advisor is part of the Full Pass.', usage: null, kind: 'locked' }, 402, h);
+  if (!user.fullpass.active) return json({ error: 'The AI Hunt Advisor is part of the UnitIQ Research Pass.', usage: null, kind: 'locked' }, 402, h);
   const usage = await getUsage(env.DB, user.userId);
   return json({ ok: true, usage }, 200, h);
 }
@@ -36,7 +36,7 @@ function restingPayload(usage, preview) {
 export async function handleAsk(req, env, h, json, lookupFullPass) {
   const user = await memberFromRequest(req, env, Math.floor(Date.now() / 1000), lookupFullPass);
   if (!user.loggedIn) return json({ error: 'Please log in first.' }, 401, h);
-  if (!user.fullpass.active) return json({ error: 'The hunt advisor is part of the Full Pass.', kind: 'locked' }, 402, h);
+  if (!user.fullpass.active) return json({ error: 'The AI Hunt Advisor is part of the UnitIQ Research Pass.', kind: 'locked' }, 402, h);
   let body;
   try { body = await req.json(); } catch (e) { return json({ error: 'Bad request.' }, 400, h); }
   if (!body || typeof body !== 'object') return json({ error: 'Bad request.' }, 400, h);
@@ -46,7 +46,7 @@ export async function handleAsk(req, env, h, json, lookupFullPass) {
   }
   const state = (body.state || (body.hunt && body.hunt.state) || '').toString();
   if (state && !hasAdvisorAccess(user, state)) {
-    return json({ error: 'The hunt advisor is part of the Full Pass.', kind: 'locked' }, 402, h);
+    return json({ error: 'The AI Hunt Advisor is part of the UnitIQ Research Pass.', kind: 'locked' }, 402, h);
   }
 
   const reserved = await tryReserve(env.DB, user.userId);

@@ -5,7 +5,7 @@
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function num(n){return typeof n==='number'&&Number.isFinite(n)?n.toLocaleString():'';}
 function locked(href){
-  return `<h3>Where the tags went</h3><p class="dq">Who applied and who drew, by point level, is in the Full Pass.</p><p class="rw-fp-cta"><a class="btn" href="${esc(href||'../pricing.html')}">Full Pass pricing</a></p>`;
+  return `<h3>Where the tags went</h3><p class="dq">Who applied and who drew, by point level, is in the Research Pass.</p><p class="rw-fp-cta"><a class="btn" href="${esc(href||'../pricing.html')}">Research Pass pricing</a></p>`;
 }
 function missing(why){
   return `<h3>Where the tags went</h3><p class="dq">${esc(why||'A point-by-point count of who applied and who drew is not in the draw report on this page.')}</p>`;

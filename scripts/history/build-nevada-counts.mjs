@@ -125,7 +125,7 @@ writeSourceList(root, 'nevada', {
   state: 'nevada',
   years: YEARS,
   counts: 'not in this file',
-  note: 'Source list only. Quotas and applicant counts are not in this file. They belong in the Full Pass file served by the member API.',
+  note: 'Source list only. Quotas and applicant counts are not in this file. They belong in the Research Pass file served by the member API.',
   page: PAGE,
   unavailable: ['2026 was not linked on the bonus-point page. 2023 tables are on that page and are not in this file.'],
   sources: sources.map(s => ({year: s.year, page: s.page, pdf: s.pdf}))

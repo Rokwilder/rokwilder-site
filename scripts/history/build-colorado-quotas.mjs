@@ -4,7 +4,7 @@
 // file is passed in HARVEST_JSON (this build does not download the Widen share pages).
 //
 // Writes:
-//   private/fullpass/co-quotas.js          exact counts, for the Full Pass worker only
+//   private/fullpass/co-quotas.js          exact counts, for the Research Pass worker only
 //   find/history/colorado-quotas.sources.json   sources and year coverage, no counts
 //
 // Add co-quotas.js to the private bundle served at

@@ -58,8 +58,8 @@ function catalog(open) {
     founding: {open: true, left: 199, limit: 200, ends: null},
     seasons: ['2027'],
     products: {
-      fullpass: {name: 'UnitIQ Full Pass', amount: 2999, price: '$29.99/yr'},
-      fullpass_founding: {name: 'UnitIQ Full Pass, Founding Hunter', amount: 1999, price: '$19.99/yr'}
+      fullpass: {name: 'UnitIQ Research Pass', amount: 2999, price: '$29.99/yr'},
+      fullpass_founding: {name: 'UnitIQ Research Pass, Founding Hunter', amount: 1999, price: '$19.99/yr'}
     }
   };
 }
@@ -198,7 +198,7 @@ async function run(browser, browserName) {
       ok((await page.locator('.rw-cart').getAttribute('href')) === '/pricing.html', label + ' checkout goes to pricing');
       const src = await page.locator('script[src*="rw.js"]').getAttribute('src');
       const css = await page.locator('link[href*="member.css"]').getAttribute('href');
-      ok(src.includes('?v=20261120b'), label + ' rw.js is cache-busted (' + src + ')');
+      ok(src.includes('?v=20261218b'), label + ' rw.js is cache-busted (' + src + ')');
       ok(css.includes('?v=20261120b'), label + ' member.css is cache-busted');
       if (browserName === 'webkit' && vname === 'phone') await shot(page, 'phone-header-logged-out');
       if (browserName === 'chromium' && vname === 'desktop') await shot(page, 'desktop-header-logged-out');
@@ -218,12 +218,12 @@ async function run(browser, browserName) {
       const {context, page} = await openPage(browser, viewport, {open: false, kind: 'pass'}, '/pricing.html');
       await page.waitForFunction(() => {
         const el = document.querySelector('#fullpass [data-rw-sale="fullpass"]');
-        return el && el.textContent.includes('You have the Full Pass');
+        return el && el.textContent.includes('You have the Research Pass');
       });
       await headerOk(page, label + ' full pass');
       const line = page.locator('[data-rw-state]');
       ok(await line.isHidden(), label + ' full pass hides the checkout-closed line');
-      ok((await page.locator('#fullpass [data-rw-sale="fullpass"]').innerText()).includes('You have the Full Pass'), label + ' full pass button names the pass');
+      ok((await page.locator('#fullpass [data-rw-sale="fullpass"]').innerText()).includes('You have the Research Pass'), label + ' full pass button names the pass');
       ok(await page.locator('#fullpass [data-rw-sale="fullpass"]').isHidden(), label + ' full pass purchase button stays hidden');
       if (browserName === 'webkit' && vname === 'phone') await shot(page, 'phone-header-full-pass');
       if (browserName === 'chromium' && vname === 'desktop') await shot(page, 'desktop-header-full-pass');
@@ -257,7 +257,7 @@ async function run(browser, browserName) {
       const {context, page} = await openPage(browser, viewport, {open: true, kind: 'out'}, '/pricing.html');
       await page.waitForFunction(() => {
         const el = document.querySelector('#fullpass [data-rw-sale="fullpass"]');
-        return el && el.textContent.includes('Get the Full Pass');
+        return el && el.textContent.includes('Get the Research Pass');
       });
       ok(await page.locator('[data-rw-state]').isHidden(), label + ' open checkout hides the closed line');
       await page.locator('#fullpass [data-rw-sale="fullpass"]').scrollIntoViewIfNeeded();
@@ -274,11 +274,11 @@ async function run(browser, browserName) {
       const {context, page} = await openPage(browser, viewport, {open: true, kind: 'in'}, '/pricing.html');
       await page.waitForFunction(() => {
         const el = document.querySelector('#fullpass [data-rw-sale="fullpass"]');
-        return el && el.textContent.includes('Get the Full Pass');
+        return el && el.textContent.includes('Get the Research Pass');
       });
       await page.locator('#fullpass [data-rw-sale="fullpass"]').click();
       await page.waitForURL('**/checkout.stripe.com/**');
-      ok(page._posts.length === 1 && page._posts[0].includes('"product":"fullpass"'), label + ' logged-in buy posts /api/checkout for the Full Pass');
+      ok(page._posts.length === 1 && page._posts[0].includes('"product":"fullpass"'), label + ' logged-in buy posts /api/checkout for the Research Pass');
       await context.close();
     }
   }
@@ -315,7 +315,7 @@ async function run(browser, browserName) {
 
   {
     const {context, page} = await openPage(browser, phone, {open: true, kind: 'in'}, '/login.html?next=' + encodeURIComponent('/pricing.html?buy=fullpass#fullpass'), null, {settle: '**/checkout.stripe.com/**'});
-    ok(page._posts.some(p => p.includes('"product":"fullpass"')), browserName + ' login next resumes the Full Pass checkout');
+    ok(page._posts.some(p => p.includes('"product":"fullpass"')), browserName + ' login next resumes the Research Pass checkout');
     await context.close();
   }
 

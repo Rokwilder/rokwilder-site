@@ -1,7 +1,7 @@
 // Find Your Hunt: Idaho controlled hunts.
 // Bands are the 2026 historical first-choice result for one residency, from IDFG's drawing-odds table.
 // They are not a prediction and not a preference-point ladder.
-// The public file has no raw counts. Exact percents render only when a Full Pass file adds raw.res and raw.nr,
+// The public file has no raw counts. Exact percents render only when a Research Pass file adds raw.res and raw.nr,
 // each {apps, drawn, rate}, and window.RW_FP is set by that file. rate is drawn divided by apps, from 0 to 1.
 (function(){
 const $=id=>document.getElementById(id);
@@ -86,8 +86,8 @@ function countsHTML(h){
   rows.map(k=>{const raw=h.raw[k];const drawn=typeof raw.drawn==='number'?raw.drawn.toLocaleString():'';const apps=typeof raw.apps==='number'?raw.apps.toLocaleString():'';return `<tr class="${k===cur?'on':''}"><td>${label[k]}</td><td>${drawn}</td><td>${apps}</td><td>${pct(raw.rate)}</td></tr>`}).join('')+
   `</table><p class="dq">The percent is first-choice people drawn divided by first-choice applicants of that residency in the 2026 drawing. It is a past result, not a forecast.</p>`}
 const paid=()=>window.RWGate?RWGate.paid():FP;
-const fpBox=()=>(FP||paid()||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Full Pass adds"><p class="fpt">What the Full Pass adds on top of this list</p><ul><li>Exact draw odds, where we have published them, for every state on the site</li><li>A multi-year look where we have the years</li></ul><p class="fpp">This Idaho page is a 2026 historical result band, not an exact percentage and not a forecast. Exact percentages are not in the public file. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
-const fpLine=()=>(FP||paid()||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact Idaho odds are not on this free file. They come with the Full Pass where we have published them<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
+const fpBox=()=>(FP||paid()||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Research Pass adds"><p class="fpt">What the Research Pass adds on top of this list</p><ul><li>Exact draw odds, where we have published them, for every state on the site</li><li>A multi-year look where we have the years</li></ul><p class="fpp">This Idaho page is a 2026 historical result band, not an exact percentage and not a forecast. Exact percentages are not in the public file. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
+const fpLine=()=>(FP||paid()||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact Idaho odds are not on this free file. They come with the Research Pass where we have published them<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
 const isSample=k=>{const a=IH[k]&&IH[k].area;return a==='31'||a==='37'};
 function idBand(k){return RWLand.band('id',RWLand.idKey(IH[k].area))}
 function idExtra(k,v){if(!paid())return '';const h=IH[k],key=RWLand.idKey(h.area),b=idBand(k);

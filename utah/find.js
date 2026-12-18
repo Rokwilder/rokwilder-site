@@ -9,15 +9,15 @@
 //  - Draw-only youth elk: straight random draw, no points.
 //  - Limited-entry turkey: one shared resident/nonresident quota; 15% drawn in a separate youth drawing (R657-62-25).
 // Free shows the verdict word and the harvest-success band. Exact numbers (draw %, odds by points, points needed, draw tables,
-// permits, applicants, harvest %, hunter counts) are Full Pass only and are not in the public data file (band values only).
+// permits, applicants, harvest %, hunter counts) are Research Pass only and are not in the public data file (band values only).
 (function(){
 const $=id=>document.getElementById(id);const Q=new URLSearchParams(location.search);
-const FP=window.RW_FP===true;   // true only when a Full Pass data file is loaded (member loader; not on the site yet)
-const FPN='<span class="fpn">Exact odds and harvest %: Full Pass</span>';
-// What the Full Pass adds: shown on the free results only (hidden when Full Pass data is loaded). Every line is something the
-// Full Pass view of this page really shows (see the FP branches); prices match pricing.html.
-const fpBox=()=>(FP||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Full Pass adds"><p class="fpt">What the Full Pass adds on top of this list</p><ul><li>Exact draw odds at every point level, for every state on the site, where we have published them</li><li>Past draws, and a multi-year look where we have the years</li><li>Exact harvest success % and how many hunters it's based on</li></ul><p class="fpp">This list is the Full Pass: verdicts and harvest bands. Exact percentages are not in the public file. Full Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
-const fpLine=()=>(FP||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact odds and harvest numbers for every hunt come with the Full Pass<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
+const FP=window.RW_FP===true;   // true only when a Research Pass data file is loaded (member loader; not on the site yet)
+const FPN='<span class="fpn">Exact odds and harvest %: Research Pass</span>';
+// What the Research Pass adds: shown on the free results only (hidden when Research Pass data is loaded). Every line is something the
+// Research Pass view of this page really shows (see the FP branches); prices match pricing.html.
+const fpBox=()=>(FP||window.RW_FP===true)?'':`<aside class="fpbox rw-fp-cta" aria-label="What the Research Pass adds"><p class="fpt">What the Research Pass adds on top of this list</p><ul><li>Exact draw odds at every point level, across all 8 western states, where we have published them</li><li>Find Your Hunt, the Hunt Planner, and the AI Hunt Advisor</li><li>Past draws, and a multi-year look where we have the years</li><li>Exact harvest success % and how many hunters it's based on</li></ul><p class="fpp">This list is the free look: verdicts and harvest bands. Exact percentages are not in the public file. The UnitIQ Research Pass is research before the draw: exact draw odds, Find Your Hunt, the Hunt Planner, and the AI Hunt Advisor across all 8 western states. No hotspot maps, glassing spots, or waypoints. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.<span class="rw-offer" data-pricing="../pricing.html" data-kind="aside"></span></p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>`;
+const fpLine=()=>(FP||window.RW_FP===true)?'':`<p class="fpl rw-fp-cta">Exact odds and harvest numbers for every hunt come with the Research Pass<span class="rw-offer" data-pricing="../pricing.html" data-kind="paren"></span></p>`;
 const paid=()=>window.RWGate?RWGate.paid():FP;
 const isSample=k=>{const n=UH[k]&&UH[k].name;return n==='Manti'||n==='La Sal Mtns'};
 const yOK=y=>y.ok!=null?!!y.ok:sumN(y.raw)>=10;   // band-only files carry an ok flag (10+ youth applied) instead of the counts
@@ -363,7 +363,7 @@ function how0(h){if(h.pt=='bonus')return `<p class="how"><b>How Utah draws this 
  return `<p class="how"><b>How Utah draws this hunt:</b> a straight random draw among youth applicants. Points aren't used. Your odds above are the share of 2026 applicants who drew.</p>`}
 function showDetail(k){if(!paid()&&!isSample(k)){showList();return}const h=UH[k],v=odds(k),o=$('detail');$('out').hidden=true;o.hidden=false;const b=h.d[S.res];
  let lad='',sure='',tbl='';
- if(!paid()){tbl=window.RWTags?RWTags.locked('../pricing.html'):`<p class="note fpx">Who applied and who drew, by point level, is in the Full Pass.</p>`}
+ if(!paid()){tbl=window.RWTags?RWTags.locked('../pricing.html'):`<p class="note fpx">Who applied and who drew, by point level, is in the Research Pass.</p>`}
  else if(!FP||!b||!b.raw){tbl=window.RWTags?RWTags.missing('The Utah file on this page has a band for each point level. It does not list how many people applied or drew.'):''}
  else if(h.pt!='lottery'){const mx=Math.min(MAXP,Math.max(S.pts,...Object.keys(b.raw).map(Number),0)+2);const ks=[...Array(mx+1).keys()];
   lad=`<p class="lh">Odds by points (2027 estimate)</p><div class="lad">`+ks.map(n=>{const z=b.o[n];return `<div class="lr${n==Math.min(S.pts,MAXP)?' on':''}"><span class="ln">${n} pts</span><span class="lb"><i style="width:${z==null?0:Math.max(Math.round(z*100),1)}%"></i></span><span class="lz">${z==null?'no data':pct(z)}</span></div>`}).join('')+'</div>';

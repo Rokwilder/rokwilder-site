@@ -1,4 +1,4 @@
-// Full Pass hunt comparison and season-date planner.
+// Research Pass hunt comparison and season-date planner.
 // One saved list, on this device, shared by Find Your Hunt and the UnitIQ app.
 // Exact percents are shown only when the member file loaded them.
 (function(){
@@ -443,12 +443,12 @@ function mount(){
 function saleLink(){
   const open=window.RW&&RW.saleState&&RW.saleState.open===true;
   const href=prefix()+(open?'pricing.html#fullpass':'pricing.html');
-  const label=open?'Get the Full Pass':'See pricing';
+  const label=open?'Get the Research Pass':'See pricing';
   return '<a class="btn" href="'+esc(href)+'">'+label+'</a>';
 }
 function teaser(){
   if(window.RW_FP===true) return '';
-  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Full Pass"><p class="fpt">Hunt Planner</p><p>Save up to 4 hunts from any state and see when their seasons overlap, plus application deadlines and draw results. Free visitors get this short look. The full Hunt Planner is the Full Pass.</p><p>'+saleLink()+'</p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>';
+  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Research Pass"><p class="fpt">Hunt Planner</p><p>The Hunt Planner is part of the UnitIQ Research Pass. Research, before the draw: save hunts from all 8 western states and see when their seasons overlap, plus application deadlines and draw results. No hotspot maps, glassing spots, or waypoints. Free visitors get this short look.</p><p>'+saleLink()+'</p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>';
 }
 function tabs(){
   return '<div class="seg rwtabs" role="tablist"><button type="button" data-rwt="compare" class="'+(tab==='compare'?'on':'')+'">Compare</button><button type="button" data-rwt="dates" class="'+(tab==='dates'?'on':'')+'">Season dates</button></div>';
@@ -478,7 +478,7 @@ function compareHTML(picks){
     const line=window.RWPlan?RWPlan.oneLine(picks.map(p=>p.snap)):'';
     const need=picks.length<2?'<p class="dq">Add one more hunt to compare them.</p>':'';
     const said=line?'<p class="cmpline">'+esc(clean(line))+'</p>':'<p class="dq">These hunts do not share enough published numbers to say which is easier or which has better success.</p>';
-    return compareCards(picks)+need+(picks.length>=2?said:'')+'<p class="note">Last year is the newest year on that hunt. An exact percent is shown only when the Full Pass file has it. Anything else stays a band, or Not published.</p>';
+    return compareCards(picks)+need+(picks.length>=2?said:'')+'<p class="note">Last year is the newest year on that hunt. An exact percent is shown only when the Research Pass file has it. Anything else stays a band, or Not published.</p>';
   }
   const heads=picks.map((p,i)=>'<th style="border-top:4px solid '+COLORS[i%COLORS.length]+'">'+esc(p.snap.stateName)+'<br>'+esc(p.snap.title)+'<br><span class="mute">'+esc(p.snap.who)+'</span> <button type="button" class="pkx" data-rm="'+esc(p.id)+'">Remove</button></th>').join('');
   const row=(label, get)=>'<tr><th>'+label+'</th>'+picks.map(p=>cell(get(p.snap))).join('')+'</tr>';
@@ -494,7 +494,7 @@ function compareHTML(picks){
     row('Public land', s=>s.land&&s.land.text)+
     row('Combined verdict', s=>s.combined)+
     '</table></div>'+need+(picks.length>=2?said:'')+
-    '<p class="note">Last year is the newest year on that hunt. An exact percent is shown only when the Full Pass file has it. Anything else stays a band, or Not published.</p>';
+    '<p class="note">Last year is the newest year on that hunt. An exact percent is shown only when the Research Pass file has it. Anything else stays a band, or Not published.</p>';
 }
 function deadlineHTML(){
   if(!dates) return '<p class="dq">Deadline list is loading.</p>';
@@ -797,7 +797,7 @@ function paintButtons(){
   document.querySelectorAll('.pkadd').forEach(b=>{
     const on=ids.has(here()+':'+b.getAttribute('data-k'));
     if(b.classList.contains('on')!==on) b.classList.toggle('on', on);
-    const next=paid()?(on?'Saved to Hunt Planner':'Add to Hunt Planner'):'Hunt Planner is Full Pass';
+    const next=paid()?(on?'Saved to Hunt Planner':'Add to Hunt Planner'):'Hunt Planner is the Research Pass';
     if(b.textContent!==next) b.textContent=next;
   });
 }
@@ -857,7 +857,7 @@ function showNote(key){
 }
 async function addKey(key){
   if(!paid()){
-    note='The full Hunt Planner is the Full Pass.';
+    note='The full Hunt Planner is the Research Pass.';
     showNote(key);
     return;
   }
