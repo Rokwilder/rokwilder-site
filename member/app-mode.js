@@ -243,7 +243,7 @@
         if (hasGpx && !card.querySelector('.uq-steps')) {
           var sb = document.createElement('div');
           sb.className = 'uq-steps';
-          sb.innerHTML = '<h4>How to load pins on your iPhone</h4><ol>' +
+          sb.innerHTML = '<h4>How to load pins on your phone</h4><ol>' +
             '<li>Tap <b>Save pins to Files for your mapping app (GPX)</b> above.</li>' +
             '<li>In the pop-up, scroll down, tap <b>Save to Files</b>, and tap <b>Save</b>.</li>' +
             '<li>Open <b>your mapping app</b> and tap <b>My Content</b> (or <b>Import</b>).</li>' +
