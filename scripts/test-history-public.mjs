@@ -102,7 +102,7 @@ for (const name of files) {
   if (data.state === 'arizona') ok(Object.keys(data.hunts).length === 0 && /Past years aren't shown for Arizona yet/.test(data.note), 'Arizona states why history is not shown');
   if (data.state === 'idaho-nr') ok(data.years.length === 1 && avgOk === 0, 'Idaho nonresident history is one year and has no average');
 }
-ok(prov.states.colorado && prov.states.nevada && prov.states.utah && prov.states.wyoming && prov.states.idaho, 'provenance covers the parsed states');
+ok(prov.states.colorado && prov.states.nevada && prov.states.utah && prov.states.wyoming && prov.states.idaho && prov.states.nebraska, 'provenance covers the parsed states');
 ok((prov.states.nevada.unavailable || []).some(row => row.year === 2026), 'Nevada records that 2026 was not published');
 ok((prov.states.utah.unavailable || []).some(row => row.year === 2026), 'Utah records that 2026 was not a full table');
 

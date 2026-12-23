@@ -115,11 +115,12 @@ function sidePayload(histHunt, sideNames) {
 
 const STATE_NAMES = {
   co: 'Colorado', ut: 'Utah', az: 'Arizona', wy: 'Wyoming',
-  id: 'Idaho', nv: 'Nevada', mt: 'Montana', nm: 'New Mexico'
+  id: 'Idaho', nv: 'Nevada', mt: 'Montana', nm: 'New Mexico', ne: 'Nebraska'
 };
 const FIND_HREF = {
   co: 'find.html', ut: 'utah/find.html', az: 'arizona/find.html', wy: 'wyoming/find.html',
-  id: 'idaho/find.html', nv: 'nevada/find.html', mt: 'montana/find.html', nm: 'newmexico/find.html'
+  id: 'idaho/find.html', nv: 'nevada/find.html', mt: 'montana/find.html', nm: 'newmexico/find.html',
+  ne: 'nebraska/find.html'
 };
 const WEAPON_FROM_CODE = { A: 'archery', M: 'muzzleloader', R: 'rifle', X: 'season choice' };
 
@@ -357,6 +358,66 @@ function loadLandBands() {
   return ctx.RW_LAND_DATA || ctx.window?.RW_LAND_DATA || {};
 }
 
+function nebraskaWeapon(h) {
+  if (h.wpn === 'bow') return 'archery';
+  if (h.wpn === 'muz') return 'muzzleloader';
+  if (h.wpn === 'firearm') return 'rifle';
+  if (h.wpn === 'any') return 'season choice';
+  return weaponFromLabel(h.wlab || h.season || '');
+}
+
+function nebraskaHarvest(harv, h) {
+  if (!harv) return null;
+  let pct = null;
+  if (h.sp === 'deer') pct = harv.deer && (harv.deer[h.name] ?? harv.deer[h.unit]);
+  else if (h.sp === 'elk') pct = harv.elk && harv.elk[(h.kind === 'bull' ? 'bull' : 'antlerless') + '|' + h.unit];
+  else if (h.sp === 'pronghorn') pct = harv.pronghorn && (harv.pronghorn[h.name] ?? harv.pronghorn[h.unit]);
+  return typeof pct === 'number' ? { pct, source: '2026 Big Game Recommendations, 2025 harvest' } : null;
+}
+
+function nebraskaLand(exact, landBands, h) {
+  const units = h.units || [];
+  if (units.length !== 1) return { band: null, pct: null, text: null };
+  const key = h.sp + ':' + units[0];
+  const ex = (exact.ne || {})[key];
+  const bd = (landBands.ne || {})[key];
+  if (ex && typeof ex.pct === 'number') return { band: ex.band || bd || null, pct: ex.pct, text: landText(ex.band || bd, ex.pct) };
+  if (bd) return { band: bd, pct: null, text: landText(bd, null) };
+  return { band: null, pct: null, text: null };
+}
+
+function buildNebraska(hunts, hist, exact, landBands) {
+  const hfile = hist.nebraska;
+  const sources = {
+    draw: '2025 Nebraska draw result',
+    harvest: '2026 Big Game Recommendations, 2025 harvest',
+    years: hfile.years,
+    words: wordKind(hfile.words),
+    note: hfile.note
+  };
+  let table = {};
+  let harv = null;
+  try { table = extractJsObject('nebraska/data.js', ['EH']).obj || {}; } catch (e) { table = {}; }
+  try { harv = extractJsObject('nebraska/harvest.js', ['NE_HARV']).obj || null; } catch (e) { harv = null; }
+  for (const [key, h] of Object.entries(table)) {
+    if (!h || h.landowner) continue;
+    const units = h.units ? [].concat(h.units).map(String) : (h.unit ? [String(h.unit)] : []);
+    const latest = latestPointed(hfile.hunts && hfile.hunts[key]);
+    const sides = {};
+    if (latest && (h.live === 'res' || h.live === 'both')) sides.res = latest;
+    if (latest && (h.live === 'nr' || h.live === 'both')) sides.nonres = latest;
+    addHunt(hunts, {
+      key, state: 'ne', species: h.sp, sex: h.sx || '', sexTitle: h.kind || h.sp,
+      title: h.name || key, weapon: nebraskaWeapon(h), season: String(h.season || ''),
+      units, harvest: nebraskaHarvest(harv, h),
+      land: nebraskaLand(exact, landBands, h),
+      href: FIND_HREF.ne + '?h=' + encodeURIComponent(key),
+      sides, sources
+    });
+  }
+  return sources;
+}
+
 function main() {
   const exact = loadJson('data/public-land/exact.json');
   const landBands = loadLandBands();
@@ -368,6 +429,7 @@ function main() {
     nevada: loadJson('find/history/nevada.json'),
     montana: loadJson('find/history/montana.json'),
     newmexico: loadJson('find/history/newmexico.json'),
+    nebraska: loadJson('find/history/nebraska.json'),
     arizona: loadJson('find/history/arizona.json')
   };
   const hunts = {};
@@ -379,6 +441,7 @@ function main() {
   sources.nv = buildFromMetaFile(hunts, 'nv', 'nevada/data.js', 'nevada', hist, exact, landBands, '2025 NDOW 1st-choice result', ['NH', 'NV', 'D']);
   sources.mt = buildFromMetaFile(hunts, 'mt', 'montana/data.js', 'montana', hist, exact, landBands, '2026 FWP first-choice result', ['MH', 'MT', 'D']);
   sources.nm = buildFromMetaFile(hunts, 'nm', 'newmexico/data.js', 'newmexico', hist, exact, landBands, '2026 New Mexico first-choice result', ['NH', 'NM', 'D']);
+  sources.ne = buildNebraska(hunts, hist, exact, landBands);
   sources.az = buildFromMetaFile(hunts, 'az', 'arizona/data.js', 'arizona', hist, exact, landBands, 'Arizona published first-choice history is not in our file', ['AH', 'AZ', 'D']);
 
   const catalog = {

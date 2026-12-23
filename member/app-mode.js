@@ -107,7 +107,7 @@
     acct: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c1.4-3.8 4.4-5.5 8-5.5s6.6 1.7 8 5.5"/></svg>'
   };
   var TABS = [
-    { id: 'find', label: 'Find Hunt', href: HOME, match: /^\/member\/app\.html$|^\/find\.html$|^\/(utah|arizona|wyoming|idaho|nevada|montana|newmexico|colorado)\//i },
+    { id: 'find', label: 'Find Hunt', href: HOME, match: /^\/member\/app\.html$|^\/find\.html$|^\/(utah|arizona|wyoming|idaho|nevada|montana|newmexico|nebraska|colorado)\//i },
     { id: 'plan', label: 'Planner', href: '/hunt-planner.html', match: /^\/hunt-planner\.html$/i },
     { id: 'maps', label: 'My Maps', href: '/member/offline.html', match: /^\/member\/offline\.html$/i },
     { id: 'scout', label: 'E-Scout', href: '/member/scouting-packages.html', match: /^\/member\/scouting-packages\.html$/i },

@@ -63,9 +63,9 @@ async function testAsync(name, fn) {
   catch (e) { failed++; console.error('FAIL', name, e.message); }
 }
 
-test('catalog has eight states', () => {
+test('catalog has nine states', () => {
   const st = new Set(Object.values(catalog.hunts).map(h => h.state));
-  for (const s of ['co','ut','az','wy','id','nv','mt','nm']) assert.ok(st.has(s), s);
+  for (const s of ['co','ut','az','wy','id','nv','mt','nm','ne']) assert.ok(st.has(s), s);
 });
 
 test('CO elk without a sex choice asks Bull / Cow / Either first', () => {

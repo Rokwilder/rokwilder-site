@@ -1996,6 +1996,36 @@
           "title": "2025 Bear and Turkey Draw Odds Report"
         }
       ]
+    },
+    "nebraska": {
+      "state": "nebraska",
+      "yearsAdded": [
+        2023,
+        2024,
+        2025
+      ],
+      "unavailable": [
+        {
+          "year": 2026,
+          "why": "NGPC had not posted 2026 draw results. The newest posted report is the 2025 draw."
+        }
+      ],
+      "match": "Hunt name, residency, and weapon must match. Elk units numbered in 2023 are not matched to a 2022 name unless the Commission published that rename. Unit 13 is not unit 131 or 132.",
+      "band": "drew",
+      "sources": [
+        {
+          "year": 2025,
+          "url": "https://outdoornebraska.gov/wp-content/uploads/2025/07/2025-Nebraska-Draw-Results-1.pdf"
+        },
+        {
+          "year": 2024,
+          "url": "https://outdoornebraska.gov/wp-content/uploads/2024/07/2024-Nebraska-Draw-Results.pdf"
+        },
+        {
+          "year": 2023,
+          "url": "https://outdoornebraska.gov/wp-content/uploads/2023/08/2023-Nebraska-Draw-Results.pdf.pdf"
+        }
+      ]
     }
   }
 }
