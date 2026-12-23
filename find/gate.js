@@ -92,13 +92,13 @@ function renewLine(){
 function unlock(pricing){
   if(window.RW_FP===true) return '';
   const open=sale().open===true;
-  const line='Research, before the draw. The UnitIQ Research Pass covers exact draw odds, Find Your Hunt, the Hunt Planner, and the AI Hunt Advisor across all 8 western states. No hotspot maps, glassing spots, or waypoints. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.';
+  const line='Research, before the draw. The UnitIQ Research Pass covers exact draw odds, Find Your Hunt, the Hunt Planner, and the AI Hunt Advisor in 9 states across the West and Plains. No hotspot maps, glassing spots, or waypoints. Research Pass: $29.99 a year. Founding Hunter: $19.99 a year for the first 200 members, locked as long as you keep renewing.';
   // Same path as the Research Pass buttons on pricing and packages: pricing.html?buy=fullpass logs you in, then opens Stripe.
   const btn=open
     ? `<a class="btn" href="${pricing}?buy=fullpass#fullpass" data-rw-sale="fullpass">Get the Research Pass</a>`
     : `<a class="btn" href="${pricing}#fullpass">See pricing</a>`;
   const renew=open?`<p class="renew">${renewLine()}</p>`:'';
-  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Research Pass"><p class="fpt">Unlock with Research Pass</p><ul><li>Exact draw odds, where we have published them</li><li>Find Your Hunt, the full hunt list, across all 8 western states</li><li>Hunt Planner and the AI Hunt Advisor</li><li>No hotspot maps, glassing spots, or waypoints</li></ul><p class="fpp">${line}</p><p>${btn}</p>${renew}</aside>`;
+  return `<aside class="fpbox rw-fp-cta" id="unlock" aria-label="Unlock with Research Pass"><p class="fpt">Unlock with Research Pass</p><ul><li>Exact draw odds, where we have published them</li><li>Find Your Hunt, the full hunt list, in 9 states across the West and Plains</li><li>Hunt Planner and the AI Hunt Advisor</li><li>No hotspot maps, glassing spots, or waypoints</li></ul><p class="fpp">${line}</p><p>${btn}</p>${renew}</aside>`;
 }
 // At most n hunts from each sample unit. A hunt is shown once and counts toward the first of its sample units that still has room.
 function takePerUnit(rows, unitOf, n){

@@ -12,7 +12,8 @@ const STATES=[
   {id:'id', name:'Idaho', file:'../idaho/find.html'},
   {id:'nv', name:'Nevada', file:'../nevada/find.html'},
   {id:'mt', name:'Montana', file:'../montana/find.html'},
-  {id:'nm', name:'New Mexico', file:'../newmexico/find.html'}
+  {id:'nm', name:'New Mexico', file:'../newmexico/find.html'},
+  {id:'ne', name:'Nebraska', file:'../nebraska/find.html'}
 ];
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -175,9 +176,9 @@ async function who(){
   let a=null;
   try{a=await RW.account()}catch(e){a=null}
   if(!a||a.offline){el.textContent='The member service did not answer. The list below is the public file. Nothing was charged.';return}
-  const eight=['co','ut','az','wy','id','nv','mt','nm'];
+  const eight=['co','ut','az','wy','id','nv','mt','nm','ne'];
   const covered=eight.filter(s=>RW.hasFullPass(a,s));
-  if(covered.length===8){el.textContent='Your Research Pass is active. You get the full hunt list and exact odds for all 8 western states.';return}
+  if(covered.length===9){el.textContent='Your Research Pass is active. You get the full hunt list and exact odds for 9 states across the West and Plains.';return}
   if(covered.length){el.textContent='Your Research Pass is active. You get the full hunt list for the states on your account.';return}
   if(a.loggedIn){el.textContent='You are logged in. This state is the free look: a count and sample units. Your account does not include the full list for this state.';return}
   el.textContent='You are not logged in. This is the free look: a count and sample units. Log in to see what your account includes.';

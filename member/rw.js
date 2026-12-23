@@ -1,6 +1,6 @@
 // Rokwilder member helper (UnitIQ). Login state, the Research Pass check, and the Find Your Hunt data loader.
 // Wired to https://api.rokwilder.com. Checkout stays closed until the API reports checkoutOpen.
-// An active Research Pass loads /api/fullpass/data/{co,ut,az,wy,id,nv,mt,nm}.js. If that file is missing, the member
+// An active Research Pass loads /api/fullpass/data/{co,ut,az,wy,id,nv,mt,nm,ne}.js. If that file is missing, the member
 // still gets the full public hunt list for that state. Exact counts stay off when the file does not load.
 // Public buy buttons stay waitlist / not on sale unless checkout is open.
 //
@@ -25,7 +25,7 @@ try{ if(/UnitIQApp\//.test(navigator.userAgent) && window.__unitiqAppMode!=='2.2
   const am=document.createElement('script'); am.id='unitiq-app-mode-js'; am.src=ROOT+'member/app-mode.js?v=20261218c';
   (document.head||document.documentElement).appendChild(am); } }catch(e){}
 const API=window.RW_API!=null?window.RW_API:'https://api.rokwilder.com';
-const EXACT=new Set(['co','ut','az','wy','id','nv','mt','nm']);
+const EXACT=new Set(['co','ut','az','wy','id','nv','mt','nm','ne']);
 const TROPHY=new Set(['co','ut','az','wy','id','nv','mt']);
 const VER='20261115c';
 const BUY_KEY='rw-buy';

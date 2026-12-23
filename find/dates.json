@@ -376,6 +376,46 @@
           "date": "2026-04-22"
         }
       ]
+    },
+    "ne": {
+      "name": "Nebraska",
+      "label": "2026 dates. 2027 draw dates are not posted.",
+      "source": {
+        "title": "2026 season dates and application periods",
+        "url": "https://outdoornebraska.gov/wp-content/uploads/2026/01/Season-Dates-Card-2026.pdf"
+      },
+      "also": [
+        {
+          "title": "Big game permits and applications",
+          "url": "https://outdoornebraska.gov/permits/hunting-permits/big-game-permits/"
+        },
+        {
+          "title": "Draw results",
+          "url": "https://outdoornebraska.gov/permits/hunting-permits/big-game-permits/draw-results/"
+        }
+      ],
+      "apply": [
+        {
+          "who": "Landowner elk and antelope",
+          "text": "May 18 to 29, 2026, starting at 10 a.m. Central",
+          "start": "2026-05-18",
+          "end": "2026-05-29"
+        },
+        {
+          "who": "General deer, antelope, and elk draw",
+          "text": "June 1 to 12, 2026, starting at 10 a.m. Central",
+          "start": "2026-06-01",
+          "end": "2026-06-12"
+        }
+      ],
+      "results": [
+        {
+          "who": "Big game draw",
+          "text": "On or before June 19, 2026",
+          "date": "2026-06-19",
+          "note": "The permits page said results would be available on or before June 19, 2026. The 2026 draw-result report was not on the draw-results page on December 23, 2026."
+        }
+      ]
     }
   }
 }

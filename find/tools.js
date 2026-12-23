@@ -10,7 +10,7 @@ const ROOT=me&&me.src?me.src.replace(/find\/tools\.js(\?.*)?$/,''):'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean=s=>String(s==null?'':s).replace(/\u2013/g,' to ').replace(/\u2014/g,', ');
-const NAMES={co:'Colorado',ut:'Utah',az:'Arizona',wy:'Wyoming',id:'Idaho',nv:'Nevada',mt:'Montana',nm:'New Mexico'};
+const NAMES={co:'Colorado',ut:'Utah',az:'Arizona',wy:'Wyoming',id:'Idaho',nv:'Nevada',mt:'Montana',nm:'New Mexico',ne:'Nebraska'};
 const COUNT_STATES={co:1,ut:1,id:1,nv:1};
 const COLORS=['#c8792f','#6f7f4f','#8a6a4a','#d2501f'];
 let dates=null;
@@ -56,6 +56,7 @@ function here(){
   if(typeof NV_META!=='undefined') return 'nv';
   if(typeof MT_META!=='undefined') return 'mt';
   if(typeof NM_META!=='undefined') return 'nm';
+  if(typeof NE_META!=='undefined') return 'ne';
   if(typeof D!=='undefined') return 'co';
   return '';
 }
@@ -173,7 +174,7 @@ function tableSeasons(state, key){
   return bag.map(r=>{
     const label=state==='wy'
       ?(r.kind==='archery'?'2026 WGFD archery season':'2026 WGFD regular season')
-      :'2026 CPW big game brochure';
+      :state==='ne'?'2026 Nebraska season dates':'2026 CPW big game brochure';
     return season(r.start, r.end, label);
   }).filter(Boolean);
 }
@@ -387,6 +388,16 @@ function nmHarvest(h){
   out.text='2025-26: '+out.text;
   return out;
 }
+function snapNe(key){
+  const ne=window.__NE;
+  if(!ne||!EH[key]) return null;
+  const h=EH[key];
+  const v=ne.bandAt(h);
+  const band=window.RWLand&&h.units&&h.units.length===1?RWLand.band('ne', RWLand.neKey(h.sp, h.units[0])):null;
+  const who=h.live==='res'?'Nebraska resident':h.live==='nr'?'Out of state':'Landowner';
+  const seasons=tableSeasons('ne', key)||looseSeasons(h.season, 2026, '2026 Nebraska season dates');
+  return base('ne', key, cardTitle(key)||h.name, who, ne.S.pts, pointsOf(ne.S.pts, h.points==='lottery'?'Lottery':h.points==='bonus'?'Bonus points':'Preference points'), oddsPack(key, null, ne.S.pts), 'Not published', {text:'See the hunt card', value:null, kind:null}, landOf(band, false), combinedOf({land:band, odds:RWLand.oddsKind(v), voice:'history'}), seasons);
+}
 function snapNm(key){
   const nm=window.__NM;
   if(!nm||!NH[key]) return null;
@@ -429,6 +440,7 @@ function snap(key){
   if(st==='nv') return snapNv(key);
   if(st==='mt') return snapMt(key);
   if(st==='nm') return snapNm(key);
+  if(st==='ne') return snapNe(key);
   return null;
 }
 function mount(){
@@ -448,7 +460,7 @@ function saleLink(){
 }
 function teaser(){
   if(window.RW_FP===true) return '';
-  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Research Pass"><p class="fpt">Hunt Planner</p><p>The Hunt Planner is part of the UnitIQ Research Pass. Research, before the draw: save hunts from all 8 western states and see when their seasons overlap, plus application deadlines and draw results. No hotspot maps, glassing spots, or waypoints. Free visitors get this short look.</p><p>'+saleLink()+'</p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>';
+  return '<aside class="fpbox rw-fp-cta" id="rwlock" aria-label="Research Pass"><p class="fpt">Hunt Planner</p><p>The Hunt Planner is part of the UnitIQ Research Pass. Research, before the draw: save hunts from 9 states across the West and Plains and see when their seasons overlap, plus application deadlines and draw results. No hotspot maps, glassing spots, or waypoints. Free visitors get this short look.</p><p>'+saleLink()+'</p><p class="renew">Founding Hunter price: renews every year at $19.99, locked as long as you keep renewing. Regular price: renews every year at $29.99. You can cancel anytime from your account.</p></aside>';
 }
 function tabs(){
   return '<div class="seg rwtabs" role="tablist"><button type="button" data-rwt="compare" class="'+(tab==='compare'?'on':'')+'">Compare</button><button type="button" data-rwt="dates" class="'+(tab==='dates'?'on':'')+'">Season dates</button></div>';

@@ -1,0 +1,35 @@
+{
+ "state": "nebraska",
+ "yearsAdded": [
+  2023,
+  2024,
+  2025
+ ],
+ "unavailable": [
+  {
+   "year": 2026,
+   "why": "NGPC had not posted 2026 draw results. The newest posted report is the 2025 draw."
+  }
+ ],
+ "match": "A prior year is attached only when the 2025 hunt name, residency, and weapon still match. Elk unit 13 is not treated as unit 131 or 132. A 2024 antlerless hunt that was not split into early and late is not attached to a 2025 early or late hunt.",
+ "band": "drew",
+ "hunts": 93,
+ "sources": [
+  {
+   "year": 2025,
+   "url": "https://outdoornebraska.gov/wp-content/uploads/2025/07/2025-Nebraska-Draw-Results-1.pdf"
+  },
+  {
+   "year": 2024,
+   "url": "https://outdoornebraska.gov/wp-content/uploads/2024/07/2024-Nebraska-Draw-Results.pdf"
+  },
+  {
+   "year": 2023,
+   "url": "https://outdoornebraska.gov/wp-content/uploads/2023/08/2023-Nebraska-Draw-Results.pdf.pdf"
+  },
+  {
+   "year": 2025,
+   "url": "https://outdoornebraska.gov/permits/hunting-permits/big-game-permits/draw-results/"
+  }
+ ]
+}

@@ -46,6 +46,11 @@
    "state": "NM",
    "rule": "Counted land is BLM, U.S. Forest Service, New Mexico state trust land (owner code S), and Department or State Game Commission land (SGF), from the NMDGF surface-ownership layer current as of August 17, 2026. National parks, wildlife refuges, defense land, state parks, and tribal land are not counted. GMU 6B treats National Park Service land as uncertain because Valles Caldera is closed except for elk and turkey draw hunts. The band is omitted when that uncertain share would change it.",
    "url": "https://services2.arcgis.com/CjbW1bVhK4dB3WOa/arcgis/rest/services/BLM_NM_Surface_Ownership/FeatureServer/1"
+  },
+  {
+   "state": "NE",
+   "rule": "Counted land is BLM, U.S. Forest Service, Nebraska Game and Parks public recreation land, Open Fields and Waters, and Managed Access Program boundaries. National wildlife refuges are an uncertain share. The band is omitted when that share would change it.",
+   "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/OFW_2026_2027_QA_Web_Map_View/FeatureServer/0"
   }
  ],
  "sources": {
@@ -357,6 +362,36 @@
     "description": "Hosted by the New Mexico Department of Wildlife. Current as of August 17, 2026.",
     "url": "https://services2.arcgis.com/CjbW1bVhK4dB3WOa/arcgis/rest/services/BLM_NM_Surface_Ownership/FeatureServer/1",
     "updated": "2026-08-17"
+   }
+  ],
+  "ne": [
+   {
+    "name": "NGPC deer units",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Deer_Mangement_Units_2022/FeatureServer/0"
+   },
+   {
+    "name": "NGPC elk units",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Elk_Hunting_Units_2022/FeatureServer/0"
+   },
+   {
+    "name": "NGPC antelope units",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Antelope_Hunting_Units_2022/FeatureServer/0"
+   },
+   {
+    "name": "Open Fields and Waters 2026-2027",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/OFW_2026_2027_QA_Web_Map_View/FeatureServer/0"
+   },
+   {
+    "name": "NGPC public recreation lands",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/StateLands/FeatureServer/0"
+   },
+   {
+    "name": "Managed Access Program",
+    "url": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Managed_Access_Program_Boundaries/FeatureServer/22"
+   },
+   {
+    "name": "BLM national surface management",
+    "url": "https://gis.blm.gov/arcgis/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer"
    }
   ]
  },

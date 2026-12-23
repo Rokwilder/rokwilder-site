@@ -95,7 +95,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 const dates = JSON.parse(read('find/dates.json'));
 const dateText = read('find/dates.json');
 ok(!/[—–]/.test(dateText + read('find/tools.js') + read('find/plan-logic.js')), 'new copy has no em dash or en dash');
-for (const code of ['co','ut','az','wy','id','nv','mt','nm']) {
+for (const code of ['co','ut','az','wy','id','nv','mt','nm','ne']) {
   const st = dates.states[code];
   ok(st && st.source && /^https:\/\//.test(st.source.url), code + ' has an https source');
   ok(st && Array.isArray(st.apply) && st.apply.length > 0, code + ' has an application window');

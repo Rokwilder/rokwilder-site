@@ -1,0 +1,13 @@
+{
+ "retrieved": "2026-12-23",
+ "credit": "Hunt unit boundaries: Nebraska Game and Parks Commission.",
+ "deer": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Deer_Mangement_Units_2022/FeatureServer/0",
+ "elk": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Elk_Hunting_Units_2022/FeatureServer/0",
+ "pronghorn": "https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/Antelope_Hunting_Units_2022/FeatureServer/0",
+ "note": "Lines are simplified. The written boundary in the current Commission order is the one that counts. Elk unit 15 is on the 2022 elk layer and is not a 2025 general draw unit.",
+ "units": {
+  "deer": 18,
+  "elk": 16,
+  "pronghorn": 21
+ }
+}

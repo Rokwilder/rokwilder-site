@@ -1,7 +1,7 @@
 // Official-data ranking for the preview advisor. No guessed numbers.
 export const STATE_NAMES = {
   co: 'Colorado', ut: 'Utah', az: 'Arizona', wy: 'Wyoming',
-  id: 'Idaho', nv: 'Nevada', mt: 'Montana', nm: 'New Mexico'
+  id: 'Idaho', nv: 'Nevada', mt: 'Montana', nm: 'New Mexico', ne: 'Nebraska'
 };
 
 export function drawWord(v, kind) {

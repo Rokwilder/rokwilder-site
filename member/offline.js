@@ -12,7 +12,7 @@ const DEMO=Q.get('demo')==='1'&&!/(^|\.)rokwilder\.com$/i.test(location.hostname
 const TILE='https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
 const TILES='rw-tiles-v1';
 const MINZ=8, MAXZ=14, MAXTILES=1800, AVG_KB=24;
-const STATES={CO:'Colorado',UT:'Utah',AZ:'Arizona',WY:'Wyoming',ID:'Idaho',NV:'Nevada',MT:'Montana',NM:'New Mexico'};
+const STATES={CO:'Colorado',UT:'Utah',AZ:'Arizona',WY:'Wyoming',ID:'Idaho',NV:'Nevada',MT:'Montana',NM:'New Mexico',NE:'Nebraska'};
 const SPN={elk:'Elk',deer:'Deer',pronghorn:'Pronghorn'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let acct=null, units=null, plan=null, map=null, me=null, meRing=null, watch=null, current=null, unitLayer=null;
@@ -27,6 +27,7 @@ function bndFile(st,sp){
     case 'NV':return ['../nevada/units.json','area'];
     case 'MT':return ['../montana/'+(sp==='pronghorn'?'antelope':sp)+'.json','area'];
     case 'NM':return ['../newmexico/gmu.json','area'];
+    case 'NE':return ['../nebraska/'+(sp==='pronghorn'?'pronghorn':sp)+'.json','area'];
     default:return null; // Arizona: no unit outlines on the site yet.
   }
 }
