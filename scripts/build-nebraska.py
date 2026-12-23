@@ -293,6 +293,12 @@ def parse_2025(text):
         apps_n = num(row[1])
         drawn = num(row[3])
         r = rate_of(drawn, apps_n)
+        # NGPC prints Draw Success as a whole percent. 24 of 489 is 4.9%, printed
+        # as 5%. Band from that printed percent so a 5% row is Few, matching
+        # other Nebraska rows that NGPC also printed as 5%.
+        printed = next((num(cell) for cell in row[1:] if str(cell).strip().endswith("%")), None)
+        if printed is not None and r is not None and r < 0.05 <= printed:
+            r = printed
         key_when = when or "season"
         season = {
             "early": "Early general antlerless: Aug. 1 to Oct. 31, 2026. Private land only Aug. 1 to Sept. 20.",
@@ -494,7 +500,7 @@ def history_from_pct_tables():
         "pronghorn|res|Cherry firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 0.61, "4": 1},
         "pronghorn|res|Cheyenne firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 0.29, "4": 1, "5": 1},
         "pronghorn|res|Dismal firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 0.13, "4": 1, "5": 1, "6": 1},
-        "pronghorn|res|Eastern Sandhills firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 1, "5": 1},
+        "pronghorn|res|Eastern Sandhills firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 1},
         "pronghorn|res|Garden firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 0.17, "4": 1, "5": 1},
         "pronghorn|res|North Sioux firearm|firearm": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0.72, "6": 1, "7": 1},
         "pronghorn|res|North Sioux muzzleloader|muz": {"0": 0, "1": 0, "2": 0, "3": 0, "4": 0.20, "5": 1, "6": 1, "7": 1},
@@ -558,9 +564,9 @@ def history_from_pct_tables():
         "8": [46, 20, 13, 15, 4, 8, 2, 4, 5, 3],
         "9": [20, 13, 5, 7, 4, 4, 3, 1, 2, 4],
         "10": [25, 13, 10, 7, 11, 4, 1, 4, 1, 2],
-        "11": [7, 4, 5, 5, 1, 4, 3, None, None, None],
+        "11": [7, None, 4, 5, 5, None, 1, 4, None, 3],
         "12": [38, 9, 15, 12, 13, 5, 9, 9, 4, 5],
-        "14": [17, 10, 10, 7, 2, 6, 5, 2, 2, None],
+        "14": [17, 10, 10, 7, 2, 6, 5, 2, None, 2],
     }
     bull_2023_suc = {
         "1": [2, 3, 2, 1, 0, 0, 1, 2, 2, 2],
@@ -581,17 +587,57 @@ def history_from_pct_tables():
         "1|early": 0.23, "1|late": 0.23, "2|early": 0.36, "2|late": 0.28,
         "3|early": 0.45, "3|late": 0.30, "4|early": 0.40, "4|late": 0.28,
         "5|early": 0.09, "5|late": 0.07, "6|early": 0.52, "6|late": 0.37,
-        "7|season": 0.23, "8|season": 1, "9|season": 0.53, "12|season": 0.23,
+        "7|season": 0.23, "8|season": 1, "9|season": 0.53, "11|season": 1, "12|season": 0.23,
         "14|season": 0.53,
     }
-    # 2024 units 10 and 11 were a single antlerless hunt. 2025 split unit 10 into early and late,
-    # so those 2024 rows are not attached to the 2025 early or late hunt.
+    # 2024 unit 10 was a single antlerless hunt. 2025 split unit 10 into early and late,
+    # so that 2024 row is not attached to the 2025 early or late hunt. Unit 11 stayed one hunt.
     antler_2023 = {
         "1|early": 0.19, "1|late": 0.22, "2|early": 0.25, "2|late": 0.25,
         "3|early": 0.42, "3|late": 0.30, "4|early": 0.39, "4|late": 0.24,
         "5|early": 0.09, "5|late": 0.11, "6|early": 0.44, "6|late": 0.36,
-        "7|season": 0.19, "8|season": 0.51, "9|season": 0.59, "12|season": 0.21,
+        "7|season": 0.19, "8|season": 0.51, "9|season": 0.59, "11|season": 0.50, "12|season": 0.21,
         "14|season": 0.53,
+    }
+    # Landowner bull: success / applicants from the preference-point tables.
+    # Blank pools stay omitted. Unit 13 is not unit 131 or 132.
+    lo_bull_2024 = {
+        "1": {"0": 0, "0.9": 0, "1": 0, "1.8": 0, "2": 0, "2.7": 0, "3": 0.6, "3.6": 1, "4": 1},
+        "2": {"0": 0.75, "1": 1, "2": 1},
+        "3": {"0": 0, "0.9": 0, "1": 0, "1.8": 0, "2": 0, "2.7": 0, "3": 0, "3.6": 0, "4": 3/7, "5": 1},
+        "4": {"0": 0, "0.9": 0, "1": 0.65, "2": 1, "3": 1},
+        "5": {"0": 0, "1": 0, "1.8": 0, "2": 0, "3": 2/3, "4": 1, "5": 1},
+        "6": {"0": 0, "1": 0, "1.8": 0, "2": 0.6, "3": 1},
+        "7": {"0": 0, "1": 1, "2": 1},
+        "8": {"0": 2/3, "1": 1},
+        "9": {"0": 0, "1": 1, "1.8": 1, "2": 1},
+        "10": {"0": 0, "1": 0.5, "2": 1},
+        "11": {"0": 0.25, "1": 1},
+        "12": {"0": 0.625},
+        "14": {"0": 0, "0.9": 0, "1": 0.75},
+    }
+    lo_bull_2023 = {
+        "1": {"0": 0, "0.9": 0, "1": 0, "1.8": 0, "2": 0, "2.7": 0, "3": 5/9, "3.6": 1, "4": 1, "4.6": 1},
+        "2": {"0": 4/9, "1": 1, "2": 1},
+        "3": {"0": 0, "1": 0, "1.8": 0, "2": 0, "2.7": 0, "3": 0, "4": 1/3, "4.5": 1, "5": 1, "6": 1},
+        "4": {"0": 0, "1": 1, "1.8": 1, "2": 1},
+        "5": {"0": 0, "0.9": 0, "1": 0, "2": 0, "2.7": 0, "3": 5/9, "4": 1},
+        "6": {"0": 0, "0.9": 0, "1": 0.25, "2": 1},
+        "7": {"0": 0, "1": 7/11, "2": 1, "3": 1},
+        "8": {"0": 0, "1": 1, "3": 1},
+        "9": {"0": 1/7, "1": 1},
+        "10": {"0": 2/21, "1": 1},
+        "11": {"0": 2/3},
+        "12": {"0": 1},
+        "14": {"0": 1/3},
+    }
+    lo_ant_2024 = {
+        "1": 0.88, "2": 1, "3": 0.60, "4": 1, "5": 0.35, "6": 1, "7": 0.94,
+        "8": 1, "9": 1, "10": 1, "11": 1, "12": 1, "14": 1,
+    }
+    lo_ant_2023 = {
+        "1": 0.80, "2": 0.88, "3": 0.71, "4": 1, "5": 0.58, "6": 0.94, "7": 1,
+        "8": 1, "9": 1, "10": 1, "11": 1, "12": 1, "14": 1,
     }
 
     def pack_points(table):
@@ -622,6 +668,14 @@ def history_from_pct_tables():
     for key, rate in antler_2023.items():
         unit, when = key.split("|")
         years[2023][f"elk|antlerless|gen|res|{unit}|{when}"] = {"0": min(1.0, rate)}
+    for unit, row in lo_bull_2024.items():
+        years[2024][f"elk|bull|lo|both|{unit}"] = {p: min(1.0, v) for p, v in row.items()}
+    for unit, row in lo_bull_2023.items():
+        years[2023][f"elk|bull|lo|both|{unit}"] = {p: min(1.0, v) for p, v in row.items()}
+    for unit, rate in lo_ant_2024.items():
+        years[2024][f"elk|antlerless|lo|both|{unit}"] = {"0": min(1.0, rate)}
+    for unit, rate in lo_ant_2023.items():
+        years[2023][f"elk|antlerless|lo|both|{unit}"] = {"0": min(1.0, rate)}
     return years
 
 
