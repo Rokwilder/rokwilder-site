@@ -557,7 +557,7 @@ function daysUntil(iso){
   return Math.round((b-a)/86400000);
 }
 function applySentence(st, row, many){
-  const who=many?st.name+' '+String(row.who||'applications').toLowerCase():st.name;
+  const who=many?st.name+' '+String(row.who||'applications').toLowerCase().replace(/\bdav\b/g,'DAV'):st.name;
   if(!row.end) return who+' application deadline: Date not posted yet.';
   const n=daysUntil(row.end);
   if(row.kind==='claim'&&n!=null){
