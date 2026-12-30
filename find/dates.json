@@ -62,12 +62,16 @@
     },
     "az": {
       "name": "Arizona",
-      "label": "2026 deadlines posted. 2027 elk, pronghorn, and fall dates are not posted. The 2027 spring draw deadline is posted.",
+      "label": "2027 elk and pronghorn dates. Fall draw dates below are from 2026.",
       "source": {
-        "title": "2026-27 Arizona Hunting Regulations",
-        "url": "https://azgfd-live-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/05/20151617/2026-27-Arizona-Hunting-Regulations.pdf"
+        "title": "2027 Arizona Pronghorn and Elk Hunt Draw Information",
+        "url": "https://azgfd-live-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/12/23081340/2027-Pronghorn-and-Elk-Regulations_web.pdf"
       },
       "also": [
+        {
+          "title": "2026-27 Arizona Hunting Regulations",
+          "url": "https://azgfd-live-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/05/20151617/2026-27-Arizona-Hunting-Regulations.pdf"
+        },
         {
           "title": "2026 Pronghorn and Elk Regulations",
           "url": "https://azgfd-live-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2025/12/20163130/2026-Pronghorn-and-Elk-Regulations_251223.pdf"
@@ -80,12 +84,12 @@
       "apply": [
         {
           "who": "Elk and pronghorn",
-          "text": "February 3, 2026, 11:59 p.m. Arizona time",
-          "start": "2026-02-03",
-          "end": "2026-02-03"
+          "text": "February 2, 2027, 11:59 p.m. Arizona time. Applications open in early to mid-January.",
+          "start": "2027-02-02",
+          "end": "2027-02-02"
         },
         {
-          "who": "Deer, fall turkey, fall javelina, bighorn sheep, bison, and sandhill crane",
+          "who": "Deer, fall turkey, fall javelina, bighorn sheep, bison, and sandhill crane (2026)",
           "text": "June 2, 2026, 11:59 p.m. Arizona time",
           "start": "2026-06-02",
           "end": "2026-06-02"
@@ -107,12 +111,16 @@
     },
     "wy": {
       "name": "Wyoming",
-      "label": "2026 dates, 2027 not posted yet",
+      "label": "2027 dates",
       "source": {
-        "title": "WGFD application dates and deadlines",
-        "url": "https://wgfd.wyo.gov/licenses-applications/application-dates-deadlines"
+        "title": "WGFD 2027 Hunting License Application Information",
+        "url": "https://wgfd.wyo.gov/media/34444/download?inline"
       },
       "also": [
+        {
+          "title": "WGFD application dates and deadlines",
+          "url": "https://wgfd.wyo.gov/licenses-applications/application-dates-deadlines"
+        },
         {
           "title": "Chapter 44 license regulation",
           "url": "https://wgfd.wyo.gov/media/34010/download"
@@ -145,40 +153,45 @@
       "apply": [
         {
           "who": "Nonresident elk",
-          "text": "January 2 to February 2, 2026",
-          "start": "2026-01-02",
-          "end": "2026-02-02"
+          "text": "January 4, 2027, 8 a.m. to February 1, 2027, midnight MT",
+          "start": "2027-01-04",
+          "end": "2027-02-01"
         },
         {
           "who": "Moose, bighorn sheep, and mountain goat",
-          "text": "January 2 to April 30, 2026",
-          "start": "2026-01-02",
-          "end": "2026-04-30"
+          "text": "January 4 to April 30, 2027",
+          "start": "2027-01-04",
+          "end": "2027-04-30"
         },
         {
           "who": "Bison",
-          "text": "March 2 to April 30, 2026",
-          "start": "2026-03-02",
-          "end": "2026-04-30"
+          "text": "March 1 to April 30, 2027",
+          "start": "2027-03-01",
+          "end": "2027-04-30"
         },
         {
           "who": "Deer, pronghorn, and resident elk",
-          "text": "January 2 to June 1, 2026",
-          "start": "2026-01-02",
-          "end": "2026-06-01"
+          "text": "January 4 to June 1, 2027",
+          "start": "2027-01-04",
+          "end": "2027-06-01"
         },
         {
           "who": "Preference point only",
-          "text": "Not published as one window. The application dates table says July 1 to Nov. 2. Chapter 44 and the preference-points page say July through October 31.",
-          "start": null,
-          "end": null
+          "text": "July 1 to November 1, 2027",
+          "start": "2027-07-01",
+          "end": "2027-11-01"
         }
       ],
       "results": [
         {
-          "who": "Draw results",
-          "text": "Not published as one results day on the pages used here.",
-          "date": null
+          "who": "Nonresident elk, moose, bighorn sheep, mountain goat, and bison",
+          "text": "May 20, 2027 (tentative)",
+          "date": "2027-05-20"
+        },
+        {
+          "who": "Deer, pronghorn, and resident elk",
+          "text": "June 17, 2027 (tentative)",
+          "date": "2027-06-17"
         }
       ]
     },
@@ -339,12 +352,16 @@
     },
     "nm": {
       "name": "New Mexico",
-      "label": "2026-27 dates. 2027-28 deadlines are not listed.",
+      "label": "2027-28 dates",
       "source": {
-        "title": "2026-2027 Hunting Rules and Information",
-        "url": "https://wildlife.dgf.nm.gov/download/2026-2027-new-mexico-hunting-rules-and-info/?wpdmdl=52826"
+        "title": "2027-2028 New Mexico Hunting Rules and Information",
+        "url": "https://wildlife.dgf.nm.gov/download/2027-2028-new-mexico-hunting-rules-and-info/?wpdmdl=57416"
       },
       "also": [
+        {
+          "title": "2026-2027 Hunting Rules and Information",
+          "url": "https://wildlife.dgf.nm.gov/download/2026-2027-new-mexico-hunting-rules-and-info/?wpdmdl=52826"
+        },
         {
           "title": "2026-27 Big Game Draw FAQ",
           "url": "https://wildlife.dgf.nm.gov/download/26-27-big-game-draw-frequently-asked-questions/?wpdmdl=53341"
@@ -353,27 +370,27 @@
       "apply": [
         {
           "who": "Bear and turkey draw permits",
-          "text": "Apply by February 11, 2026, 5:00 p.m. Mountain Time",
-          "start": "2026-02-11",
-          "end": "2026-02-11"
+          "text": "Apply before February 10, 2027, 5:00 p.m. Mountain Time",
+          "start": "2027-02-10",
+          "end": "2027-02-10"
         },
         {
           "who": "Barbary sheep, bighorn, deer, elk, ibex, javelina, pronghorn, oryx, and private-land deer in units 2A, 2B, 2C, 4, and 5A",
-          "text": "Apply by March 18, 2026, 5:00 p.m. Mountain Time",
-          "start": "2026-03-18",
-          "end": "2026-03-18"
+          "text": "Apply before March 17, 2027, 5:00 p.m. Mountain Time",
+          "start": "2027-03-17",
+          "end": "2027-03-17"
         }
       ],
       "results": [
         {
           "who": "Bear and turkey",
-          "text": "February 18, 2026",
-          "date": "2026-02-18"
+          "text": "February 17, 2027",
+          "date": "2027-02-17"
         },
         {
           "who": "Big game draw",
-          "text": "April 22, 2026",
-          "date": "2026-04-22"
+          "text": "April 21, 2027",
+          "date": "2027-04-21"
         }
       ]
     },

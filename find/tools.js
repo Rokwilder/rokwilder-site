@@ -894,7 +894,7 @@ async function addKey(key){
 }
 function boot(){
   seasonReady=fetch(ROOT+'find/season-dates.json?v=20261202c').then(r=>r.ok?r.json():null).then(j=>{seasonPack=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
-  datesReady=fetch(ROOT+'find/dates.json?v=20261119a').then(r=>r.ok?r.json():null).then(j=>{dates=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
+  datesReady=fetch(ROOT+'find/dates.json?v=20261230a').then(r=>r.ok?r.json():null).then(j=>{dates=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
   if(plannerPage()){
     mount();
     render();
