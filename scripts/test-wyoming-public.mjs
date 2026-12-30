@@ -22,8 +22,9 @@ ok(!/More states to come: New Mexico/.test(html), 'New Mexico is in the state li
 ok(/montana\/find\.html">Montana/.test(html), 'Wyoming page links to Montana');
 ok(/idaho\/find\.html">Idaho/.test(html), 'Wyoming state picker links to Idaho');
 ok(/nevada\/find\.html">Nevada/.test(html), 'Wyoming state picker links to Nevada');
-ok(/have passed/.test(html) && /has not posted 2027/.test(html), '2026 dates marked historical and 2027 not invented');
-ok(/October 31/.test(html) && /Nov\. 2/.test(html), 'both posted preference-point end dates are shown');
+ok(/Application dates for 2027/.test(html) && /Jan\. 4, 2027 at 8 a\.m\./.test(html) && /Feb\. 1, midnight MT/.test(html), '2027 application dates from the WGFD guide are shown');
+ok(/July 1 to Nov\. 1, 2027/.test(html) && /May 20, 2027/.test(html) && /June 17, 2027/.test(html), '2027 preference-point window and tentative result dates are shown');
+ok(!/has not posted 2027/.test(html), 'page no longer says 2027 dates are unposted');
 ok(/at least 75%/.test(html) && /40%/.test(html) && /60%/.test(html), 'Chapter 44 split is stated');
 ok(/estimate/.test(html), 'page says the random portion is an estimate');
 ok(!/Exact Wyoming odds are in the Research Pass/.test(html + find), 'page does not claim exact Wyoming figures are already in the public file');
