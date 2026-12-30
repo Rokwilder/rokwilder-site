@@ -197,12 +197,16 @@
     },
     "id": {
       "name": "Idaho",
-      "label": "2026 dates. 2027 dates are not stated.",
+      "label": "2027 nonresident deer and elk dates are posted. Controlled hunt dates below are from 2026.",
       "source": {
-        "title": "IDAPA 13.01.04, Rules Governing Licensing",
-        "url": "https://adminrules.idaho.gov/rules/current/13/130104.pdf"
+        "title": "IDFG nonresident deer and elk tags",
+        "url": "https://idfg.idaho.gov/licenses/tag/quotas/nonresident"
       },
       "also": [
+        {
+          "title": "IDAPA 13.01.04, Rules Governing Licensing",
+          "url": "https://adminrules.idaho.gov/rules/current/13/130104.pdf"
+        },
         {
           "title": "IDFG Hunt Planner drawing odds",
           "url": "https://idfg.idaho.gov/ifwis/huntplanner/odds/"
@@ -210,25 +214,61 @@
       ],
       "apply": [
         {
-          "who": "Moose, bighorn sheep, and mountain goat",
+          "who": "Nonresident deer and elk, first application period (closed)",
+          "text": "December 5 to December 15, 2026. This was the only application period for DAV tags.",
+          "start": "2026-12-05",
+          "end": "2026-12-15"
+        },
+        {
+          "who": "Nonresident deer and elk, claim your first-draw tag (except DAV)",
+          "text": "January 20, 2027. If you don't claim it by then, you lose the tag.",
+          "start": "2027-01-20",
+          "end": "2027-01-20",
+          "kind": "claim"
+        },
+        {
+          "who": "Nonresident deer and elk, second application period",
+          "text": "February 5 to February 15, 2027. Not for DAV tags.",
+          "start": "2027-02-05",
+          "end": "2027-02-15"
+        },
+        {
+          "who": "Nonresident deer and elk, final claim deadline for all tags, including DAV",
+          "text": "March 20, 2027. If you don't claim it by then, you lose the tag.",
+          "start": "2027-03-20",
+          "end": "2027-03-20",
+          "kind": "claim"
+        },
+        {
+          "who": "Moose, bighorn sheep, and mountain goat controlled hunt (2026)",
           "text": "April 1 through April 30, 2026",
           "start": "2026-04-01",
           "end": "2026-04-30"
         },
         {
-          "who": "Deer, elk, pronghorn, swan, fall black bear, and fall turkey",
+          "who": "Deer, elk, pronghorn, swan, fall black bear, and fall turkey controlled hunt (2026)",
           "text": "May 1 through June 5, 2026",
           "start": "2026-05-01",
           "end": "2026-06-05"
         },
         {
-          "who": "Second drawing",
+          "who": "Second drawing controlled hunt (2026)",
           "text": "August 5 through August 15, 2026",
           "start": "2026-08-05",
           "end": "2026-08-15"
         }
       ],
       "results": [
+        {
+          "who": "Nonresident deer and elk, first application period",
+          "text": "Early January 2027",
+          "date": null
+        },
+        {
+          "who": "Nonresident deer and elk, second application period",
+          "text": "Early March 2027",
+          "date": null
+        },
         {
           "who": "First drawing",
           "text": "2026 first-drawing results were posted in May and June 2026. A single results day is not stated.",

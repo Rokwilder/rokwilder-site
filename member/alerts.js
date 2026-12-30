@@ -26,7 +26,7 @@ function paintPosted(){
   $('checked').textContent='Last checked '+shortDay(data.dates.checked)+'.';
   $('postlist').innerHTML=ORDER.map(s=>{
     const x=st[s];
-    const items=x.deadlines.map(d=>'<li><b>'+esc(d.what)+':</b> apply '+esc(d.when)+' on '+esc(longDay(d.date))+'.'+(d.needsCheck?' <span class="pend">We are double-checking this one, so no reminder yet.</span>':'')+' <a href="'+esc(d.source)+'">Source</a></li>').join('')+
+    const items=x.deadlines.map(d=>'<li><b>'+esc(d.what)+':</b> '+(d.kind==='claim'?'claim by '+esc(longDay(d.date)):'apply '+esc(d.when)+' on '+esc(longDay(d.date)))+'.'+(d.needsCheck?' <span class="pend">We are double-checking this one, so no reminder yet.</span>':'')+' <a href="'+esc(d.source)+'">Source</a></li>').join('')+
       x.results.map(r=>'<li><b>'+esc(r.what)+' results:</b> '+esc(r.expected)+'. We email you once they are up. <a href="'+esc(r.source)+'">Source</a></li>').join('');
     return '<article class="pstate"><h3>'+esc(x.name)+'</h3>'+(items?'<ul>'+items+'</ul>':'')+(x.notPosted?'<p class="fine3">'+esc(x.notPosted)+'</p>':'')+'</article>';
   }).join('');
