@@ -560,6 +560,11 @@ function applySentence(st, row, many){
   const who=many?st.name+' '+String(row.who||'applications').toLowerCase():st.name;
   if(!row.end) return who+' application deadline: Date not posted yet.';
   const n=daysUntil(row.end);
+  if(row.kind==='claim'&&n!=null){
+    if(n>0) return who+': claim your tag in '+n+' day'+(n===1?'':'s')+'.';
+    if(n===0) return who+': claim your tag today.';
+    return who+': tag claiming ended on '+prettyDay(row.end)+'.';
+  }
   if(n==null) return who+' application deadline: Date not posted yet.';
   if(n>0) return who+' applications close in '+n+' day'+(n===1?'':'s')+'.';
   if(n===0) return who+' applications close today.';
@@ -736,7 +741,7 @@ function downloadIcs(picks){
     if(!st) return;
     (st.apply||[]).forEach(row=>{
       if(!row.end) return;
-      lines.push(icsEvent('apply-'+n++, row.end, row.end, st.name+' applications close: '+row.who));
+      lines.push(icsEvent('apply-'+n++, row.end, row.end, st.name+(row.kind==='claim'?' tag claim deadline: ':' applications close: ')+row.who));
     });
     (st.results||[]).forEach(row=>{
       if(!row.date) return;
@@ -894,7 +899,7 @@ async function addKey(key){
 }
 function boot(){
   seasonReady=fetch(ROOT+'find/season-dates.json?v=20261202c').then(r=>r.ok?r.json():null).then(j=>{seasonPack=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
-  datesReady=fetch(ROOT+'find/dates.json?v=20261230a').then(r=>r.ok?r.json():null).then(j=>{dates=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
+  datesReady=fetch(ROOT+'find/dates.json?v=20261230b').then(r=>r.ok?r.json():null).then(j=>{dates=j; if(plannerPage()&&paid()) render()}).catch(()=>{});
   if(plannerPage()){
     mount();
     render();
